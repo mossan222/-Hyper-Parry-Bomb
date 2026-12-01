@@ -498,6 +498,8 @@
       background: radial-gradient(circle at center, rgba(8, 14, 30, 0.68), rgba(3, 5, 12, 0.88));
       backdrop-filter: blur(7px);
       overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
     }
     .overlay.active {
       display: flex;
@@ -515,6 +517,9 @@
       position: relative;
       max-height: calc(100dvh - 76px);
       overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
     }
 
     .game-title {
@@ -1208,6 +1213,188 @@
       pointer-events: none;
       line-height: 1.2;
     }
+
+    /* =========================================================================
+     * スマホ横画面（ランドスケープ低画面高）専用：1画面に美しく収まる最適化ルール
+     * （全基本ルールの最後に配置し、確実に上書き適用する）
+     * ========================================================================= */
+    @media (max-height: 540px), (max-width: 960px) and (orientation: landscape) {
+      /* 右上コントロールバーを1行に圧縮して上部スペースを広く確保 */
+      #topRightBar {
+        top: calc(6px + env(safe-area-inset-top, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 5px;
+      }
+      .top-row {
+        flex-wrap: nowrap;
+        gap: 4px;
+      }
+      #networkBadge {
+        padding: 3px 7px;
+        font-size: 9.5px;
+      }
+      .ctrl-pill {
+        padding: 2px 5px;
+        gap: 3px;
+      }
+      .vol-slider {
+        width: 40px;
+      }
+      .icon-btn {
+        padding: 4px 7px;
+        font-size: 9.5px;
+        border-radius: 7px;
+      }
+
+      /* オーバーレイとパネル：横幅を活かして高さを徹底圧縮 */
+      .overlay {
+        padding: calc(36px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+        align-items: center;
+      }
+      .panel {
+        max-width: min(760px, 96vw) !important;
+        max-height: calc(100dvh - 46px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        padding: 12px 14px;
+        border-radius: 14px;
+      }
+
+      /* タイトル画面：1行タイトル＋3列モードカードでスクロール不要に収める */
+      .game-title {
+        font-size: clamp(18px, 3.2vw, 25px) !important;
+        line-height: 1.05;
+        margin-bottom: 2px !important;
+      }
+      .game-subtitle {
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        margin-bottom: 8px !important;
+      }
+      .mode-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .mode-card.versus {
+        grid-column: span 1;
+      }
+      .mode-card {
+        padding: 8px 9px;
+        border-radius: 11px;
+      }
+      .mode-badge {
+        font-size: 8.5px;
+        padding: 1px 6px;
+        margin-bottom: 4px;
+      }
+      .mode-name {
+        font-size: 13px;
+        margin-bottom: 2px;
+      }
+      .mode-desc {
+        font-size: 10px;
+        line-height: 1.32;
+      }
+
+      /* ボタン・BGMカード・操作説明をコンパクト化 */
+      .btn {
+        padding: 8px 12px;
+        font-size: 11.5px;
+        border-radius: 9px;
+      }
+      .btn-row {
+        gap: 8px;
+      }
+      #btnInstallApp {
+        margin-top: 6px !important;
+      }
+      .bgm-card {
+        margin-top: 7px;
+        margin-bottom: 7px;
+        padding: 7px 10px;
+        gap: 3px;
+        border-radius: 10px;
+      }
+      .bgm-now {
+        font-size: 11px;
+        max-width: 240px;
+      }
+      .bgm-hint {
+        font-size: 9.5px;
+        line-height: 1.3;
+      }
+      .controls-info {
+        margin-top: 6px;
+        padding: 6px 10px;
+        font-size: 10px;
+        line-height: 1.4;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2px 12px;
+      }
+
+      /* リザルト画面・ランキング・対戦ロビーも低画面高に合わせて圧縮 */
+      .result-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin: 8px 0;
+      }
+      .stat-card {
+        padding: 6px 8px;
+        border-radius: 9px;
+      }
+      .stat-card.highlight {
+        grid-column: span 4;
+        padding: 7px 10px;
+      }
+      .stat-label { font-size: 9.5px; }
+      .stat-value { font-size: 16px; }
+      .stat-card.highlight .stat-value { font-size: 23px; }
+      .new-record-banner {
+        margin: 2px 0 6px;
+        padding: 5px 10px;
+      }
+      .new-record-title { font-size: 12.5px; }
+      .ranking-ask-box {
+        margin: 6px 0 4px;
+        padding: 7px 10px;
+      }
+      .ranking-ask-title {
+        font-size: 11px;
+        margin-bottom: 5px;
+      }
+      .name-input {
+        padding: 7px 10px;
+        font-size: 12.5px;
+      }
+      .ranking-table-wrap {
+        max-height: calc(100dvh - 185px);
+        margin-bottom: 8px;
+      }
+      .ranking-table th, .ranking-table td {
+        padding: 5px 5px;
+        font-size: 11px;
+      }
+      .vs-section {
+        padding: 8px 10px;
+        margin-bottom: 7px;
+      }
+      .vs-room-code-bar {
+        padding: 6px 10px;
+        margin-bottom: 7px;
+      }
+      .vs-room-code { font-size: 18px; }
+      .vs-share-row { margin-bottom: 7px; gap: 6px; }
+      .vs-player-list { max-height: 110px; }
+      .vs-winner-box {
+        margin: 4px 0 8px;
+        padding: 7px 10px;
+      }
+      .vs-winner-name { font-size: 18px; }
+      #btnBackTitle { margin-top: 6px !important; }
+    }
   </style>
 </head>
 <body>
@@ -1302,7 +1489,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.0.0</div>
+  <div id="appVersionBadge" class="font-cyber">v2.0.2</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1624,7 +1811,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.0.0';
+    const APP_VERSION = 'v2.0.2';
     const BGM_FILE_PATH = 'bgm.mp3'; // 同じフォルダに bgm.mp3 を置くだけで自動再生
     const BGM_DATA_URI = '';         // 単一HTML完全埋め込み用にBase64データURIを貼る欄
 
@@ -4003,7 +4190,7 @@
             y: cy + Math.sin(angle) * ringRy,
             color: r.color,
             isPlayer: r.isMe,
-            skill: r.isBot ? (0.58 + (idx % 4) * 0.06) : 0.6
+            skill: r.isBot ? (0.48 + (idx % 4) * 0.04) : 0.6
           });
           f.isBot = r.isBot;
           f.isHuman = !r.isBot;
@@ -5315,39 +5502,13 @@
 
         cpu.aiStrafeTimer -= dt;
         if (cpu.aiStrafeTimer <= 0) {
-          cpu.aiStrafeTimer = 0.55 + Math.random() * 0.85;
+          cpu.aiStrafeTimer = 0.6 + Math.random() * 0.9;
           cpu.aiStrafeAngle = Math.random() * Math.PI * 2;
         }
 
-        // 放置（棒立ち）対策＆ラリー進行に応じたプレッシャー係数（0.0〜1.0）
-        const idlePressure = Math.max(0, Math.min(1, (this.playerIdleTime - 1.0) / 3.0));
-        const rallyPressure = Math.min(1, this.rallyCount / 10);
-        const pressure = Math.min(1, idlePressure * 0.85 + rallyPressure * 0.45);
-
-        const speed = 255 + cpu.skill * 70 + pressure * 42;
+        const speed = 255 + cpu.skill * 70;
         let tx = Math.cos(cpu.aiStrafeAngle);
         let ty = Math.sin(cpu.aiStrafeAngle);
-
-        let focusTarget = (this.player && this.player.alive) ? this.player : null;
-        if (this.mode === 'versus') {
-          let bestD = Infinity;
-          for (const other of this.fighters) {
-            if (!other.alive || other.id === cpu.id) continue;
-            const d = Math.hypot(other.x - cpu.x, other.y - cpu.y);
-            if (d < bestD) { bestD = d; focusTarget = other; }
-          }
-        }
-        const hasPlayer = !!focusTarget;
-        let pDx = 0, pDy = 0, pDist = Infinity;
-        if (hasPlayer) {
-          pDx = focusTarget.x - cpu.x;
-          pDy = focusTarget.y - cpu.y;
-          pDist = Math.hypot(pDx, pDy) || 1;
-        }
-
-        // 目標間合い：通常は適度な中距離、棒立ち・ラリー進行でじわじわ詰める（重ならない最小距離を厳守）
-        const minSafeDist = 158;
-        const desiredDist = Math.max(minSafeDist + 22, 340 - pressure * 155);
 
         if (this.bomb) {
           const dx = this.bomb.x - cpu.x;
@@ -5359,13 +5520,7 @@
             if (dist < 180) {
               tx = -dx / (dist || 1) + Math.cos(cpu.aiStrafeAngle) * 0.6;
               ty = -dy / (dist || 1) + Math.sin(cpu.aiStrafeAngle) * 0.6;
-            } else if (hasPlayer && pDist > desiredDist + 45 && pressure > 0.25) {
-              // ボムまでまだ余裕がありプレイヤーが遠距離棒立ちなら斜めに間合いを詰める
-              const approachW = 0.45 + pressure * 0.45;
-              tx = (pDx / pDist) * approachW + Math.cos(cpu.aiStrafeAngle) * 0.55;
-              ty = (pDy / pDist) * approachW + Math.sin(cpu.aiStrafeAngle) * 0.55;
             }
-
             if (dist <= cpu.parryRadius + this.bomb.radius && cpu.cooldown <= 0) {
               const speedPenalty = Math.max(0, (this.bomb.speed - 450) / 1400);
               const successChance = Math.max(0.18, cpu.skill - speedPenalty);
@@ -5375,39 +5530,14 @@
               }
             }
           } else {
-            // 非ターゲット時：適度にプレイヤーへ距離を詰めてプレッシャーをかける
-            if (hasPlayer) {
-              const orbitDir = (cpu.id.charCodeAt(cpu.id.length - 1) % 2 === 0) ? 1 : -1;
-              const tangentX = (-pDy / pDist) * orbitDir;
-              const tangentY = (pDx / pDist) * orbitDir;
-
-              if (pDist > desiredDist) {
-                const closeWeight = 0.55 + pressure * 0.75;
-                tx = (pDx / pDist) * closeWeight + tangentX * 0.45 + Math.cos(cpu.aiStrafeAngle) * 0.2;
-                ty = (pDy / pDist) * closeWeight + tangentY * 0.45 + Math.sin(cpu.aiStrafeAngle) * 0.2;
-              } else {
-                // 適正間合い内ではプレイヤーの周囲を圧をかけながら旋回
-                tx = tangentX * 0.75 + Math.cos(cpu.aiStrafeAngle) * 0.35;
-                ty = tangentY * 0.75 + Math.sin(cpu.aiStrafeAngle) * 0.35;
-              }
-            } else {
-              const cx = this.arenaW / 2 - cpu.x;
-              const cy = this.arenaH / 2 - cpu.y;
-              const cDist = Math.hypot(cx, cy);
-              if (cDist > 260) {
-                tx = cx / cDist;
-                ty = cy / cDist;
-              }
+            const cx = this.arenaW / 2 - cpu.x;
+            const cy = this.arenaH / 2 - cpu.y;
+            const cDist = Math.hypot(cx, cy);
+            if (cDist > 260) {
+              tx = cx / cDist;
+              ty = cy / cDist;
             }
           }
-        }
-
-        // 自機と絶対に重ならないための最小距離ガード
-        if (hasPlayer && pDist < minSafeDist) {
-          const pushStrength = (minSafeDist - pDist) / minSafeDist;
-          const orbitDir = (cpu.id.charCodeAt(cpu.id.length - 1) % 2 === 0) ? 1 : -1;
-          tx = -(pDx / pDist) * (0.9 + pushStrength) + (-pDy / pDist) * orbitDir * 0.65;
-          ty = -(pDy / pDist) * (0.9 + pushStrength) + (pDx / pDist) * orbitDir * 0.65;
         }
 
         const len = Math.hypot(tx, ty) || 1;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hyper-parry-bomb-v2.0.0';
+const CACHE_NAME = 'hyper-parry-bomb-v2.0.2';
 const ASSETS = [
   './',
   './index.html',
