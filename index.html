@@ -1,0 +1,3455 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HYPER PARRY BOMB // 超加速ラリーアクション</title>
+  <!-- Google Fonts: サイバー感のある英字＋視認性の高い日本語 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet" />
+  <!-- Firebase SDK (compat版) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #05070e;
+      --panel-bg: rgba(10, 15, 30, 0.88);
+      --border-glow: rgba(0, 240, 255, 0.35);
+      --cyan: #00f0ff;
+      --magenta: #ff006e;
+      --yellow: #ffea00;
+      --green: #00ff88;
+      --red: #ff2a55;
+      --text-main: #f0f6ff;
+      --text-sub: #8ba3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 完全全画面・余白ゼロレイアウト */
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      touch-action: none;
+    }
+
+    .font-cyber {
+      font-family: 'Orbitron', 'Noto Sans JP', sans-serif;
+    }
+
+    /* ゲームキャンバス（画面全体100%展開） */
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* 右上常設コントロールバー（接続バッジ・BGM・音量・SE・フルスクリーン・MENU） */
+    #topRightBar {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+      max-width: calc(100vw - 24px);
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    /* 接続ステータスバッジ */
+    #networkBadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      background: rgba(8, 12, 24, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+    #networkBadge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    #networkBadge.online {
+      border-color: rgba(0, 255, 136, 0.5);
+      color: var(--green);
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.25);
+    }
+    #networkBadge.online .dot {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    #networkBadge.local {
+      border-color: rgba(255, 234, 0, 0.45);
+      color: var(--yellow);
+    }
+    #networkBadge.local .dot {
+      background: var(--yellow);
+    }
+
+    /* コントロールボタン＆音量スライダー */
+    .ctrl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(8, 14, 28, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 5px 9px;
+      backdrop-filter: blur(6px);
+    }
+
+    .icon-btn {
+      background: rgba(10, 16, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .icon-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+    .icon-btn.active-accent {
+      border-color: rgba(0, 255, 136, 0.6);
+      color: var(--green);
+    }
+    .icon-btn.muted {
+      border-color: rgba(255, 42, 85, 0.55);
+      color: #ff809a;
+    }
+    .icon-btn.danger:hover {
+      border-color: var(--red);
+      color: var(--red);
+      box-shadow: 0 0 10px rgba(255, 42, 85, 0.3);
+    }
+
+    .vol-slider {
+      width: 66px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 4px;
+    }
+
+    /* ゲーム中HUD（左上） */
+    #hud {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      z-index: 25;
+      display: none;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+    #hud.active {
+      display: flex;
+    }
+
+    .hud-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      max-width: 55vw;
+    }
+
+    .hud-box {
+      background: rgba(6, 10, 22, 0.78);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 10px;
+      padding: 5px 11px;
+      backdrop-filter: blur(6px);
+      min-width: 78px;
+    }
+    .hud-label {
+      font-size: 9px;
+      color: var(--text-sub);
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    .hud-val {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .hud-val.cyan { color: var(--cyan); text-shadow: 0 0 8px rgba(0,240,255,0.6); }
+    .hud-val.yellow { color: var(--yellow); text-shadow: 0 0 8px rgba(255,234,0,0.6); }
+
+    /* プレイ画面内のミニ凡例 */
+    #hudLegend {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      z-index: 22;
+      display: none;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(6, 10, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      font-size: 11px;
+      font-weight: 700;
+      color: #d7e6ff;
+      pointer-events: none;
+    }
+    #hudLegend.active {
+      display: flex;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .legend-swatch.parry {
+      border: 2px solid #00ff88;
+      background: rgba(0, 240, 255, 0.2);
+      box-shadow: 0 0 6px rgba(0, 255, 136, 0.6);
+    }
+    .legend-swatch.just {
+      border: 2px dashed #ffd700;
+      box-shadow: 0 0 6px rgba(255, 215, 0, 0.6);
+    }
+
+    @media (max-width: 820px) {
+      .hud-box {
+        padding: 4px 8px;
+        min-width: 64px;
+      }
+      .hud-val { font-size: 14px; }
+      .vol-slider { width: 48px; }
+      .icon-btn { padding: 5px 8px; font-size: 10px; }
+      #hudLegend {
+        bottom: auto;
+        top: 64px;
+        left: 12px;
+        font-size: 10px;
+        padding: 4px 10px;
+        gap: 10px;
+      }
+    }
+
+    /* スマホ用タッチUI */
+    #touchControls {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      display: none;
+    }
+    #touchControls.active {
+      display: block;
+    }
+    #parryTouchBtn {
+      position: fixed;
+      right: 22px;
+      bottom: 26px;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(0, 240, 255, 0.45), rgba(0, 120, 255, 0.25));
+      border: 3px solid var(--cyan);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.45), inset 0 0 18px rgba(0, 240, 255, 0.35);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+    #parryTouchBtn:active, #parryTouchBtn.pressed {
+      transform: scale(0.92);
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.75), rgba(0, 180, 255, 0.45));
+    }
+    #parryTouchBtn.cooldown {
+      border-color: var(--red);
+      background: rgba(255, 42, 85, 0.25);
+      box-shadow: 0 0 14px rgba(255, 42, 85, 0.4);
+      color: #ff9eb0;
+    }
+    #touchHint {
+      position: fixed;
+      left: 20px;
+      bottom: 26px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      letter-spacing: 0.05em;
+    }
+
+    /* トースト通知 */
+    #toastBox {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 90;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(8, 16, 34, 0.94);
+      border: 1px solid var(--cyan);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #toastBox.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* オーバーレイ共通（タイトル・リザルト・ランキング） */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 58px 16px 16px;
+      background: radial-gradient(circle at center, rgba(8, 14, 30, 0.68), rgba(3, 5, 12, 0.88));
+      backdrop-filter: blur(7px);
+      overflow-y: auto;
+    }
+    .overlay.active {
+      display: flex;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 550px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 24px 22px;
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.15), inset 0 0 24px rgba(0, 240, 255, 0.05);
+      text-align: center;
+      position: relative;
+      max-height: calc(100dvh - 76px);
+      overflow-y: auto;
+    }
+
+    .game-title {
+      font-size: clamp(26px, 5.5vw, 42px);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: 0.06em;
+      background: linear-gradient(135deg, #ffffff 0%, #00f0ff 50%, #ff006e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.4));
+      margin-bottom: 6px;
+    }
+    .game-subtitle {
+      font-size: 12px;
+      color: var(--text-sub);
+      letter-spacing: 0.16em;
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+
+    /* モード選択カード */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 480px) {
+      .mode-grid { grid-template-columns: 1fr; }
+    }
+
+    .mode-card {
+      background: rgba(15, 24, 48, 0.7);
+      border: 2px solid rgba(0, 240, 255, 0.25);
+      border-radius: 14px;
+      padding: 15px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+    .mode-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 240, 255, 0.25);
+    }
+    .mode-card.survival:hover {
+      border-color: var(--magenta);
+      box-shadow: 0 8px 24px rgba(255, 0, 110, 0.25);
+    }
+    .mode-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.18);
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+    .mode-card.survival .mode-badge {
+      background: rgba(255, 0, 110, 0.2);
+      color: #ff5ca8;
+    }
+    .mode-name {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .mode-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    /* タイトル内BGMセクション */
+    .bgm-card {
+      margin-top: 10px;
+      margin-bottom: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid rgba(0, 240, 255, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
+    }
+    .bgm-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bgm-now {
+      font-size: 12px;
+      font-weight: 800;
+      color: #dff8ff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 260px;
+    }
+    .bgm-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .bgm-hint {
+      font-size: 11px;
+      color: var(--text-sub);
+      line-height: 1.4;
+    }
+
+    /* ボタン共通 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s ease;
+      width: 100%;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #00d2ff, #0077ff);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(0, 180, 255, 0.4);
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #ffb700, #ff6a00);
+      color: #090d16;
+      box-shadow: 0 4px 18px rgba(255, 160, 0, 0.35);
+    }
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* 操作説明ボックス */
+    .controls-info {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      color: var(--text-sub);
+      text-align: left;
+      line-height: 1.6;
+    }
+    .controls-info strong {
+      color: #fff;
+    }
+
+    /* リザルト画面 */
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat-card {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .stat-card.highlight {
+      grid-column: span 2;
+      border-color: rgba(0, 240, 255, 0.45);
+      background: rgba(0, 240, 255, 0.08);
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .stat-card.highlight .stat-value {
+      font-size: 32px;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.5);
+    }
+
+    .submit-box {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .name-input {
+      flex: 1;
+      background: rgba(5, 10, 20, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .name-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+    }
+
+    .status-msg {
+      font-size: 12px;
+      min-height: 18px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .status-msg.ok { color: var(--green); }
+    .status-msg.err { color: var(--red); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ランキングモーダル */
+    .tab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .tab-btn {
+      padding: 9px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-sub);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .ranking-table-wrap {
+      max-height: 340px;
+      overflow-y: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+    }
+    table.ranking-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .ranking-table th {
+      position: sticky;
+      top: 0;
+      background: #0c1428;
+      color: var(--text-sub);
+      font-weight: 700;
+      padding: 9px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+    }
+    .ranking-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: center;
+    }
+    .ranking-table tr.rank-1 td { color: #ffd700; font-weight: 900; }
+    .ranking-table tr.rank-2 td { color: #e2e8f0; font-weight: 800; }
+    .ranking-table tr.rank-3 td { color: #f59e0b; font-weight: 800; }
+    .ranking-table td.name-col {
+      text-align: left;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ranking-empty {
+      padding: 32px 12px;
+      color: var(--text-sub);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- メインゲームキャンバス -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- 非表示BGMファイル選択インプット -->
+  <input type="file" id="bgmFileInput" accept="audio/*" style="display:none;" />
+
+  <!-- 右上常設コントロールバー -->
+  <div id="topRightBar">
+    <div class="top-row">
+      <div id="networkBadge" class="local font-cyber">
+        <span class="dot"></span>
+        <span id="networkBadgeText">CHECKING...</span>
+      </div>
+      <button class="icon-btn font-cyber" id="btnFullscreen" title="フルスクリーン切替 (Fキー)">⛶ FULL</button>
+      <button class="icon-btn font-cyber" id="quitBtn" title="タイトルへ戻る" style="display:none;">MENU</button>
+    </div>
+    <div class="top-row">
+      <div class="ctrl-pill" title="BGM音量">
+        <button class="icon-btn font-cyber" id="bgmMuteBtn" style="padding:3px 7px; border:none; background:transparent;">BGM: ON</button>
+        <input type="range" id="bgmVolSlider" class="vol-slider" min="0" max="1" step="0.02" value="0.55" aria-label="BGM音量" />
+      </div>
+      <button class="icon-btn font-cyber" id="hudBgmLoadBtn" title="ローカル音声ファイルをBGMとして読み込み">🎵 BGM読込</button>
+      <button class="icon-btn danger font-cyber" id="hudBgmClearBtn" title="保存したカスタムBGMをクリア" style="display:none;">✕</button>
+      <button class="icon-btn font-cyber" id="muteBtn" title="効果音 ON/OFF">SE: ON</button>
+    </div>
+  </div>
+
+  <!-- ゲーム中HUD（左上） -->
+  <div id="hud">
+    <div class="hud-group">
+      <div class="hud-box">
+        <div class="hud-label font-cyber">SCORE</div>
+        <div class="hud-val cyan font-cyber" id="hudScore">0</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label font-cyber">SPEED</div>
+        <div class="hud-val yellow font-cyber" id="hudSpeed">0 km/h</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label font-cyber" id="hudWaveLabel">STAGE</div>
+        <div class="hud-val font-cyber" id="hudWave">1</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label font-cyber">COMBO</div>
+        <div class="hud-val font-cyber" id="hudCombo">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- プレイ画面内ミニ凡例 -->
+  <div id="hudLegend">
+    <span class="legend-item"><span class="legend-swatch parry"></span>[緑/青枠] パリィ範囲</span>
+    <span class="legend-item"><span class="legend-swatch just"></span>[金破線] ジャスト判定</span>
+  </div>
+
+  <!-- スマホ・タッチ端末用UI -->
+  <div id="touchControls">
+    <div id="touchHint">LEFT SIDE: DRAG TO MOVE</div>
+    <button id="parryTouchBtn" type="button">
+      <span>PARRY</span>
+      <span style="font-size:10px; opacity:0.8; margin-top:2px;">TAP</span>
+    </button>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toastBox"></div>
+
+  <!-- タイトル画面 -->
+  <div id="titleOverlay" class="overlay active">
+    <div class="panel">
+      <h1 class="game-title font-cyber">HYPER PARRY BOMB</h1>
+      <div class="game-subtitle">超加速ラリーアクション // 限界突破パリィ</div>
+
+      <div class="mode-grid">
+        <div class="mode-card" id="btnStartDuel">
+          <span class="mode-badge font-cyber">ENDLESS 1v1</span>
+          <div class="mode-name font-cyber">1v1 DUEL</div>
+          <div class="mode-desc">CPUと1対1の極限ラリー。撃破するたびに次の強敵が出現するエンドレス対戦。</div>
+        </div>
+        <div class="mode-card survival" id="btnStartSurvival">
+          <span class="mode-badge font-cyber">4-PLAYER FFA</span>
+          <div class="mode-name font-cyber">ARENA SURVIVAL</div>
+          <div class="mode-desc">プレイヤー＋CPU3人の4人乱闘！最後の1人まで生き残りラウンド制覇を目指せ。</div>
+        </div>
+      </div>
+
+      <button class="btn btn-gold font-cyber" id="btnOpenRanking">
+        ONLINE RANKING // TOP 20
+      </button>
+
+      <!-- カスタムBGM設定ボックス -->
+      <div class="bgm-card">
+        <div class="bgm-card-top">
+          <div class="bgm-now" id="titleBgmStatus">🎵 BGM: 内蔵シンセ (BPM155)</div>
+          <div class="bgm-actions">
+            <button type="button" class="icon-btn active-accent" id="titleBgmLoadBtn">🎵 BGM読込</button>
+            <button type="button" class="icon-btn danger" id="titleBgmClearBtn" style="display:none;">クリア</button>
+          </div>
+        </div>
+        <div class="bgm-hint" id="titleBgmHint">
+          同フォルダに <strong>bgm.mp3</strong> を配置、または <strong>🎵 BGM読込</strong> から設定（選択ファイルは自動保存されます）
+        </div>
+      </div>
+
+      <div class="controls-info">
+        <div><strong>[移動]</strong> WASD / 矢印キー（スマホ: 画面左側ドラッグ）</div>
+        <div><strong>[パリィ]</strong> 左クリック / Space（スマホ: 右下PARRYボタン）</div>
+        <div><strong>[全画面]</strong> <strong>Fキー</strong> または右上 <strong>⛶ FULL</strong> ボタン（初回操作で自動全画面化）</div>
+        <div><strong>[ジャストパリィ]</strong> 当たる直前ギリギリで弾くと超加速＆カーブ弾道！</div>
+        <div style="color:#ff7b9c;">※範囲外で空振りすると0.6秒のクールダウンが発生します</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- リザルト画面 -->
+  <div id="resultOverlay" class="overlay">
+    <div class="panel">
+      <div class="mode-badge font-cyber" id="resultModeBadge" style="margin-bottom:8px;">1v1 DUEL</div>
+      <h2 class="game-title font-cyber" style="font-size: 30px; margin-bottom: 4px;">GAME OVER</h2>
+      <div class="game-subtitle" style="margin-bottom: 10px;">戦績リザルト</div>
+
+      <div class="result-grid">
+        <div class="stat-card highlight">
+          <div class="stat-label font-cyber">TOTAL SCORE</div>
+          <div class="stat-value font-cyber" id="resScore">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label font-cyber">MAX SPEED</div>
+          <div class="stat-value font-cyber" id="resSpeed">0 km/h</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label font-cyber">MAX PARRY COMBO</div>
+          <div class="stat-value font-cyber" id="resCombo">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label font-cyber">K.O. / ROUNDS</div>
+          <div class="stat-value font-cyber" id="resKills">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label font-cyber">JUST PARRIES</div>
+          <div class="stat-value font-cyber" id="resJust">0</div>
+        </div>
+      </div>
+
+      <div class="submit-box">
+        <input type="text" id="playerNameInput" class="name-input" maxlength="12" placeholder="プレイヤー名 (最大12文字)" />
+        <button class="btn btn-primary font-cyber" id="btnSubmitScore" style="width: auto; white-space: nowrap;">
+          登録する
+        </button>
+      </div>
+      <div id="submitStatus" class="status-msg"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary font-cyber" id="btnRetry">RETRY</button>
+        <button class="btn btn-secondary font-cyber" id="btnResultRanking">RANKING</button>
+      </div>
+      <button class="btn btn-secondary font-cyber" id="btnBackTitle" style="margin-top: 10px;">
+        TITLE MENU
+      </button>
+    </div>
+  </div>
+
+  <!-- ランキングモーダル -->
+  <div id="rankingOverlay" class="overlay">
+    <div class="panel" style="max-width: 600px;">
+      <h2 class="game-title font-cyber" style="font-size: 26px; margin-bottom: 4px;">RANKING TOP 20</h2>
+      <div class="game-subtitle" id="rankingSourceLabel" style="margin-bottom: 8px;">ONLINE LEADERBOARD</div>
+
+      <div class="tab-row">
+        <button class="tab-btn font-cyber active" data-mode="duel" id="tabDuel">1v1 DUEL</button>
+        <button class="tab-btn font-cyber" data-mode="survival" id="tabSurvival">ARENA SURVIVAL</button>
+      </div>
+
+      <div class="ranking-table-wrap">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th style="text-align:left;">PLAYER</th>
+              <th>SCORE</th>
+              <th>MAX SPD</th>
+              <th>COMBO</th>
+              <th>DATE</th>
+            </tr>
+          </thead>
+          <tbody id="rankingTbody">
+            <tr><td colspan="6" class="ranking-empty">読み込み中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button class="btn btn-secondary font-cyber" id="btnCloseRanking">CLOSE</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. カスタムBGM 設定ブロック
+     * -------------------------------------------------------------------------
+     * ・同じフォルダに bgm.mp3 を置くだけで自動再生されます。
+     * ・単一HTMLに完全埋め込みしたい場合は BGM_DATA_URI に Base64 データURI
+     *   (例: "data:audio/mp3;base64,...") を貼り付けてください。
+     * ・また、画面上の「🎵 BGM読込」から選んだファイルは IndexedDB に保存され、
+     *   次回起動時にも自動で読み込まれます。
+     * =========================================================================
+     */
+    const BGM_FILE_PATH = 'bgm.mp3'; // 同じフォルダに bgm.mp3 を置くだけで自動再生
+    const BGM_DATA_URI = '';         // 単一HTML完全埋め込み用にBase64データURIを貼る欄
+
+    /**
+     * =========================================================================
+     * 2. Firebase Realtime Database 設定ブロック
+     * -------------------------------------------------------------------------
+     * オンラインランキングを有効にするには、ご自身のFirebaseプロジェクトの
+     * 設定値に書き換えてください。
+     * 未設定（プレースホルダーのまま）またはオフラインの場合は、自動的に
+     * localStorage を使った「LOCAL MODE」にフォールバックします。
+     * =========================================================================
+     */
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    /**
+     * 画面下部の軽量トースト通知（alertの代替）
+     */
+    let toastTimer = null;
+    function showToast(msg, duration = 2600) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('show');
+      }, duration);
+    }
+
+    /**
+     * =========================================================================
+     * FullscreenManager: 起動時試行＋初回ユーザー操作で自動フルスクリーン＋手動解除尊重
+     * =========================================================================
+     */
+    class FullscreenManager {
+      constructor(toggleBtn) {
+        this.toggleBtn = toggleBtn;
+        this.userExitedFullscreen = false;
+        this.wasFullscreen = false;
+        this.bindEvents();
+        this.updateButton();
+        // ページ読み込み時に自動フルスクリーンを試行（ブロック時は静かに無視）
+        this.tryRequestFullscreen(true);
+      }
+
+      isSupported() {
+        const el = document.documentElement;
+        return !!(el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen);
+      }
+
+      isFullscreen() {
+        return !!(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.msFullscreenElement
+        );
+      }
+
+      async tryRequestFullscreen(silent = false) {
+        if (!this.isSupported() || this.isFullscreen()) return false;
+        const el = document.documentElement;
+        try {
+          const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+          if (fn) {
+            const ret = fn.call(el);
+            if (ret && typeof ret.then === 'function') {
+              await ret;
+            }
+          }
+          return true;
+        } catch (err) {
+          if (!silent) {
+            showToast('このブラウザ環境ではフルスクリーンが制限されています');
+          }
+          return false;
+        }
+      }
+
+      async exitFullscreen() {
+        if (!this.isFullscreen()) return;
+        try {
+          const fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (fn) {
+            const ret = fn.call(document);
+            if (ret && typeof ret.then === 'function') {
+              await ret;
+            }
+          }
+        } catch (err) {
+          console.warn('exitFullscreen failed:', err);
+        }
+      }
+
+      async toggle() {
+        if (this.isFullscreen()) {
+          // 手動解除：以降勝手に再フルスクリーンにしない
+          this.userExitedFullscreen = true;
+          await this.exitFullscreen();
+        } else {
+          // 手動ON：フラグ解除してフルスクリーン化
+          this.userExitedFullscreen = false;
+          await this.tryRequestFullscreen(false);
+        }
+        this.updateButton();
+      }
+
+      handleAutoTrigger(e) {
+        if (this.userExitedFullscreen || this.isFullscreen()) return;
+        // テキスト入力中・Escキー・フルスクリーンボタン自身のクリックは除外
+        if (e && e.target) {
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+          if (e.target.closest && e.target.closest('#btnFullscreen')) return;
+        }
+        if (e && e.type === 'keydown') {
+          if (e.code === 'Escape' || e.code === 'KeyF') return;
+        }
+        this.tryRequestFullscreen(true);
+      }
+
+      updateButton() {
+        if (!this.toggleBtn) return;
+        const fs = this.isFullscreen();
+        this.toggleBtn.textContent = fs ? '⛶ EXIT' : '⛶ FULL';
+        this.toggleBtn.classList.toggle('active-accent', fs);
+      }
+
+      bindEvents() {
+        const onFsChange = () => {
+          const nowFs = this.isFullscreen();
+          // フルスクリーン状態からEscキー等で抜けたら「ユーザーが手動解除した」とみなす
+          if (this.wasFullscreen && !nowFs) {
+            this.userExitedFullscreen = true;
+          }
+          this.wasFullscreen = nowFs;
+          this.updateButton();
+        };
+
+        document.addEventListener('fullscreenchange', onFsChange);
+        document.addEventListener('webkitfullscreenchange', onFsChange);
+        document.addEventListener('msfullscreenchange', onFsChange);
+
+        if (this.toggleBtn) {
+          this.toggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.toggle();
+          });
+        }
+
+        // Fキーでフルスクリーン切替（入力欄フォーカス中は無効）
+        window.addEventListener('keydown', (e) => {
+          const tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+          if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            this.toggle();
+            return;
+          }
+          this.handleAutoTrigger(e);
+        });
+
+        // 最初のクリック・タップ等で自動フルスクリーンへ移行
+        window.addEventListener('pointerdown', (e) => this.handleAutoTrigger(e), { passive: true });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * NetworkManager: Firebase接続管理（将来のオンライン対戦拡張を見据えた分離設計）
+     * =========================================================================
+     */
+    class NetworkManager {
+      constructor(config) {
+        this.config = config;
+        this.db = null;
+        this.isOnline = false;
+        this.init();
+      }
+
+      isPlaceholderConfig() {
+        return !this.config ||
+               !this.config.apiKey ||
+               this.config.apiKey.includes("YOUR_") ||
+               !this.config.databaseURL ||
+               this.config.databaseURL.includes("YOUR_");
+      }
+
+      init() {
+        const badge = document.getElementById('networkBadge');
+        const badgeText = document.getElementById('networkBadgeText');
+
+        if (this.isPlaceholderConfig() || typeof firebase === 'undefined') {
+          this.setLocalMode(badge, badgeText);
+          return;
+        }
+
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(this.config);
+          }
+          this.db = firebase.database();
+
+          const connectedRef = this.db.ref('.info/connected');
+          connectedRef.on('value', (snap) => {
+            if (snap.val() === true) {
+              this.isOnline = true;
+              badge.className = 'online font-cyber';
+              badgeText.textContent = 'ONLINE';
+            } else {
+              this.setLocalMode(badge, badgeText);
+            }
+          });
+        } catch (err) {
+          console.warn('Firebase init failed, falling back to LOCAL MODE:', err);
+          this.setLocalMode(badge, badgeText);
+        }
+      }
+
+      setLocalMode(badge, badgeText) {
+        this.isOnline = false;
+        badge.className = 'local font-cyber';
+        badgeText.textContent = 'LOCAL MODE';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * RankingManager: オンライン / ローカル両対応のランキング管理
+     * =========================================================================
+     */
+    class RankingManager {
+      constructor(networkManager) {
+        this.net = networkManager;
+        this.localKeyPrefix = 'hyper_parry_bomb_rank_v1_';
+        this.nameKey = 'hyper_parry_bomb_player_name';
+      }
+
+      getSavedPlayerName() {
+        try {
+          return localStorage.getItem(this.nameKey) || '';
+        } catch {
+          return '';
+        }
+      }
+
+      savePlayerName(name) {
+        try {
+          localStorage.setItem(this.nameKey, name);
+        } catch {}
+      }
+
+      async submitScore(mode, record) {
+        const cleanRecord = {
+          name: String(record.name || 'PLAYER').trim().slice(0, 12) || 'PLAYER',
+          score: Math.max(0, Math.floor(record.score || 0)),
+          maxSpeed: Math.max(0, Math.floor(record.maxSpeed || 0)),
+          maxCombo: Math.max(0, Math.floor(record.maxCombo || 0)),
+          timestamp: Date.now()
+        };
+
+        this.savePlayerName(cleanRecord.name);
+        this.saveLocal(mode, cleanRecord);
+
+        if (this.net.isOnline && this.net.db) {
+          try {
+            await this.net.db.ref(`rankings/${mode}`).push(cleanRecord);
+            return { ok: true, mode: 'online' };
+          } catch (err) {
+            console.warn('Online submit failed, saved locally:', err);
+            return { ok: true, mode: 'local' };
+          }
+        }
+        return { ok: true, mode: 'local' };
+      }
+
+      async fetchTopScores(mode, limit = 20) {
+        if (this.net.isOnline && this.net.db) {
+          try {
+            const snap = await this.net.db
+              .ref(`rankings/${mode}`)
+              .orderByChild('score')
+              .limitToLast(limit)
+              .once('value');
+
+            const list = [];
+            snap.forEach((child) => {
+              list.push(child.val());
+            });
+            list.sort((a, b) => b.score - a.score);
+            return { list, source: 'online' };
+          } catch (err) {
+            console.warn('Online fetch failed, reading local:', err);
+          }
+        }
+        return { list: this.getLocal(mode, limit), source: 'local' };
+      }
+
+      saveLocal(mode, record) {
+        try {
+          const list = this.getLocal(mode, 50);
+          list.push(record);
+          list.sort((a, b) => b.score - a.score);
+          localStorage.setItem(this.localKeyPrefix + mode, JSON.stringify(list.slice(0, 20)));
+        } catch {}
+      }
+
+      getLocal(mode, limit = 20) {
+        try {
+          const raw = localStorage.getItem(this.localKeyPrefix + mode);
+          if (!raw) return [];
+          const list = JSON.parse(raw);
+          return Array.isArray(list) ? list.slice(0, limit) : [];
+        } catch {
+          return [];
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * SoundManager: Web Audio API による完全プロシージャル効果音合成
+     * =========================================================================
+     */
+    class SoundManager {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      getContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        return this.ctx;
+      }
+
+      unlock() {
+        const ctx = this.getContext();
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playParry(speedKmh, isJust = false) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const speedRatio = Math.min(1.5, Math.max(0, (speedKmh - 80) / 300));
+        const baseFreq = 320 + speedRatio * 520;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = isJust ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * (isJust ? 2.4 : 1.7), now + 0.09);
+
+        gain.gain.setValueAtTime(isJust ? 0.28 : 0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (isJust ? 0.24 : 0.14));
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+
+        if (isJust) {
+          const sub = this.ctx.createOscillator();
+          const subGain = this.ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(140, now);
+          sub.frequency.exponentialRampToValueAtTime(38, now + 0.22);
+          subGain.gain.setValueAtTime(0.38, now);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          sub.connect(subGain);
+          subGain.connect(this.ctx.destination);
+          sub.start(now);
+          sub.stop(now + 0.26);
+
+          const chime = this.ctx.createOscillator();
+          const chimeGain = this.ctx.createGain();
+          chime.type = 'sine';
+          chime.frequency.setValueAtTime(baseFreq * 2.5, now + 0.03);
+          chimeGain.gain.setValueAtTime(0.18, now + 0.03);
+          chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          chime.connect(chimeGain);
+          chimeGain.connect(this.ctx.destination);
+          chime.start(now + 0.03);
+          chime.stop(now + 0.36);
+        }
+      }
+
+      playWhiff() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.12);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+
+      playTargetSwitch() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(880, now + 0.04);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+
+      playExplosion() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const bufferSize = this.ctx.sampleRate * 0.55;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.15));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, now);
+        filter.frequency.exponentialRampToValueAtTime(100, now + 0.5);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+
+        const sub = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(110, now);
+        sub.frequency.exponentialRampToValueAtTime(24, now + 0.45);
+        subGain.gain.setValueAtTime(0.4, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        sub.connect(subGain);
+        subGain.connect(this.ctx.destination);
+        sub.start(now);
+        sub.stop(now + 0.5);
+      }
+
+      playRoundClear() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+          gain.gain.setValueAtTime(0.16, now + idx * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.07);
+          osc.stop(now + idx * 0.07 + 0.26);
+        });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * BGMManager: カスタムBGM (IndexedDB / DataURI / bgm.mp3) ＋ 内蔵BPM155フューチャーベース仮BGM
+     * =========================================================================
+     */
+    class BGMManager {
+      constructor(soundManager) {
+        this.sfx = soundManager;
+        this.dbName = 'HyperParryBombBGMDB';
+        this.storeName = 'tracks';
+        this.trackKey = 'custom_bgm';
+        this.volKey = 'hyper_parry_bomb_bgm_vol';
+
+        this.audio = new Audio();
+        this.audio.loop = true;
+        this.audio.preload = 'auto';
+
+        this.currentObjectUrl = null;
+        this.sourceType = 'synth'; // 'indexeddb' | 'datauri' | 'filepath' | 'synth'
+        this.trackName = '内蔵シンセ (BPM155)';
+
+        this.muted = false;
+        this.volume = this.loadSavedVolume();
+        this.duckFactor = 1.0;        // 通常 1.0 / ゲームオーバー時 0.32
+        this.targetDuckFactor = 1.0;
+        this.started = false;         // ユーザー操作後に再生許可されたか
+        this.initialized = false;
+
+        // 内蔵Web Audio API フューチャーベース仮BGM用
+        this.synthGain = null;
+        this.synthRunning = false;
+        this.synthTimer = null;
+        this.synthNextTime = 0;
+        this.synthStep = 0;
+        this.bpm = 155;
+
+        // 滑らかなダッキング補間ループ
+        this.duckLoopTimer = setInterval(() => this.updateGainSmoothly(), 40);
+
+        this.onStatusChange = null;
+      }
+
+      loadSavedVolume() {
+        try {
+          const v = parseFloat(localStorage.getItem(this.volKey));
+          if (!Number.isNaN(v) && v >= 0 && v <= 1) return v;
+        } catch {}
+        return 0.55;
+      }
+
+      saveVolume(v) {
+        try {
+          localStorage.setItem(this.volKey, String(v));
+        } catch {}
+      }
+
+      async init() {
+        // 1. IndexedDB に保存されたカスタムBGMを最優先でチェック
+        try {
+          const saved = await this.loadFromIndexedDB();
+          if (saved && saved.blob) {
+            this.attachBlobSource(saved.blob, saved.name || '保存済みBGM', 'indexeddb');
+            this.initialized = true;
+            this.notifyStatus();
+            return;
+          }
+        } catch (err) {
+          console.warn('IndexedDB BGM read skipped:', err);
+        }
+
+        // 2. Base64 データURI が指定されている場合
+        if (typeof BGM_DATA_URI === 'string' && BGM_DATA_URI.trim().length > 20) {
+          const ok = await this.tryLoadAudioUrl(BGM_DATA_URI.trim(), '埋め込みBGM', 'datauri');
+          if (ok) {
+            this.initialized = true;
+            this.notifyStatus();
+            return;
+          }
+        }
+
+        // 3. 同フォルダの BGM_FILE_PATH (bgm.mp3) を試行
+        if (typeof BGM_FILE_PATH === 'string' && BGM_FILE_PATH.trim().length > 0) {
+          const ok = await this.tryLoadAudioUrl(BGM_FILE_PATH.trim(), BGM_FILE_PATH.trim(), 'filepath');
+          if (ok) {
+            this.initialized = true;
+            this.notifyStatus();
+            return;
+          }
+        }
+
+        // 4. いずれも無ければ内蔵フューチャーベース仮BGMへフォールバック
+        this.useSynthFallback();
+        this.initialized = true;
+        this.notifyStatus();
+      }
+
+      tryLoadAudioUrl(url, label, type) {
+        return new Promise((resolve) => {
+          const testAudio = new Audio();
+          testAudio.preload = 'metadata';
+          let settled = false;
+          const finish = (success) => {
+            if (settled) return;
+            settled = true;
+            testAudio.oncanplaythrough = null;
+            testAudio.onloadedmetadata = null;
+            testAudio.onerror = null;
+            if (success) {
+              this.revokeCurrentObjectUrl();
+              this.audio.src = url;
+              this.audio.loop = true;
+              this.sourceType = type;
+              this.trackName = label;
+            }
+            resolve(success);
+          };
+
+          const timeout = setTimeout(() => finish(false), 1800);
+          testAudio.onloadedmetadata = () => { clearTimeout(timeout); finish(true); };
+          testAudio.oncanplaythrough = () => { clearTimeout(timeout); finish(true); };
+          testAudio.onerror = () => { clearTimeout(timeout); finish(false); };
+          try {
+            testAudio.src = url;
+            testAudio.load();
+          } catch {
+            clearTimeout(timeout);
+            finish(false);
+          }
+        });
+      }
+
+      attachBlobSource(blob, name, type) {
+        this.revokeCurrentObjectUrl();
+        this.currentObjectUrl = URL.createObjectURL(blob);
+        this.audio.src = this.currentObjectUrl;
+        this.audio.loop = true;
+        this.sourceType = type;
+        this.trackName = name;
+      }
+
+      revokeCurrentObjectUrl() {
+        if (this.currentObjectUrl) {
+          try { URL.revokeObjectURL(this.currentObjectUrl); } catch {}
+          this.currentObjectUrl = null;
+        }
+      }
+
+      useSynthFallback() {
+        this.audio.pause();
+        this.audio.removeAttribute('src');
+        this.revokeCurrentObjectUrl();
+        this.sourceType = 'synth';
+        this.trackName = '内蔵シンセ (BPM155)';
+      }
+
+      async loadLocalFile(file) {
+        if (!file) return;
+        this.sfx.unlock();
+        // 仮BGMが鳴っていれば即停止
+        this.stopSynth();
+        this.audio.pause();
+
+        this.attachBlobSource(file, file.name, 'indexeddb');
+        this.started = true;
+        this.setDucking(false);
+
+        try {
+          await this.saveToIndexedDB(file, file.name);
+        } catch (err) {
+          console.warn('IndexedDB save failed (will play in current session):', err);
+        }
+
+        this.notifyStatus();
+        this.play();
+        showToast(`🎵 BGMを設定しました: ${file.name}`);
+      }
+
+      async clearCustomBGM() {
+        try {
+          await this.deleteFromIndexedDB();
+        } catch (err) {
+          console.warn('IndexedDB delete failed:', err);
+        }
+
+        this.audio.pause();
+        this.revokeCurrentObjectUrl();
+
+        // DataURI -> bgm.mp3 -> 内蔵仮BGM の順で再評価
+        let loaded = false;
+        if (typeof BGM_DATA_URI === 'string' && BGM_DATA_URI.trim().length > 20) {
+          loaded = await this.tryLoadAudioUrl(BGM_DATA_URI.trim(), '埋め込みBGM', 'datauri');
+        }
+        if (!loaded && typeof BGM_FILE_PATH === 'string' && BGM_FILE_PATH.trim().length > 0) {
+          loaded = await this.tryLoadAudioUrl(BGM_FILE_PATH.trim(), BGM_FILE_PATH.trim(), 'filepath');
+        }
+        if (!loaded) {
+          this.useSynthFallback();
+        }
+
+        this.notifyStatus();
+        if (this.started && !this.muted) {
+          this.play();
+        }
+        showToast('カスタムBGMをクリアしました');
+      }
+
+      ensureStarted() {
+        this.sfx.unlock();
+        if (!this.started) {
+          this.started = true;
+          this.play();
+        } else if (!this.muted) {
+          if (this.sourceType === 'synth' && !this.synthRunning) {
+            this.startSynth();
+          } else if (this.sourceType !== 'synth' && this.audio.paused) {
+            this.audio.play().catch(() => {});
+          }
+        }
+      }
+
+      play() {
+        if (!this.started) return;
+        if (this.muted) {
+          this.pauseAll();
+          return;
+        }
+        if (this.sourceType === 'synth') {
+          this.audio.pause();
+          this.startSynth();
+        } else {
+          this.stopSynth();
+          this.applyVolumeNow();
+          this.audio.play().catch(() => {
+            // 自動再生ブロック時は次のユーザー操作で再試行
+          });
+        }
+      }
+
+      pauseAll() {
+        this.audio.pause();
+        this.stopSynth();
+      }
+
+      setVolume(val) {
+        this.volume = Math.max(0, Math.min(1, Number(val) || 0));
+        this.saveVolume(this.volume);
+        this.applyVolumeNow();
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted) {
+          this.pauseAll();
+        } else {
+          this.started = true;
+          this.sfx.unlock();
+          this.play();
+        }
+        return this.muted;
+      }
+
+      setDucking(isDucked) {
+        this.targetDuckFactor = isDucked ? 0.30 : 1.0;
+      }
+
+      updateGainSmoothly() {
+        const diff = this.targetDuckFactor - this.duckFactor;
+        if (Math.abs(diff) > 0.005) {
+          this.duckFactor += diff * 0.16;
+          this.applyVolumeNow();
+        }
+      }
+
+      applyVolumeNow() {
+        const eff = this.muted ? 0 : Math.max(0, Math.min(1, this.volume * this.duckFactor));
+        try {
+          this.audio.volume = eff;
+        } catch {}
+        if (this.synthGain && this.sfx.ctx) {
+          this.synthGain.gain.setTargetAtTime(eff * 0.42, this.sfx.ctx.currentTime, 0.04);
+        }
+      }
+
+      notifyStatus() {
+        if (typeof this.onStatusChange === 'function') {
+          this.onStatusChange({
+            sourceType: this.sourceType,
+            trackName: this.trackName,
+            hasCustomSaved: this.sourceType === 'indexeddb'
+          });
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // IndexedDB 永続化ヘルパー
+      // -----------------------------------------------------------------------
+      openDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error('IndexedDB not supported'));
+            return;
+          }
+          const req = indexedDB.open(this.dbName, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(this.storeName)) {
+              db.createObjectStore(this.storeName);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async saveToIndexedDB(blob, name) {
+        const db = await this.openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readwrite');
+          tx.objectStore(this.storeName).put({ blob, name, updatedAt: Date.now() }, this.trackKey);
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      }
+
+      async loadFromIndexedDB() {
+        const db = await this.openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readonly');
+          const req = tx.objectStore(this.storeName).get(this.trackKey);
+          req.onsuccess = () => { db.close(); resolve(req.result || null); };
+          req.onerror = () => { db.close(); reject(req.error); };
+        });
+      }
+
+      async deleteFromIndexedDB() {
+        const db = await this.openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readwrite');
+          tx.objectStore(this.storeName).delete(this.trackKey);
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // Web Audio API 内蔵仮BGM: BPM155 サイバー・フューチャーベース調
+      // （キラキラしたアルペジオ + 太いシンセベース + スーパーソーコード + パンチのあるビート）
+      // -----------------------------------------------------------------------
+      startSynth() {
+        const ctx = this.sfx.unlock();
+        if (!ctx || this.synthRunning) return;
+
+        if (!this.synthGain) {
+          this.synthGain = ctx.createGain();
+          this.synthGain.connect(ctx.destination);
+        }
+        this.applyVolumeNow();
+
+        this.synthRunning = true;
+        this.synthStep = 0;
+        this.synthNextTime = ctx.currentTime + 0.05;
+
+        const scheduleLoop = () => {
+          if (!this.synthRunning) return;
+          const stepDur = 60 / this.bpm / 4; // 16分音符
+          while (this.synthNextTime < ctx.currentTime + 0.14) {
+            this.scheduleSynthStep(ctx, this.synthStep, this.synthNextTime, stepDur);
+            this.synthNextTime += stepDur;
+            this.synthStep = (this.synthStep + 1) % 64; // 4小節ループ
+          }
+          this.synthTimer = setTimeout(scheduleLoop, 30);
+        };
+        scheduleLoop();
+      }
+
+      stopSynth() {
+        this.synthRunning = false;
+        if (this.synthTimer) {
+          clearTimeout(this.synthTimer);
+          this.synthTimer = null;
+        }
+      }
+
+      midiToFreq(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+      }
+
+      scheduleSynthStep(ctx, step, t, stepDur) {
+        const bar = Math.floor(step / 16); // 0..3
+        const s = step % 16;               // 0..15
+
+        // 王道サイバー・フューチャーベース進行 (Key: A minor / C major: Fmaj7 -> G6 -> Em7 -> Am9)
+        const bassRoots = [41, 43, 40, 45]; // F2, G2, E2, A2
+        const chords = [
+          [65, 69, 72, 76], // Fmaj7
+          [67, 71, 74, 76], // G6
+          [64, 67, 71, 74], // Em7
+          [69, 72, 76, 79]  // Am7
+        ];
+        const arpPatterns = [
+          [77, 81, 84, 88, 84, 81, 88, 91],
+          [79, 83, 86, 88, 86, 83, 91, 88],
+          [76, 79, 83, 86, 83, 79, 88, 86],
+          [81, 84, 88, 91, 93, 88, 84, 81]
+        ];
+
+        // 1. パンチのあるキック（4つ打ち + シンコペーション）
+        if (s === 0 || s === 4 || s === 8 || s === 12 || (bar === 3 && s === 14)) {
+          this.playSynthKick(ctx, t);
+        }
+
+        // 2. スネア / クラップ（2拍・4拍目）
+        if (s === 4 || s === 12) {
+          this.playSynthSnare(ctx, t);
+        }
+
+        // 3. チキチキ刻むハイハット（裏拍強調）
+        if (s % 2 === 0 || s === 15) {
+          const isOpen = (s === 2 || s === 6 || s === 10 || s === 14);
+          this.playSynthHat(ctx, t, isOpen);
+        }
+
+        // 4. 太いシンセベース（裏打ち＆推進力のあるパターン）
+        if (s === 0 || s === 3 || s === 6 || s === 8 || s === 10 || s === 14) {
+          const root = bassRoots[bar] + (s === 14 ? 12 : 0);
+          this.playSynthBass(ctx, t, this.midiToFreq(root), stepDur * (s === 0 || s === 8 ? 2.4 : 1.5));
+        }
+
+        // 5. フューチャーベース風スーパーソー・コードスタブ（サイドチェイン風うねり）
+        if (s === 0 || s === 6 || s === 10) {
+          const dur = (s === 0 ? 5.2 : 3.2) * stepDur;
+          this.playSynthChord(ctx, t, chords[bar], dur);
+        }
+
+        // 6. キラキラした16分アルペジオ
+        const arpList = arpPatterns[bar];
+        const arpNote = arpList[s % arpList.length];
+        if (s % 2 === 0 || s === 7 || s === 11 || s === 15) {
+          this.playSynthArp(ctx, t, this.midiToFreq(arpNote), stepDur * 1.4);
+        }
+      }
+
+      playSynthKick(ctx, t) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(155, t);
+        osc.frequency.exponentialRampToValueAtTime(42, t + 0.11);
+        gain.gain.setValueAtTime(0.65, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        osc.connect(gain);
+        gain.connect(this.synthGain);
+        osc.start(t);
+        osc.stop(t + 0.17);
+      }
+
+      playSynthSnare(ctx, t) {
+        const len = Math.floor(ctx.sampleRate * 0.12);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.04));
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(1100, t);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.28, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        src.connect(hp);
+        hp.connect(gain);
+        gain.connect(this.synthGain);
+        src.start(t);
+      }
+
+      playSynthHat(ctx, t, open) {
+        const dur = open ? 0.075 : 0.03;
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(6500, t);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(open ? 0.11 : 0.06, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        src.connect(hp);
+        hp.connect(gain);
+        gain.connect(this.synthGain);
+        src.start(t);
+      }
+
+      playSynthBass(ctx, t, freq, dur) {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, t);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(720, t);
+        filter.frequency.exponentialRampToValueAtTime(220, t + dur);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.26, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.synthGain);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      playSynthChord(ctx, t, midiNotes, dur) {
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        filter.type = 'lowpass';
+        // フューチャーベース特有のフィルタ開閉スウェル
+        filter.frequency.setValueAtTime(520, t);
+        filter.frequency.exponentialRampToValueAtTime(3400, t + dur * 0.35);
+        filter.frequency.exponentialRampToValueAtTime(900, t + dur);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        filter.connect(gain);
+        gain.connect(this.synthGain);
+
+        midiNotes.forEach((m, idx) => {
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(this.midiToFreq(m), t);
+          osc.detune.setValueAtTime((idx % 2 === 0 ? -7 : 7), t);
+          osc.connect(filter);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        });
+      }
+
+      playSynthArp(ctx, t, freq, dur) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.13, t + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        osc.connect(gain);
+        gain.connect(this.synthGain);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * GameEngine: コア物理・AI・エフェクト・全画面アリーナ描画
+     * =========================================================================
+     */
+    class GameEngine {
+      constructor(canvas, soundManager, bgmManager, onGameOver) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.sfx = soundManager;
+        this.bgm = bgmManager;
+        this.onGameOver = onGameOver;
+
+        // 全画面フィット用の動的論理アリーナサイズ（余白ゼロ）
+        this.arenaW = 1280;
+        this.arenaH = 720;
+        this.scale = 1;
+        this.offsetX = 0;
+        this.offsetY = 0;
+
+        this.state = 'title'; // 'title' | 'playing' | 'gameover'
+        this.mode = 'duel';   // 'duel' | 'survival'
+        this.isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+        // 入力状態
+        this.keys = {};
+        this.mouse = { x: this.arenaW / 2, y: this.arenaH / 2 };
+        this.joystick = { active: false, id: null, startX: 0, startY: 0, curX: 0, curY: 0, dx: 0, dy: 0 };
+
+        // ゲームエンティティ
+        this.fighters = [];
+        this.player = null;
+        this.bomb = null;
+        this.particles = [];
+        this.shockwaves = [];
+        this.floatingTexts = [];
+
+        // 演出タイマー
+        this.hitstop = 0;
+        this.slowmoTimer = 0;
+        this.shakePower = 0;
+        this.flashAlpha = 0;
+        this.flashColor = '#ffffff';
+        this.bgTime = 0;
+        this.roundBannerTimer = 0;
+        this.roundBannerText = '';
+
+        // スコア・統計
+        this.score = 0;
+        this.stage = 1;
+        this.combo = 0;
+        this.maxCombo = 0;
+        this.maxSpeedKmh = 0;
+        this.kills = 0;
+        this.justParries = 0;
+        this.nextRoundTimer = 0;
+
+        this.bindEvents();
+        this.resize();
+        this.lastTime = performance.now();
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
+      bindEvents() {
+        window.addEventListener('resize', () => this.resize());
+        document.addEventListener('fullscreenchange', () => setTimeout(() => this.resize(), 60));
+        document.addEventListener('webkitfullscreenchange', () => setTimeout(() => this.resize(), 60));
+
+        // キーボード
+        window.addEventListener('keydown', (e) => {
+          const tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+          this.keys[e.code] = true;
+          if (this.state === 'playing' && e.code === 'Space') {
+            e.preventDefault();
+            this.bgm.ensureStarted();
+            this.triggerPlayerParry();
+          }
+        });
+        window.addEventListener('keyup', (e) => {
+          this.keys[e.code] = false;
+        });
+
+        // マウス
+        this.canvas.addEventListener('mousemove', (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          this.mouse.x = (e.clientX - rect.left - this.offsetX) / this.scale;
+          this.mouse.y = (e.clientY - rect.top - this.offsetY) / this.scale;
+        });
+        this.canvas.addEventListener('mousedown', (e) => {
+          if (e.button === 0 && this.state === 'playing') {
+            this.bgm.ensureStarted();
+            this.triggerPlayerParry();
+          }
+        });
+
+        // タッチ（左半分ドラッグで移動）
+        this.canvas.addEventListener('touchstart', (e) => {
+          if (this.state !== 'playing') return;
+          this.bgm.ensureStarted();
+          for (const t of e.changedTouches) {
+            if (!this.joystick.active && t.clientX < window.innerWidth * 0.65) {
+              this.joystick.active = true;
+              this.joystick.id = t.identifier;
+              this.joystick.startX = t.clientX;
+              this.joystick.startY = t.clientY;
+              this.joystick.curX = t.clientX;
+              this.joystick.curY = t.clientY;
+              this.joystick.dx = 0;
+              this.joystick.dy = 0;
+            }
+          }
+        }, { passive: false });
+
+        this.canvas.addEventListener('touchmove', (e) => {
+          if (this.state !== 'playing') return;
+          e.preventDefault();
+          for (const t of e.changedTouches) {
+            if (this.joystick.active && t.identifier === this.joystick.id) {
+              this.joystick.curX = t.clientX;
+              this.joystick.curY = t.clientY;
+              const vx = t.clientX - this.joystick.startX;
+              const vy = t.clientY - this.joystick.startY;
+              const maxR = 52;
+              const dist = Math.hypot(vx, vy);
+              if (dist > 4) {
+                const clamped = Math.min(dist, maxR) / maxR;
+                this.joystick.dx = (vx / dist) * clamped;
+                this.joystick.dy = (vy / dist) * clamped;
+              } else {
+                this.joystick.dx = 0;
+                this.joystick.dy = 0;
+              }
+            }
+          }
+        }, { passive: false });
+
+        const endTouch = (e) => {
+          for (const t of e.changedTouches) {
+            if (this.joystick.active && t.identifier === this.joystick.id) {
+              this.joystick.active = false;
+              this.joystick.id = null;
+              this.joystick.dx = 0;
+              this.joystick.dy = 0;
+            }
+          }
+        };
+        this.canvas.addEventListener('touchend', endTouch);
+        this.canvas.addEventListener('touchcancel', endTouch);
+
+        // スマホ用PARRYボタン
+        const parryBtn = document.getElementById('parryTouchBtn');
+        parryBtn.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.bgm.ensureStarted();
+          parryBtn.classList.add('pressed');
+          if (this.state === 'playing') this.triggerPlayerParry();
+        }, { passive: false });
+        parryBtn.addEventListener('touchend', () => parryBtn.classList.remove('pressed'));
+        parryBtn.addEventListener('mousedown', (e) => {
+          e.stopPropagation();
+          this.bgm.ensureStarted();
+          if (this.state === 'playing') this.triggerPlayerParry();
+        });
+      }
+
+      /**
+       * 余白ゼロで画面全体いっぱいにアリーナを広げる動的スケーリング
+       */
+      resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(320, window.innerWidth);
+        const h = Math.max(320, window.innerHeight);
+
+        this.canvas.width = Math.floor(w * dpr);
+        this.canvas.height = Math.floor(h * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // 短辺を基準にして物理サイズ感を保ちつつ、縦横どちらも画面端まで完全展開（余白0px）
+        const targetShortSide = Math.min(w, h) < 520 ? 640 : 740;
+        this.scale = Math.min(w, h) / targetShortSide;
+        this.arenaW = w / this.scale;
+        this.arenaH = h / this.scale;
+        this.offsetX = 0;
+        this.offsetY = 0;
+
+        // リサイズ時に既存エンティティを新しいアリーナ範囲内に収める
+        for (const f of this.fighters) {
+          const margin = f.radius + 16;
+          f.x = Math.max(margin, Math.min(this.arenaW - margin, f.x));
+          f.y = Math.max(margin, Math.min(this.arenaH - margin, f.y));
+        }
+        if (this.bomb) {
+          const m = this.bomb.radius + 8;
+          this.bomb.x = Math.max(m, Math.min(this.arenaW - m, this.bomb.x));
+          this.bomb.y = Math.max(m, Math.min(this.arenaH - m, this.bomb.y));
+        }
+      }
+
+      startGame(mode) {
+        this.bgm.ensureStarted();
+        this.bgm.setDucking(false);
+        this.mode = mode;
+        this.state = 'playing';
+        this.score = 0;
+        this.stage = 1;
+        this.combo = 0;
+        this.maxCombo = 0;
+        this.maxSpeedKmh = 0;
+        this.kills = 0;
+        this.justParries = 0;
+        this.particles = [];
+        this.shockwaves = [];
+        this.floatingTexts = [];
+        this.hitstop = 0;
+        this.slowmoTimer = 0;
+        this.shakePower = 0;
+        this.nextRoundTimer = 0;
+
+        document.getElementById('hud').classList.add('active');
+        document.getElementById('hudLegend').classList.add('active');
+        document.getElementById('quitBtn').style.display = 'inline-flex';
+        document.getElementById('hudWaveLabel').textContent = mode === 'duel' ? 'STAGE' : 'ROUND';
+
+        if (this.isTouchDevice || window.innerWidth <= 820) {
+          document.getElementById('touchControls').classList.add('active');
+        } else {
+          document.getElementById('touchControls').classList.remove('active');
+        }
+
+        this.setupRound();
+        this.updateHUD();
+      }
+
+      stopToTitle() {
+        this.state = 'title';
+        this.bgm.setDucking(false);
+        document.getElementById('hud').classList.remove('active');
+        document.getElementById('hudLegend').classList.remove('active');
+        document.getElementById('touchControls').classList.remove('active');
+        document.getElementById('quitBtn').style.display = 'none';
+      }
+
+      setupRound() {
+        this.fighters = [];
+        const cx = this.arenaW / 2;
+        const cy = this.arenaH / 2;
+        const dxDuel = Math.min(340, this.arenaW * 0.30);
+        const dxSurv = Math.min(280, this.arenaW * 0.25);
+        const dySurv = Math.min(180, this.arenaH * 0.24);
+
+        // プレイヤー生成
+        this.player = this.createFighter({
+          id: 'player',
+          name: 'YOU',
+          x: this.mode === 'duel' ? cx - dxDuel : cx - dxSurv,
+          y: this.mode === 'duel' ? cy : cy + dySurv,
+          color: '#00f0ff',
+          isPlayer: true
+        });
+        this.fighters.push(this.player);
+
+        // CPU生成
+        if (this.mode === 'duel') {
+          const cpuSkill = Math.min(0.95, 0.52 + (this.stage - 1) * 0.06);
+          this.fighters.push(this.createFighter({
+            id: 'cpu_1',
+            name: `CPU LV.${this.stage}`,
+            x: cx + dxDuel,
+            y: cy,
+            color: '#ff006e',
+            isPlayer: false,
+            skill: cpuSkill
+          }));
+          this.showBanner(`STAGE ${this.stage} // FIGHT!`);
+        } else {
+          const cpuColors = ['#ff006e', '#ffaa00', '#a855f7'];
+          const spawns = [
+            { x: cx + dxSurv, y: cy - dySurv },
+            { x: cx - dxSurv, y: cy - dySurv },
+            { x: cx + dxSurv, y: cy + dySurv }
+          ];
+          const baseSkill = Math.min(0.92, 0.48 + (this.stage - 1) * 0.07);
+          spawns.forEach((pos, idx) => {
+            this.fighters.push(this.createFighter({
+              id: `cpu_${idx + 1}`,
+              name: `BOT-${idx + 1}`,
+              x: pos.x,
+              y: pos.y,
+              color: cpuColors[idx],
+              isPlayer: false,
+              skill: Math.min(0.95, baseSkill + idx * 0.04)
+            }));
+          });
+          this.showBanner(`ROUND ${this.stage} // SURVIVE!`);
+        }
+
+        this.spawnBomb();
+      }
+
+      createFighter({ id, name, x, y, color, isPlayer, skill = 0.6 }) {
+        return {
+          id, name, x, y,
+          vx: 0, vy: 0,
+          radius: 20,
+          parryRadius: 86,
+          justRadius: 48,
+          maxCooldown: 0.6,
+          color,
+          isPlayer,
+          alive: true,
+          cooldown: 0,
+          parryFlash: 0,
+          skill,
+          aiStrafeAngle: Math.random() * Math.PI * 2,
+          aiStrafeTimer: 0.5 + Math.random(),
+          aiParryDelay: 0
+        };
+      }
+
+      spawnBomb() {
+        const alive = this.fighters.filter(f => f.alive);
+        const target = alive[Math.floor(Math.random() * alive.length)];
+        const angle = Math.random() * Math.PI * 2;
+        const initSpeed = 280 + Math.min(120, (this.stage - 1) * 20);
+
+        this.bomb = {
+          x: this.arenaW / 2,
+          y: this.arenaH / 2,
+          vx: Math.cos(angle) * initSpeed,
+          vy: Math.sin(angle) * initSpeed,
+          speed: initSpeed,
+          radius: 15,
+          targetId: target ? target.id : null,
+          lastHitterId: null,
+          trail: [],
+          turnRate: 5.5,
+          curveBoostTimer: 0
+        };
+        this.sfx.playTargetSwitch();
+      }
+
+      showBanner(text) {
+        this.roundBannerText = text;
+        this.roundBannerTimer = 1.6;
+      }
+
+      getSpeedKmh() {
+        if (!this.bomb) return 0;
+        return Math.round(this.bomb.speed * 0.36);
+      }
+
+      getBombColor(kmh) {
+        if (kmh >= 340) {
+          const hue = (this.bgTime * 420) % 360;
+          return `hsl(${hue}, 100%, 60%)`;
+        }
+        if (kmh >= 260) return '#ff1744'; // 真紅
+        if (kmh >= 190) return '#ff7b00'; // オレンジ
+        if (kmh >= 130) return '#ffea00'; // 黄
+        return '#00f0ff';                 // シアン
+      }
+
+      triggerPlayerParry() {
+        if (!this.player || !this.player.alive || !this.bomb || this.nextRoundTimer > 0) return;
+        if (this.player.cooldown > 0) return;
+
+        const dist = Math.hypot(this.bomb.x - this.player.x, this.bomb.y - this.player.y);
+        const isTargeted = this.bomb.targetId === this.player.id;
+
+        if (isTargeted && dist <= this.player.parryRadius + this.bomb.radius) {
+          const isJust = dist <= this.player.justRadius + this.bomb.radius;
+          this.executeParry(this.player, isJust);
+        } else {
+          // 空振りペナルティ（0.6秒クールダウン）
+          this.player.cooldown = 0.6;
+          this.sfx.playWhiff();
+          this.addFloatingText(this.player.x, this.player.y - 36, 'MISS...', '#ff4d6d', 15);
+        }
+      }
+
+      executeParry(fighter, isJust) {
+        const b = this.bomb;
+        const speedBoost = isJust ? 115 : 68;
+        b.speed = Math.min(1450, b.speed + speedBoost);
+        const kmh = this.getSpeedKmh();
+
+        const others = this.fighters.filter(f => f.alive && f.id !== fighter.id);
+        let nextTarget = null;
+        if (others.length > 0) {
+          if (fighter.isPlayer && others.length > 1) {
+            const aim = this.getPlayerAimDir();
+            others.sort((a, c) => {
+              const da = Math.atan2(a.y - fighter.y, a.x - fighter.x);
+              const dc = Math.atan2(c.y - fighter.y, c.x - fighter.x);
+              const diffA = Math.abs(Math.atan2(Math.sin(da - aim), Math.cos(da - aim)));
+              const diffC = Math.abs(Math.atan2(Math.sin(dc - aim), Math.cos(dc - aim)));
+              return diffA - diffC;
+            });
+            nextTarget = others[0];
+          } else {
+            nextTarget = others[Math.floor(Math.random() * others.length)];
+          }
+        }
+
+        b.targetId = nextTarget ? nextTarget.id : fighter.id;
+        b.lastHitterId = fighter.id;
+
+        let launchAngle;
+        if (fighter.isPlayer && isJust) {
+          launchAngle = this.getPlayerAimDir();
+          b.curveBoostTimer = 0.25;
+        } else if (nextTarget) {
+          launchAngle = Math.atan2(nextTarget.y - b.y, nextTarget.x - b.x) + (Math.random() - 0.5) * 0.45;
+        } else {
+          launchAngle = Math.atan2(b.y - fighter.y, b.x - fighter.x);
+        }
+
+        b.vx = Math.cos(launchAngle) * b.speed;
+        b.vy = Math.sin(launchAngle) * b.speed;
+        fighter.parryFlash = 0.25;
+
+        // 演出
+        this.sfx.playParry(kmh, isJust);
+        this.hitstop = isJust ? 0.085 : 0.042;
+        this.shakePower = isJust ? 16 : 8;
+        this.flashAlpha = isJust ? 0.32 : 0.12;
+        this.flashColor = isJust ? '#ffea00' : this.getBombColor(kmh);
+
+        this.shockwaves.push({
+          x: b.x, y: b.y,
+          radius: 18,
+          maxRadius: isJust ? 150 : 95,
+          alpha: 1,
+          color: isJust ? '#ffea00' : fighter.color
+        });
+        this.spawnParticles(b.x, b.y, isJust ? 28 : 16, isJust ? '#ffea00' : this.getBombColor(kmh), isJust ? 460 : 300);
+
+        if (fighter.isPlayer) {
+          this.combo++;
+          if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+          if (kmh > this.maxSpeedKmh) this.maxSpeedKmh = kmh;
+
+          const basePts = isJust ? 250 : 100;
+          const speedBonus = Math.round(kmh * 0.8);
+          const comboMult = 1 + Math.min(3, this.combo * 0.15);
+          const gained = Math.round((basePts + speedBonus) * comboMult);
+          this.score += gained;
+
+          if (isJust) {
+            this.justParries++;
+            this.addFloatingText(fighter.x, fighter.y - 44, `JUST PARRY!! +${gained}`, '#ffea00', 22);
+          } else {
+            this.addFloatingText(fighter.x, fighter.y - 38, `PARRY! +${gained}`, '#00f0ff', 17);
+          }
+        } else {
+          if (kmh > this.maxSpeedKmh) this.maxSpeedKmh = kmh;
+          this.addFloatingText(fighter.x, fighter.y - 34, isJust ? 'CPU JUST!' : 'PARRY', fighter.color, 14);
+        }
+
+        this.updateHUD();
+      }
+
+      getPlayerAimDir() {
+        if (this.joystick.active && (Math.abs(this.joystick.dx) > 0.1 || Math.abs(this.joystick.dy) > 0.1)) {
+          return Math.atan2(this.joystick.dy, this.joystick.dx);
+        }
+        return Math.atan2(this.mouse.y - this.player.y, this.mouse.x - this.player.x);
+      }
+
+      killFighter(victim) {
+        victim.alive = false;
+        this.sfx.playExplosion();
+        this.slowmoTimer = 0.55;
+        this.shakePower = 24;
+        this.flashAlpha = 0.45;
+        this.flashColor = '#ff2a55';
+
+        this.shockwaves.push({
+          x: victim.x, y: victim.y,
+          radius: 10, maxRadius: 210, alpha: 1, color: '#ff2a55'
+        });
+        this.spawnParticles(victim.x, victim.y, 48, victim.color, 520);
+        this.spawnParticles(victim.x, victim.y, 26, '#ffea00', 380);
+        this.addFloatingText(victim.x, victim.y - 20, 'K.O.!', '#ff2a55', 30);
+
+        if (victim.isPlayer) {
+          this.bomb = null;
+          // ゲームオーバー時はBGMを少し絞る（ダッキング演出）
+          this.bgm.setDucking(true);
+          setTimeout(() => {
+            if (this.state === 'playing') this.triggerGameOver();
+          }, 750);
+          return;
+        }
+
+        // CPU撃破
+        this.kills++;
+        this.score += 500 + this.stage * 150;
+        this.updateHUD();
+
+        const aliveCpus = this.fighters.filter(f => f.alive && !f.isPlayer);
+        if (aliveCpus.length === 0) {
+          this.bomb = null;
+          this.stage++;
+          this.score += this.mode === 'survival' ? 1000 : 300;
+          this.sfx.playRoundClear();
+          this.showBanner(this.mode === 'duel' ? `K.O.! NEXT STAGE ${this.stage}` : `ROUND CLEAR! +1000`);
+          this.nextRoundTimer = 1.7;
+          this.updateHUD();
+        } else {
+          this.spawnBomb();
+        }
+      }
+
+      triggerGameOver() {
+        this.state = 'gameover';
+        document.getElementById('hud').classList.remove('active');
+        document.getElementById('hudLegend').classList.remove('active');
+        document.getElementById('touchControls').classList.remove('active');
+        document.getElementById('quitBtn').style.display = 'none';
+        this.onGameOver({
+          mode: this.mode,
+          score: this.score,
+          maxSpeed: this.maxSpeedKmh,
+          maxCombo: this.maxCombo,
+          kills: this.kills,
+          justParries: this.justParries
+        });
+      }
+
+      spawnParticles(x, y, count, color, maxSpeed) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = 60 + Math.random() * maxSpeed;
+          this.particles.push({
+            x, y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            life: 0.35 + Math.random() * 0.4,
+            maxLife: 0.75,
+            size: 2.5 + Math.random() * 4.5,
+            color
+          });
+        }
+      }
+
+      addFloatingText(x, y, text, color, size = 18) {
+        this.floatingTexts.push({ x, y, text, color, size, life: 0.85, maxLife: 0.85 });
+      }
+
+      updateHUD() {
+        document.getElementById('hudScore').textContent = this.score.toLocaleString();
+        document.getElementById('hudSpeed').textContent = `${this.getSpeedKmh()} km/h`;
+        document.getElementById('hudWave').textContent = this.stage;
+        document.getElementById('hudCombo').textContent = this.combo;
+      }
+
+      loop(now) {
+        let rawDt = (now - this.lastTime) / 1000;
+        this.lastTime = now;
+        rawDt = Math.min(rawDt, 0.05);
+
+        this.bgTime += rawDt;
+
+        if (this.state === 'playing') {
+          this.update(rawDt);
+        } else {
+          this.updateAmbient(rawDt);
+        }
+
+        this.render();
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
+      updateAmbient(dt) {
+        this.particles.forEach(p => {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+        });
+        this.particles = this.particles.filter(p => p.life > 0);
+      }
+
+      update(rawDt) {
+        if (this.hitstop > 0) {
+          this.hitstop -= rawDt;
+          this.shakePower = Math.max(0, this.shakePower - rawDt * 35);
+          return;
+        }
+
+        let dt = rawDt;
+        if (this.slowmoTimer > 0) {
+          this.slowmoTimer -= rawDt;
+          dt = rawDt * 0.28;
+        }
+
+        if (this.roundBannerTimer > 0) this.roundBannerTimer -= rawDt;
+        if (this.shakePower > 0) this.shakePower = Math.max(0, this.shakePower - rawDt * 45);
+        if (this.flashAlpha > 0) this.flashAlpha = Math.max(0, this.flashAlpha - rawDt * 2.2);
+
+        if (this.nextRoundTimer > 0) {
+          this.nextRoundTimer -= rawDt;
+          if (this.nextRoundTimer <= 0) {
+            this.setupRound();
+          }
+        }
+
+        // プレイヤー移動
+        if (this.player && this.player.alive) {
+          let mx = 0, my = 0;
+          if (this.keys['KeyW'] || this.keys['ArrowUp']) my -= 1;
+          if (this.keys['KeyS'] || this.keys['ArrowDown']) my += 1;
+          if (this.keys['KeyA'] || this.keys['ArrowLeft']) mx -= 1;
+          if (this.keys['KeyD'] || this.keys['ArrowRight']) mx += 1;
+
+          if (this.joystick.active) {
+            mx += this.joystick.dx;
+            my += this.joystick.dy;
+          }
+
+          const len = Math.hypot(mx, my);
+          const moveSpeed = 350;
+          if (len > 0.05) {
+            const norm = Math.min(1, len);
+            this.player.vx = (mx / len) * moveSpeed * norm;
+            this.player.vy = (my / len) * moveSpeed * norm;
+          } else {
+            this.player.vx *= Math.pow(0.001, dt);
+            this.player.vy *= Math.pow(0.001, dt);
+          }
+
+          this.moveFighter(this.player, dt);
+
+          const pBtn = document.getElementById('parryTouchBtn');
+          if (this.player.cooldown > 0) pBtn.classList.add('cooldown');
+          else pBtn.classList.remove('cooldown');
+        }
+
+        // CPU AI更新
+        for (const f of this.fighters) {
+          if (f.cooldown > 0) f.cooldown = Math.max(0, f.cooldown - dt);
+          if (f.parryFlash > 0) f.parryFlash = Math.max(0, f.parryFlash - dt);
+          if (!f.isPlayer && f.alive) {
+            this.updateCPU(f, dt);
+          }
+        }
+
+        // ボム物理更新
+        if (this.bomb) {
+          this.updateBomb(dt);
+        }
+
+        // パーティクル・衝撃波・テキスト更新
+        for (const p of this.particles) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= Math.pow(0.15, dt);
+          p.vy *= Math.pow(0.15, dt);
+          p.life -= dt;
+        }
+        this.particles = this.particles.filter(p => p.life > 0);
+
+        for (const sw of this.shockwaves) {
+          sw.radius += (sw.maxRadius - sw.radius) * Math.min(1, dt * 14);
+          sw.alpha -= dt * 3.2;
+        }
+        this.shockwaves = this.shockwaves.filter(sw => sw.alpha > 0);
+
+        for (const ft of this.floatingTexts) {
+          ft.y -= 42 * dt;
+          ft.life -= dt;
+        }
+        this.floatingTexts = this.floatingTexts.filter(ft => ft.life > 0);
+      }
+
+      moveFighter(f, dt) {
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        const margin = f.radius + 16;
+        f.x = Math.max(margin, Math.min(this.arenaW - margin, f.x));
+        f.y = Math.max(margin, Math.min(this.arenaH - margin, f.y));
+      }
+
+      updateCPU(cpu, dt) {
+        cpu.aiStrafeTimer -= dt;
+        if (cpu.aiStrafeTimer <= 0) {
+          cpu.aiStrafeTimer = 0.6 + Math.random() * 0.9;
+          cpu.aiStrafeAngle = Math.random() * Math.PI * 2;
+        }
+
+        const speed = 255 + cpu.skill * 70;
+        let tx = Math.cos(cpu.aiStrafeAngle);
+        let ty = Math.sin(cpu.aiStrafeAngle);
+
+        if (this.bomb) {
+          const dx = this.bomb.x - cpu.x;
+          const dy = this.bomb.y - cpu.y;
+          const dist = Math.hypot(dx, dy);
+          const isTargeted = this.bomb.targetId === cpu.id;
+
+          if (isTargeted) {
+            if (dist < 180) {
+              tx = -dx / (dist || 1) + Math.cos(cpu.aiStrafeAngle) * 0.6;
+              ty = -dy / (dist || 1) + Math.sin(cpu.aiStrafeAngle) * 0.6;
+            }
+            if (dist <= cpu.parryRadius + this.bomb.radius && cpu.cooldown <= 0) {
+              const speedPenalty = Math.max(0, (this.bomb.speed - 450) / 1400);
+              const successChance = Math.max(0.18, cpu.skill - speedPenalty);
+              if (Math.random() < successChance * (dt * 24)) {
+                const isJust = dist <= cpu.justRadius + this.bomb.radius && Math.random() < 0.28;
+                this.executeParry(cpu, isJust);
+              }
+            }
+          } else {
+            const cx = this.arenaW / 2 - cpu.x;
+            const cy = this.arenaH / 2 - cpu.y;
+            const cDist = Math.hypot(cx, cy);
+            if (cDist > 260) {
+              tx = cx / cDist;
+              ty = cy / cDist;
+            }
+          }
+        }
+
+        const len = Math.hypot(tx, ty) || 1;
+        cpu.vx = (tx / len) * speed;
+        cpu.vy = (ty / len) * speed;
+        this.moveFighter(cpu, dt);
+      }
+
+      updateBomb(dt) {
+        const b = this.bomb;
+        let target = this.fighters.find(f => f.id === b.targetId && f.alive);
+
+        if (!target) {
+          const alive = this.fighters.filter(f => f.alive);
+          if (alive.length > 0) {
+            target = alive[0];
+            b.targetId = target.id;
+          }
+        }
+
+        if (target) {
+          const desiredAngle = Math.atan2(target.y - b.y, target.x - b.x);
+          const currentAngle = Math.atan2(b.vy, b.vx);
+          let diff = Math.atan2(Math.sin(desiredAngle - currentAngle), Math.cos(desiredAngle - currentAngle));
+
+          const turnMult = b.curveBoostTimer > 0 ? 0.55 : 1.0;
+          if (b.curveBoostTimer > 0) b.curveBoostTimer -= dt;
+
+          const maxTurn = (b.turnRate + b.speed * 0.0045) * turnMult * dt;
+          const newAngle = currentAngle + Math.max(-maxTurn, Math.min(maxTurn, diff));
+
+          b.vx = Math.cos(newAngle) * b.speed;
+          b.vy = Math.sin(newAngle) * b.speed;
+        }
+
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+
+        // 壁反射
+        const m = b.radius + 8;
+        if (b.x < m) { b.x = m; b.vx = Math.abs(b.vx); }
+        if (b.x > this.arenaW - m) { b.x = this.arenaW - m; b.vx = -Math.abs(b.vx); }
+        if (b.y < m) { b.y = m; b.vy = Math.abs(b.vy); }
+        if (b.y > this.arenaH - m) { b.y = this.arenaH - m; b.vy = -Math.abs(b.vy); }
+
+        // トレイル記録
+        b.trail.push({ x: b.x, y: b.y });
+        const maxTrail = Math.min(40, 14 + Math.floor(b.speed / 35));
+        while (b.trail.length > maxTrail) b.trail.shift();
+
+        // 直撃判定
+        if (target && target.alive) {
+          const dist = Math.hypot(b.x - target.x, b.y - target.y);
+          if (dist <= b.radius + target.radius - 3) {
+            this.killFighter(target);
+          }
+        }
+
+        this.updateHUD();
+      }
+
+      render() {
+        const ctx = this.ctx;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        ctx.fillStyle = '#05070e';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+
+        // カメラシェイク
+        let sx = 0, sy = 0;
+        if (this.shakePower > 0.5) {
+          sx = (Math.random() - 0.5) * this.shakePower;
+          sy = (Math.random() - 0.5) * this.shakePower;
+        }
+
+        ctx.translate(this.offsetX + sx, this.offsetY + sy);
+        ctx.scale(this.scale, this.scale);
+
+        // 全画面アリーナ背景＆サイバーグリッド
+        this.drawArena(ctx);
+
+        // 中央の巨大スピード表示（背景透かし）
+        if (this.state === 'playing' && this.bomb) {
+          const kmh = this.getSpeedKmh();
+          const col = this.getBombColor(kmh);
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '900 112px Orbitron, sans-serif';
+          ctx.fillStyle = col;
+          ctx.globalAlpha = 0.14;
+          ctx.fillText(`${kmh}`, this.arenaW / 2, this.arenaH / 2 - 12);
+          ctx.font = '700 24px Orbitron, sans-serif';
+          ctx.fillText('KM / H', this.arenaW / 2, this.arenaH / 2 + 54);
+          ctx.restore();
+        }
+
+        // ロックオンライン
+        if (this.bomb) {
+          const target = this.fighters.find(f => f.id === this.bomb.targetId && f.alive);
+          if (target) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([10, 8]);
+            ctx.moveTo(this.bomb.x, this.bomb.y);
+            ctx.lineTo(target.x, target.y);
+            ctx.strokeStyle = target.isPlayer ? 'rgba(255, 42, 85, 0.78)' : 'rgba(255, 180, 0, 0.45)';
+            ctx.lineWidth = target.isPlayer ? 3 : 2;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 衝撃波
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const sw of this.shockwaves) {
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // ファイター描画
+        for (const f of this.fighters) {
+          if (f.alive) this.drawFighter(ctx, f);
+        }
+
+        // ボム描画
+        if (this.bomb) {
+          this.drawBomb(ctx, this.bomb);
+        }
+
+        // パーティクル
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const p of this.particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // フローティングテキスト
+        for (const ft of this.floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.font = `900 ${ft.size}px Orbitron, "Noto Sans JP", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.shadowColor = ft.color;
+          ctx.shadowBlur = 12;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        // ラウンドバナー
+        if (this.roundBannerTimer > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, this.roundBannerTimer * 1.5);
+          ctx.font = '900 42px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 20;
+          ctx.fillText(this.roundBannerText, this.arenaW / 2, 130);
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        // 高速時のスピード線（集中線）
+        if (this.state === 'playing' && this.bomb) {
+          const kmh = this.getSpeedKmh();
+          if (kmh >= 150) {
+            this.drawSpeedLines(ctx, w, h, kmh);
+          }
+        }
+
+        // 画面フラッシュ
+        if (this.flashAlpha > 0.01) {
+          ctx.save();
+          ctx.fillStyle = this.flashColor;
+          ctx.globalAlpha = this.flashAlpha;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+
+        // スマホ仮想ジョイスティック表示
+        if (this.joystick.active) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(this.joystick.startX, this.joystick.startY, 48, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(
+            this.joystick.startX + this.joystick.dx * 48,
+            this.joystick.startY + this.joystick.dy * 48,
+            20, 0, Math.PI * 2
+          );
+          ctx.fillStyle = 'rgba(0, 240, 255, 0.55)';
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      drawArena(ctx) {
+        // ベース背景（画面全体）
+        ctx.fillStyle = '#080c18';
+        ctx.fillRect(0, 0, this.arenaW, this.arenaH);
+
+        // サイバーグリッド
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+        ctx.lineWidth = 1;
+        const step = 55;
+        ctx.beginPath();
+        for (let x = 0; x <= this.arenaW; x += step) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, this.arenaH);
+        }
+        for (let y = 0; y <= this.arenaH; y += step) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(this.arenaW, y);
+        }
+        ctx.stroke();
+
+        // 中央サークル
+        ctx.beginPath();
+        ctx.arc(this.arenaW / 2, this.arenaH / 2, 135, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 画面端のネオンボーダー
+        ctx.save();
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 16;
+        ctx.strokeRect(2, 2, this.arenaW - 4, this.arenaH - 4);
+        ctx.restore();
+      }
+
+      drawFighter(ctx, f) {
+        const isTargeted = this.bomb && this.bomb.targetId === f.id;
+        const bombDist = this.bomb ? Math.hypot(this.bomb.x - f.x, this.bomb.y - f.y) : Infinity;
+        const inParryRange = isTargeted && this.bomb && (bombDist <= f.parryRadius + this.bomb.radius);
+        const inJustRange = isTargeted && this.bomb && (bombDist <= f.justRadius + this.bomb.radius);
+
+        ctx.save();
+
+        // -------------------------------------------------------------------
+        // 1. プレイヤー専用のパリィ判定フィールド＆リング（視認性最優先・既存デザイン維持）
+        // -------------------------------------------------------------------
+        if (f.isPlayer) {
+          if (f.cooldown > 0) {
+            // 空振りクールダウン中：暗い赤／グレー＋赤い回復円弧ゲージ
+            const progress = 1 - Math.min(1, f.cooldown / (f.maxCooldown || 0.6));
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.parryRadius, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 42, 85, 0.08)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(140, 150, 170, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 回復進行度の円弧ゲージ
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.parryRadius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+            ctx.strokeStyle = '#ff2a55';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+          } else {
+            // 通常パリィ範囲（外側リング）
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.parryRadius, 0, Math.PI * 2);
+
+            if (inParryRange) {
+              // ボム進入中（今押せば弾ける！）：ネオングリーン太枠発光
+              ctx.fillStyle = inJustRange
+                ? 'rgba(255, 215, 0, 0.16)'
+                : 'rgba(0, 255, 136, 0.16)';
+              ctx.fill();
+              ctx.strokeStyle = '#00ff88';
+              ctx.lineWidth = 4.5;
+              ctx.shadowColor = '#00ff88';
+              ctx.shadowBlur = 18;
+              ctx.stroke();
+            } else if (isTargeted) {
+              // ロックオン中：くっきりした高輝度シアン実線＋薄い塗り
+              ctx.fillStyle = 'rgba(0, 240, 255, 0.08)';
+              ctx.fill();
+              ctx.strokeStyle = '#00f0ff';
+              ctx.lineWidth = 2.8;
+              ctx.shadowColor = '#00f0ff';
+              ctx.shadowBlur = 10;
+              ctx.stroke();
+            } else {
+              // 非ロックオン時：控えめなシアン点線リング
+              ctx.fillStyle = 'rgba(0, 240, 255, 0.03)';
+              ctx.fill();
+              ctx.setLineDash([7, 7]);
+              ctx.strokeStyle = 'rgba(0, 240, 255, 0.42)';
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            // 上下左右4箇所の照準ティックマーク
+            const tickLen = inParryRange ? 10 : 7;
+            ctx.shadowBlur = 0;
+            ctx.lineWidth = inParryRange ? 3 : 2;
+            ctx.strokeStyle = inParryRange ? '#00ff88' : (isTargeted ? '#00f0ff' : 'rgba(0, 240, 255, 0.5)');
+            for (let i = 0; i < 4; i++) {
+              const a = (Math.PI / 2) * i;
+              const cos = Math.cos(a);
+              const sin = Math.sin(a);
+              ctx.beginPath();
+              ctx.moveTo(f.x + cos * (f.parryRadius - tickLen), f.y + sin * (f.parryRadius - tickLen));
+              ctx.lineTo(f.x + cos * (f.parryRadius + 3), f.y + sin * (f.parryRadius + 3));
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            // ジャストパリィ範囲（内側ゴールド破線リング）
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.justRadius, 0, Math.PI * 2);
+            if (inJustRange) {
+              // ジャスト範囲進入中：白金フラッシュ
+              ctx.fillStyle = 'rgba(255, 240, 150, 0.22)';
+              ctx.fill();
+              ctx.strokeStyle = '#fff8c4';
+              ctx.lineWidth = 4.5;
+              ctx.shadowColor = '#ffd700';
+              ctx.shadowBlur = 22;
+              ctx.stroke();
+            } else {
+              ctx.setLineDash([6, 5]);
+              ctx.strokeStyle = isTargeted ? '#ffd700' : 'rgba(255, 215, 0, 0.45)';
+              ctx.lineWidth = isTargeted ? 2.4 : 1.5;
+              if (isTargeted) {
+                ctx.shadowColor = '#ffd700';
+                ctx.shadowBlur = 8;
+              }
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+            ctx.restore();
+          }
+        } else if (isTargeted) {
+          // CPUがロックオンされている場合のみ控えめなターゲット枠を表示
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(this.bgTime * 4);
+          ctx.strokeStyle = '#ffea00';
+          ctx.lineWidth = 2.5;
+          const r = f.radius + 14;
+          for (let i = 0; i < 4; i++) {
+            const a = (Math.PI / 2) * i;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, a - 0.25, a + 0.25);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // -------------------------------------------------------------------
+        // 2. 本体描画（自機は外周回転装飾なし：ソリッドなシアン円＋細い白輪郭＋密着ポインタ）
+        // -------------------------------------------------------------------
+        if (f.isPlayer) {
+          ctx.save();
+          ctx.shadowColor = f.color;
+          ctx.shadowBlur = f.parryFlash > 0 ? 24 : 10;
+          ctx.fillStyle = f.parryFlash > 0 ? '#ffffff' : f.color;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          // カーソル方向を示す小さな三角ポインタ（本体密着）
+          const aim = this.getPlayerAimDir();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(aim);
+          ctx.beginPath();
+          ctx.moveTo(f.radius + 7, 0);
+          ctx.lineTo(f.radius - 2, -5.5);
+          ctx.lineTo(f.radius - 2, 5.5);
+          ctx.closePath();
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+        } else {
+          // CPU本体
+          ctx.shadowColor = f.color;
+          ctx.shadowBlur = f.parryFlash > 0 ? 28 : 14;
+          ctx.fillStyle = f.parryFlash > 0 ? '#ffffff' : f.color;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#090e1c';
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 名前ラベル
+        ctx.font = '700 12px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isTargeted && f.isPlayer ? '#ff5c8a' : 'rgba(255, 255, 255, 0.85)';
+        ctx.fillText(f.name, f.x, f.y - f.radius - 10);
+
+        ctx.restore();
+      }
+
+      drawBomb(ctx, b) {
+        const kmh = this.getSpeedKmh();
+        const col = this.getBombColor(kmh);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        // 残像トレイル
+        for (let i = 0; i < b.trail.length; i++) {
+          const pt = b.trail[i];
+          const ratio = (i + 1) / b.trail.length;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, b.radius * ratio * 0.95, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.globalAlpha = ratio * 0.45;
+          ctx.fill();
+        }
+
+        // ボム本体
+        ctx.globalAlpha = 1;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 白熱コア
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      drawSpeedLines(ctx, w, h, kmh) {
+        const intensity = Math.min(1, (kmh - 150) / 220);
+        const count = Math.floor(14 + intensity * 26);
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.hypot(cx, cy);
+        const col = this.getBombColor(kmh);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = 0.12 + intensity * 0.25;
+        ctx.lineWidth = 2;
+
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2 + (this.bgTime * 2.5);
+          const innerR = maxR * (0.58 - intensity * 0.12) + Math.sin(this.bgTime * 20 + i) * 30;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * innerR, cy + Math.sin(a) * innerR);
+          ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * アプリケーション初期化・UIコントローラー
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', async () => {
+      const fullscreen = new FullscreenManager(document.getElementById('btnFullscreen'));
+      const network = new NetworkManager(firebaseConfig);
+      const ranking = new RankingManager(network);
+      const sfx = new SoundManager();
+      const bgm = new BGMManager(sfx);
+
+      const titleOverlay = document.getElementById('titleOverlay');
+      const resultOverlay = document.getElementById('resultOverlay');
+      const rankingOverlay = document.getElementById('rankingOverlay');
+
+      const bgmFileInput = document.getElementById('bgmFileInput');
+      const bgmVolSlider = document.getElementById('bgmVolSlider');
+      const bgmMuteBtn = document.getElementById('bgmMuteBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const hudBgmLoadBtn = document.getElementById('hudBgmLoadBtn');
+      const hudBgmClearBtn = document.getElementById('hudBgmClearBtn');
+      const titleBgmLoadBtn = document.getElementById('titleBgmLoadBtn');
+      const titleBgmClearBtn = document.getElementById('titleBgmClearBtn');
+      const titleBgmStatus = document.getElementById('titleBgmStatus');
+      const titleBgmHint = document.getElementById('titleBgmHint');
+
+      // BGMステータス表示の同期
+      bgm.onStatusChange = ({ sourceType, trackName, hasCustomSaved }) => {
+        if (sourceType === 'synth') {
+          titleBgmStatus.textContent = `🎵 BGM: ${trackName}`;
+          titleBgmHint.innerHTML = '同フォルダに <strong>bgm.mp3</strong> を配置、または <strong>🎵 BGM読込</strong> から設定（選択ファイルは自動保存されます）';
+        } else {
+          titleBgmStatus.textContent = `🎵 BGM: ${trackName}`;
+          titleBgmHint.innerHTML = hasCustomSaved
+            ? 'カスタムBGMをブラウザに保存済みです（次回起動時も自動再生）'
+            : 'カスタムBGMを読み込み済みです（別の音声に変更することもできます）';
+        }
+        titleBgmClearBtn.style.display = hasCustomSaved ? 'inline-flex' : 'none';
+        hudBgmClearBtn.style.display = hasCustomSaved ? 'inline-flex' : 'none';
+      };
+
+      bgmVolSlider.value = String(bgm.volume);
+      await bgm.init();
+
+      // ブラウザ自動再生制限への対応：初回操作でBGMをシームレスに自動スタート
+      const firstGestureStartBGM = (e) => {
+        if (e && e.target && (e.target.id === 'bgmMuteBtn' || e.target.closest('#bgmMuteBtn'))) return;
+        bgm.ensureStarted();
+        window.removeEventListener('pointerdown', firstGestureStartBGM);
+        window.removeEventListener('keydown', firstGestureStartBGM);
+      };
+      window.addEventListener('pointerdown', firstGestureStartBGM, { passive: true });
+      window.addEventListener('keydown', firstGestureStartBGM, { passive: true });
+
+      // BGMファイル読込＆クリア操作
+      const openFilePicker = (e) => {
+        e.stopPropagation();
+        bgmFileInput.value = '';
+        bgmFileInput.click();
+      };
+      hudBgmLoadBtn.addEventListener('click', openFilePicker);
+      titleBgmLoadBtn.addEventListener('click', openFilePicker);
+
+      bgmFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          await bgm.loadLocalFile(file);
+        }
+      });
+
+      const handleClearBgm = async (e) => {
+        e.stopPropagation();
+        await bgm.clearCustomBGM();
+      };
+      hudBgmClearBtn.addEventListener('click', handleClearBgm);
+      titleBgmClearBtn.addEventListener('click', handleClearBgm);
+
+      // BGM音量・ミュート操作
+      bgmVolSlider.addEventListener('input', (e) => {
+        bgm.setVolume(e.target.value);
+      });
+      bgmMuteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const muted = bgm.toggleMute();
+        bgmMuteBtn.textContent = muted ? 'BGM: OFF' : 'BGM: ON';
+        bgmMuteBtn.classList.toggle('muted', muted);
+      });
+
+      // SEミュート操作
+      muteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const muted = sfx.toggleMute();
+        muteBtn.textContent = muted ? 'SE: OFF' : 'SE: ON';
+        muteBtn.classList.toggle('muted', muted);
+      });
+
+      let lastResult = null;
+      let scoreSubmitted = false;
+
+      const game = new GameEngine(
+        document.getElementById('gameCanvas'),
+        sfx,
+        bgm,
+        (result) => {
+          lastResult = result;
+          scoreSubmitted = false;
+          showResult(result);
+        }
+      );
+
+      // モード開始ボタン
+      document.getElementById('btnStartDuel').addEventListener('click', () => {
+        fullscreen.handleAutoTrigger();
+        titleOverlay.classList.remove('active');
+        game.startGame('duel');
+      });
+      document.getElementById('btnStartSurvival').addEventListener('click', () => {
+        fullscreen.handleAutoTrigger();
+        titleOverlay.classList.remove('active');
+        game.startGame('survival');
+      });
+
+      // MENUボタン
+      document.getElementById('quitBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        game.stopToTitle();
+        titleOverlay.classList.add('active');
+      });
+
+      // リザルト表示
+      function showResult(res) {
+        document.getElementById('resultModeBadge').textContent =
+          res.mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL';
+        document.getElementById('resScore').textContent = res.score.toLocaleString();
+        document.getElementById('resSpeed').textContent = `${res.maxSpeed} km/h`;
+        document.getElementById('resCombo').textContent = res.maxCombo;
+        document.getElementById('resKills').textContent = res.kills;
+        document.getElementById('resJust').textContent = res.justParries;
+
+        const nameInput = document.getElementById('playerNameInput');
+        nameInput.value = ranking.getSavedPlayerName();
+        const submitBtn = document.getElementById('btnSubmitScore');
+        submitBtn.disabled = false;
+        submitBtn.textContent = '登録する';
+        document.getElementById('submitStatus').textContent = '';
+
+        resultOverlay.classList.add('active');
+      }
+
+      // スコア登録（1プレイ1回制限）
+      document.getElementById('btnSubmitScore').addEventListener('click', async () => {
+        if (!lastResult || scoreSubmitted) return;
+        const nameInput = document.getElementById('playerNameInput');
+        const submitBtn = document.getElementById('btnSubmitScore');
+        const statusEl = document.getElementById('submitStatus');
+
+        const playerName = nameInput.value.trim() || 'PLAYER';
+        scoreSubmitted = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = '送信中...';
+
+        const res = await ranking.submitScore(lastResult.mode, {
+          name: playerName,
+          score: lastResult.score,
+          maxSpeed: lastResult.maxSpeed,
+          maxCombo: lastResult.maxCombo
+        });
+
+        submitBtn.textContent = '登録済み';
+        statusEl.className = 'status-msg ok';
+        statusEl.textContent = res.mode === 'online'
+          ? 'オンラインランキングに登録しました！'
+          : 'ローカルランキングに保存しました！';
+      });
+
+      // リトライ・メニュー遷移
+      document.getElementById('btnRetry').addEventListener('click', () => {
+        resultOverlay.classList.remove('active');
+        game.startGame(lastResult ? lastResult.mode : 'duel');
+      });
+      document.getElementById('btnBackTitle').addEventListener('click', () => {
+        resultOverlay.classList.remove('active');
+        bgm.setDucking(false);
+        titleOverlay.classList.add('active');
+      });
+
+      // ランキングモーダル制御
+      async function openRanking(mode) {
+        document.getElementById('tabDuel').classList.toggle('active', mode === 'duel');
+        document.getElementById('tabSurvival').classList.toggle('active', mode === 'survival');
+        rankingOverlay.classList.add('active');
+        await loadRankingTable(mode);
+      }
+
+      async function loadRankingTable(mode) {
+        const tbody = document.getElementById('rankingTbody');
+        const srcLabel = document.getElementById('rankingSourceLabel');
+        tbody.innerHTML = '<tr><td colspan="6" class="ranking-empty">読み込み中...</td></tr>';
+
+        const { list, source } = await ranking.fetchTopScores(mode, 20);
+        srcLabel.textContent = source === 'online'
+          ? 'ONLINE LEADERBOARD (FIREBASE)'
+          : 'LOCAL LEADERBOARD (BROWSER STORAGE)';
+
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="ranking-empty">まだ記録がありません。最初の1位を目指そう！</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map((item, idx) => {
+          const rank = idx + 1;
+          const dateStr = item.timestamp
+            ? new Date(item.timestamp).toLocaleDateString('ja-JP', { month: '2-digit', day: '2-digit' })
+            : '--/--';
+          const escName = String(item.name || 'PLAYER')
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          return `
+            <tr class="rank-${rank}">
+              <td class="font-cyber">${rank}</td>
+              <td class="name-col">${escName}</td>
+              <td class="font-cyber">${Number(item.score || 0).toLocaleString()}</td>
+              <td class="font-cyber">${Number(item.maxSpeed || 0)} km/h</td>
+              <td class="font-cyber">${Number(item.maxCombo || 0)}</td>
+              <td>${dateStr}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('btnOpenRanking').addEventListener('click', () => openRanking('duel'));
+      document.getElementById('btnResultRanking').addEventListener('click', () => {
+        openRanking(lastResult ? lastResult.mode : 'duel');
+      });
+      document.getElementById('btnCloseRanking').addEventListener('click', () => {
+        rankingOverlay.classList.remove('active');
+      });
+      document.getElementById('tabDuel').addEventListener('click', () => openRanking('duel'));
+      document.getElementById('tabSurvival').addEventListener('click', () => openRanking('survival'));
+    });
+  </script>
+</body>
+</html>
