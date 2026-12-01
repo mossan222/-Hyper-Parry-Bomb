@@ -1489,7 +1489,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.0.2</div>
+  <div id="appVersionBadge" class="font-cyber">v2.0.3</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1679,7 +1679,7 @@
       <div class="vs-section">
         <div class="vs-section-label font-cyber">JOIN // ルームコードで参加</div>
         <div class="submit-box" style="margin: 0;">
-          <input type="text" id="vsCodeInput" class="name-input font-cyber" maxlength="6" placeholder="6桁コード" style="text-transform: uppercase; letter-spacing: 0.16em;" />
+          <input type="text" id="vsCodeInput" class="name-input font-cyber" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4桁の数字" style="letter-spacing: 0.24em;" />
           <button class="btn btn-gold font-cyber" id="btnJoinRoom" style="width: auto; white-space: nowrap;">参加する</button>
         </div>
       </div>
@@ -1698,7 +1698,7 @@
       <div class="vs-room-code-bar">
         <div style="text-align:left;">
           <div style="font-size:10px; color: var(--text-sub); font-weight:800; letter-spacing:0.1em;">ROOM CODE</div>
-          <div class="vs-room-code font-cyber" id="lobbyRoomCode">------</div>
+          <div class="vs-room-code font-cyber" id="lobbyRoomCode">----</div>
         </div>
         <button type="button" class="icon-btn active-accent font-cyber" id="btnCopyRoomCode">📋 コードコピー</button>
       </div>
@@ -1811,7 +1811,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.0.2';
+    const APP_VERSION = 'v2.0.3';
     const BGM_FILE_PATH = 'bgm.mp3'; // 同じフォルダに bgm.mp3 を置くだけで自動再生
     const BGM_DATA_URI = '';         // 単一HTML完全埋め込み用にBase64データURIを貼る欄
 
@@ -2225,13 +2225,15 @@
         return clean;
       }
 
+      sanitizeRoomCode(raw) {
+        return String(raw || '')
+          .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+          .replace(/[^0-9]/g, '')
+          .slice(0, 4);
+      }
+
       generateRoomCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = '';
-        for (let i = 0; i < 6; i++) {
-          code += chars[Math.floor(Math.random() * chars.length)];
-        }
-        return code;
+        return String(Math.floor(Math.random() * 10000)).padStart(4, '0');
       }
 
       getInviteUrl() {
@@ -2261,7 +2263,17 @@
         const cleanName = this.setPlayerName(playerName);
         await this.leaveRoom(true);
 
-        const code = this.generateRoomCode();
+        let code = this.generateRoomCode();
+        for (let attempt = 0; attempt < 8; attempt++) {
+          try {
+            const snap = await this.net.db.ref(`rooms/${code}/meta/status`).once('value');
+            const st = snap.val();
+            if (!st || st === 'closed') break;
+          } catch {
+            break;
+          }
+          code = this.generateRoomCode();
+        }
         const roomRef = this.net.db.ref(`rooms/${code}`);
         const now = Date.now();
 
@@ -2302,9 +2314,9 @@
         if (!this.net.isOnline || !this.net.db) {
           return { ok: false, error: 'Firebaseに接続されていません（ONLINE表示を確認してください）' };
         }
-        const code = String(roomCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-        if (code.length < 4) {
-          return { ok: false, error: '正しいルームコードを入力してください' };
+        const code = this.sanitizeRoomCode(roomCode);
+        if (code.length !== 4) {
+          return { ok: false, error: '4桁の数字コードを入力してください' };
         }
         const cleanName = this.setPlayerName(playerName);
         await this.leaveRoom(true);
@@ -6731,9 +6743,10 @@
         versusResultOverlay.classList.remove('active');
         vsNameInput.value = ranking.getSavedPlayerName() || '';
         if (prefillCode) {
-          vsCodeInput.value = prefillCode.toUpperCase();
+          const cleanPrefill = versus.sanitizeRoomCode(prefillCode);
+          vsCodeInput.value = cleanPrefill;
           vsMenuStatus.className = 'status-msg ok';
-          vsMenuStatus.textContent = `招待ルーム「${prefillCode.toUpperCase()}」が入力済みです。名前を確認して「参加する」を押してください！`;
+          vsMenuStatus.textContent = `招待ルーム「${cleanPrefill}」が入力済みです。名前を確認して「参加する」を押してください！`;
         } else {
           vsMenuStatus.textContent = '';
         }
@@ -7033,11 +7046,19 @@
         }
       });
 
-      // URLに ?room=XXXXXX がある場合は自動で参加画面を開く
+      // ルームコード入力欄を数字4桁のみに自動整形
+      vsCodeInput.addEventListener('input', () => {
+        const sanitized = versus.sanitizeRoomCode(vsCodeInput.value);
+        if (vsCodeInput.value !== sanitized) {
+          vsCodeInput.value = sanitized;
+        }
+      });
+
+      // URLに ?room=XXXX がある場合は自動で参加画面を開く
       try {
         const params = new URLSearchParams(window.location.search);
-        const invitedCode = (params.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-        if (invitedCode.length >= 4) {
+        const invitedCode = versus.sanitizeRoomCode(params.get('room') || '');
+        if (invitedCode.length === 4) {
           openVersusMenu(invitedCode);
         }
       } catch {}
