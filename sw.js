@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hyper-parry-bomb-v1.0.0';
+const CACHE_NAME = 'hyper-parry-bomb-v2.0.0';
 const ASSETS = [
   './',
   './index.html',
@@ -36,10 +36,21 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() =>
+        caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          // 招待リンク (?room=XXXXXX) 等のナビゲーション時は index.html へフォールバック
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+          return cached;
+        })
+      )
   );
 });
