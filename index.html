@@ -271,39 +271,137 @@
       box-shadow: 0 0 6px rgba(255, 215, 0, 0.6);
     }
 
-    @media (max-width: 820px) {
-      .hud-box {
-        padding: 4px 8px;
-        min-width: 64px;
+    /* 横画面スマホ・コンパクト画面向けレイアウト */
+    @media (max-width: 960px), (max-height: 540px) {
+      #hud {
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        left: calc(10px + env(safe-area-inset-left, 0px));
       }
-      .hud-val { font-size: 14px; }
-      .vol-slider { width: 48px; }
-      .icon-btn { padding: 5px 8px; font-size: 10px; }
+      .hud-group {
+        gap: 5px;
+        max-width: 52vw;
+      }
+      .hud-box {
+        padding: 3px 7px;
+        min-width: 56px;
+        border-radius: 8px;
+      }
+      .hud-label { font-size: 8px; }
+      .hud-val { font-size: 13px; }
+      #topRightBar {
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
+        gap: 4px;
+      }
+      .top-row { gap: 4px; }
+      #networkBadge {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
+      .ctrl-pill { padding: 3px 6px; gap: 4px; }
+      .vol-slider { width: 44px; }
+      .icon-btn { padding: 4px 7px; font-size: 10px; border-radius: 7px; }
       #hudLegend {
-        bottom: auto;
-        top: 102px;
-        left: 12px;
+        top: auto;
+        left: 50%;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
         font-size: 10px;
         padding: 4px 10px;
         gap: 10px;
       }
       #parryTouchBtn {
-        width: 102px;
-        height: 102px;
-        right: 18px;
-        bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-        font-size: 15px;
+        width: 90px;
+        height: 90px;
+        right: calc(18px + env(safe-area-inset-right, 0px));
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        font-size: 14px;
       }
       #touchHint {
-        left: 16px;
-        bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+        left: calc(14px + env(safe-area-inset-left, 0px));
+        bottom: calc(28px + env(safe-area-inset-bottom, 0px));
         font-size: 10px;
       }
       #appVersionBadge {
-        left: 16px;
-        bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+        left: calc(14px + env(safe-area-inset-left, 0px));
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        font-size: 10px;
+      }
+      .overlay {
+        padding: 48px 12px 12px;
+      }
+      .panel {
+        padding: 16px 16px;
+        max-height: calc(100dvh - 58px);
+        border-radius: 16px;
+      }
+      .game-subtitle {
+        margin-bottom: 10px;
         font-size: 11px;
       }
+      .mode-card {
+        padding: 10px 10px;
+      }
+      .mode-name { font-size: 15px; }
+      .mode-desc { font-size: 11px; }
+      .controls-info {
+        font-size: 10.5px;
+        padding: 8px 10px;
+        line-height: 1.45;
+      }
+    }
+
+    /* スマホ縦画面ブロック用・横向きガイドオーバーレイ */
+    #rotateOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 28px;
+      background: radial-gradient(circle at center, rgba(10, 18, 40, 0.96), rgba(4, 6, 14, 0.99));
+      backdrop-filter: blur(12px);
+      text-align: center;
+    }
+    #rotateOverlay.active {
+      display: flex;
+    }
+    .rotate-phone-icon {
+      width: 78px;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 2px solid rgba(0, 240, 255, 0.5);
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.3);
+      animation: rotateHintAnim 2.2s ease-in-out infinite;
+    }
+    @keyframes rotateHintAnim {
+      0%, 15% { transform: rotate(0deg); }
+      45%, 70% { transform: rotate(-90deg); }
+      90%, 100% { transform: rotate(0deg); }
+    }
+    .rotate-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
+    }
+    .rotate-desc {
+      font-size: 14px;
+      color: var(--text-main);
+      line-height: 1.6;
+      max-width: 300px;
+    }
+    .rotate-sub {
+      font-size: 11px;
+      color: var(--text-sub);
     }
 
     /* スマホ用タッチUI */
@@ -740,6 +838,363 @@
       color: var(--text-sub);
       font-size: 13px;
     }
+    /* NEW RECORD バッジ＆自己ベスト確認UI */
+    .new-record-banner {
+      display: none;
+      margin: 4px 0 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.22), rgba(255, 0, 110, 0.22));
+      border: 1.5px solid #ffd700;
+      box-shadow: 0 0 22px rgba(255, 215, 0, 0.35);
+      animation: newRecordPulse 1.4s ease-in-out infinite;
+    }
+    .new-record-banner.active {
+      display: block;
+    }
+    @keyframes newRecordPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 18px rgba(255, 215, 0, 0.32); }
+      50% { transform: scale(1.025); box-shadow: 0 0 30px rgba(255, 215, 0, 0.62); }
+    }
+    .new-record-title {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #ffea00;
+      text-shadow: 0 0 12px rgba(255, 234, 0, 0.7);
+    }
+    .new-record-sub {
+      font-size: 11px;
+      color: #fff6cc;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+    .best-sub-line {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      font-weight: 700;
+    }
+    .ranking-ask-box {
+      margin: 10px 0 4px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+    }
+    .ranking-ask-box.new-best-mode {
+      background: rgba(255, 215, 0, 0.08);
+      border-color: rgba(255, 215, 0, 0.45);
+    }
+    .ranking-ask-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .ranking-ask-box.new-best-mode .ranking-ask-title {
+      color: #ffea00;
+    }
+    .submit-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* チュートリアル進行ガイドバー */
+    #tutorialBar {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: min(520px, calc(100vw - 24px));
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(8, 14, 30, 0.9);
+      border: 1.5px solid rgba(0, 240, 255, 0.55);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.24);
+      backdrop-filter: blur(8px);
+      text-align: center;
+    }
+    #tutorialBar.active {
+      display: flex;
+    }
+    .tut-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tut-step-pill {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.2);
+      color: var(--cyan);
+    }
+    .tut-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .tut-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transition: all 0.2s ease;
+    }
+    .tut-dot.done {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .tut-dot.current {
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      transform: scale(1.25);
+    }
+    .tut-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .tut-desc {
+      font-size: 12px;
+      color: #cfe4ff;
+      line-height: 1.45;
+    }
+    .tut-btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    @media (max-width: 960px), (max-height: 540px) {
+      #tutorialBar {
+        top: calc(56px + env(safe-area-inset-top, 0px));
+        width: min(440px, calc(100vw - 24px));
+        padding: 7px 11px;
+        gap: 4px;
+      }
+      .tut-title { font-size: 12px; }
+      .tut-desc { font-size: 11px; }
+    }
+
+    /* ONLINE VERSUS モードカード・ロビー・対戦リザルト */
+    .mode-card.versus {
+      grid-column: span 2;
+      border-color: rgba(0, 255, 136, 0.35);
+      background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 180, 255, 0.1));
+    }
+    @media (max-width: 480px) {
+      .mode-card.versus { grid-column: span 1; }
+    }
+    .mode-card.versus:hover {
+      border-color: var(--green);
+      box-shadow: 0 8px 26px rgba(0, 255, 136, 0.28);
+    }
+    .mode-card.versus .mode-badge {
+      background: rgba(0, 255, 136, 0.22);
+      color: var(--green);
+    }
+
+    .vs-section {
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .vs-section-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .vs-room-code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(0, 240, 255, 0.09);
+      border: 1.5px solid rgba(0, 240, 255, 0.45);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+    .vs-room-code {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: #fff;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+    }
+    .vs-share-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .vs-setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e6f0ff;
+    }
+    .vs-select {
+      background: rgba(5, 10, 22, 0.92);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+    }
+    .vs-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .vs-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+    .vs-player-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      max-height: 195px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    @media (max-width: 480px) {
+      .vs-player-list { grid-template-columns: 1fr; }
+    }
+    .vs-player-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(15, 25, 48, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .vs-player-chip.is-me {
+      border-color: rgba(0, 240, 255, 0.65);
+      background: rgba(0, 240, 255, 0.12);
+    }
+    .vs-player-chip.is-bot {
+      border-style: dashed;
+      border-color: rgba(168, 85, 247, 0.45);
+      background: rgba(168, 85, 247, 0.08);
+      color: #d8b4fe;
+    }
+    .vs-chip-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .vs-chip-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .vs-chip-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .vs-chip-tag {
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .vs-chip-tag.host { background: rgba(255, 215, 0, 0.22); color: #ffd700; }
+    .vs-chip-tag.you { background: rgba(0, 240, 255, 0.22); color: #00f0ff; }
+    .vs-chip-tag.bot { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+
+    /* 観戦バナー */
+    #spectateBanner {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 62;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(20, 10, 28, 0.9);
+      border: 1.5px solid rgba(255, 42, 85, 0.65);
+      color: #ff8aa4;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      box-shadow: 0 0 18px rgba(255, 42, 85, 0.3);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #spectateBanner.active {
+      display: inline-flex;
+    }
+
+    /* 対戦リザルト 勝者スポットライト */
+    .vs-winner-box {
+      margin: 8px 0 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 115, 0, 0.16));
+      border: 1.5px solid #ffd700;
+      box-shadow: 0 0 24px rgba(255, 215, 0, 0.28);
+    }
+    .vs-winner-label {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: #ffea00;
+      margin-bottom: 2px;
+    }
+    .vs-winner-name {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 14px rgba(255, 215, 0, 0.6);
+    }
+
     /* 左下固定バージョン表記 */
     #appVersionBadge {
       position: fixed;
@@ -821,11 +1276,46 @@
     </button>
   </div>
 
+  <!-- チュートリアル進行ガイドバー -->
+  <div id="tutorialBar" aria-live="polite">
+    <div class="tut-header">
+      <span class="tut-step-pill font-cyber" id="tutStepLabel">TUTORIAL 1 / 4</span>
+      <div class="tut-dots" id="tutDots">
+        <span class="tut-dot current"></span>
+        <span class="tut-dot"></span>
+        <span class="tut-dot"></span>
+        <span class="tut-dot"></span>
+      </div>
+      <button type="button" class="icon-btn font-cyber" id="btnTutSkip">スキップ</button>
+    </div>
+    <div class="tut-title" id="tutTitle">STEP 1: 移動の練習</div>
+    <div class="tut-desc" id="tutDesc">光る目標エリアまで自機を動かしてみよう！</div>
+    <div class="tut-btn-row" id="tutActionRow" style="display:none;">
+      <button type="button" class="icon-btn active-accent font-cyber" id="btnTutComplete" style="padding: 6px 14px;">✓ チュートリアル完了！</button>
+    </div>
+  </div>
+
+  <!-- オンライン対戦 観戦バナー -->
+  <div id="spectateBanner" class="font-cyber">👁 SPECTATING // 観戦中</div>
+
   <!-- トースト通知 -->
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v1.0.1</div>
+  <div id="appVersionBadge" class="font-cyber">v2.0.0</div>
+
+  <!-- スマホ縦画面時の横向き回転ガイド -->
+  <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
+    <div class="rotate-phone-icon">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+        <line x1="12" y1="18" x2="12.01" y2="18"></line>
+      </svg>
+    </div>
+    <div class="rotate-title font-cyber">ROTATE TO LANDSCAPE</div>
+    <div class="rotate-desc">スマホを<strong>横向き</strong>にしてプレイしてください。<br />横向きにすると自動で再開します。</div>
+    <div class="rotate-sub">画面の回転ロックがONの場合は解除してください</div>
+  </div>
 
   <!-- タイトル画面 -->
   <div id="titleOverlay" class="overlay active">
@@ -844,11 +1334,21 @@
           <div class="mode-name font-cyber">ARENA SURVIVAL</div>
           <div class="mode-desc">プレイヤー＋CPU3人の4人乱闘！最後の1人まで生き残りラウンド制覇を目指せ。</div>
         </div>
+        <div class="mode-card versus" id="btnOpenVersus">
+          <span class="mode-badge font-cyber">2–10 PLAYERS // ONLINE ROOM &amp; BOT</span>
+          <div class="mode-name font-cyber">ONLINE VERSUS</div>
+          <div class="mode-desc">最大10人のリアルタイムオンライン対戦！ルーム作成・招待リンク共有・残り枠BOT埋め対応。</div>
+        </div>
       </div>
 
-      <button class="btn btn-gold font-cyber" id="btnOpenRanking">
-        ONLINE RANKING // TOP 20
-      </button>
+      <div class="btn-row" style="margin-bottom: 0;">
+        <button class="btn btn-gold font-cyber" id="btnOpenRanking">
+          RANKING TOP 20
+        </button>
+        <button class="btn btn-secondary font-cyber" id="btnStartTutorial" style="border-color: rgba(0, 240, 255, 0.5); color: #00f0ff;">
+          📖 TUTORIAL
+        </button>
+      </div>
 
       <button class="btn btn-secondary font-cyber" id="btnInstallApp" style="margin-top: 10px; display: none; border-color: rgba(0, 255, 136, 0.5); color: #00ff88;">
         ⬇ APP INSTALL
@@ -871,8 +1371,8 @@
       <div class="controls-info">
         <div><strong>[移動]</strong> WASD / 矢印キー（スマホ: 画面左側ドラッグ）</div>
         <div><strong>[パリィ]</strong> 左クリック / Space（スマホ: 右下PARRYボタン）</div>
-        <div><strong>[全画面]</strong> <strong>Fキー</strong> または右上 <strong>⛶ FULL</strong> ボタン（初回操作で自動全画面化）</div>
-        <div><strong>[ジャストパリィ]</strong> 当たる直前ギリギリで弾くと超加速＆カーブ弾道！</div>
+        <div><strong>[全画面・画面向き]</strong> <strong>Fキー</strong> / 右上 <strong>⛶ FULL</strong>（スマホは横画面専用）</div>
+        <div><strong>[ジャストパリィ]</strong> 当たる直前ギリギリで弾くと超加速＆カーブ弾道＆バイブ演出！</div>
         <div style="color:#ff7b9c;">※範囲外で空振りすると0.6秒のクールダウンが発生します</div>
       </div>
     </div>
@@ -885,10 +1385,16 @@
       <h2 class="game-title font-cyber" style="font-size: 30px; margin-bottom: 4px;">GAME OVER</h2>
       <div class="game-subtitle" style="margin-bottom: 10px;">戦績リザルト</div>
 
+      <div id="newRecordBanner" class="new-record-banner">
+        <div class="new-record-title font-cyber">★ NEW RECORD!! 自己ベスト更新！ ★</div>
+        <div class="new-record-sub" id="newRecordDiff"></div>
+      </div>
+
       <div class="result-grid">
         <div class="stat-card highlight">
           <div class="stat-label font-cyber">TOTAL SCORE</div>
           <div class="stat-value font-cyber" id="resScore">0</div>
+          <div class="best-sub-line font-cyber" id="resBestInfo">PERSONAL BEST: 0</div>
         </div>
         <div class="stat-card">
           <div class="stat-label font-cyber">MAX SPEED</div>
@@ -908,11 +1414,15 @@
         </div>
       </div>
 
-      <div class="submit-box">
-        <input type="text" id="playerNameInput" class="name-input" maxlength="12" placeholder="プレイヤー名 (最大12文字)" />
-        <button class="btn btn-primary font-cyber" id="btnSubmitScore" style="width: auto; white-space: nowrap;">
-          登録する
-        </button>
+      <div id="rankingAskBox" class="ranking-ask-box">
+        <div class="ranking-ask-title" id="rankingAskTitle">ランキングに登録しますか？</div>
+        <div class="submit-box" style="margin: 0;">
+          <input type="text" id="playerNameInput" class="name-input" maxlength="12" placeholder="プレイヤー名 (最大12文字)" />
+        </div>
+        <div class="submit-actions">
+          <button class="btn btn-primary font-cyber" id="btnSubmitScore">ランキングに載せる</button>
+          <button class="btn btn-secondary font-cyber" id="btnDeclineScore" style="display: none; width: auto; white-space: nowrap;">載せない</button>
+        </div>
       </div>
       <div id="submitStatus" class="status-msg"></div>
 
@@ -959,6 +1469,149 @@
     </div>
   </div>
 
+  <!-- ONLINE VERSUS 対戦メニュー（名前設定・ルーム作成・参加） -->
+  <div id="versusMenuOverlay" class="overlay">
+    <div class="panel" style="max-width: 520px;">
+      <div class="mode-badge font-cyber" style="background: rgba(0,255,136,0.2); color: #00ff88; margin-bottom: 6px;">MAX 10 PLAYERS</div>
+      <h2 class="game-title font-cyber" style="font-size: 28px; margin-bottom: 4px;">ONLINE VERSUS</h2>
+      <div class="game-subtitle" style="margin-bottom: 12px;">ルーム作成・招待リンク参加</div>
+
+      <div class="vs-section">
+        <div class="vs-section-label font-cyber">
+          <span>PLAYER NAME (保存・変更可)</span>
+          <span style="color: var(--text-sub); font-size: 10px;">最大12文字</span>
+        </div>
+        <input type="text" id="vsNameInput" class="name-input" style="width: 100%;" maxlength="12" placeholder="プレイヤー名を入力" />
+      </div>
+
+      <div class="vs-section">
+        <div class="vs-section-label font-cyber">HOST // 新しくルームを作る</div>
+        <button class="btn btn-primary font-cyber" id="btnCreateRoom">＋ ルームを作成 (HOST)</button>
+      </div>
+
+      <div class="vs-section">
+        <div class="vs-section-label font-cyber">JOIN // ルームコードで参加</div>
+        <div class="submit-box" style="margin: 0;">
+          <input type="text" id="vsCodeInput" class="name-input font-cyber" maxlength="6" placeholder="6桁コード" style="text-transform: uppercase; letter-spacing: 0.16em;" />
+          <button class="btn btn-gold font-cyber" id="btnJoinRoom" style="width: auto; white-space: nowrap;">参加する</button>
+        </div>
+      </div>
+
+      <div id="vsMenuStatus" class="status-msg"></div>
+      <button class="btn btn-secondary font-cyber" id="btnCloseVsMenu">TITLE MENU</button>
+    </div>
+  </div>
+
+  <!-- ONLINE VERSUS ロビー画面 -->
+  <div id="versusLobbyOverlay" class="overlay">
+    <div class="panel" style="max-width: 580px;">
+      <div class="mode-badge font-cyber" id="lobbyRoleBadge" style="background: rgba(0,255,136,0.2); color: #00ff88; margin-bottom: 4px;">ROOM LOBBY</div>
+      <h2 class="game-title font-cyber" style="font-size: 24px; margin-bottom: 8px;">VERSUS LOBBY</h2>
+
+      <div class="vs-room-code-bar">
+        <div style="text-align:left;">
+          <div style="font-size:10px; color: var(--text-sub); font-weight:800; letter-spacing:0.1em;">ROOM CODE</div>
+          <div class="vs-room-code font-cyber" id="lobbyRoomCode">------</div>
+        </div>
+        <button type="button" class="icon-btn active-accent font-cyber" id="btnCopyRoomCode">📋 コードコピー</button>
+      </div>
+
+      <div class="vs-share-row">
+        <button type="button" class="btn btn-secondary font-cyber" id="btnCopyInviteLink" style="padding: 9px 12px; font-size: 12px;">🔗 招待リンクコピー</button>
+        <button type="button" class="btn btn-secondary font-cyber" id="btnShareInviteLink" style="padding: 9px 12px; font-size: 12px; border-color: rgba(0,240,255,0.45); color: #00f0ff;">📤 リンクを共有</button>
+      </div>
+
+      <!-- 名前変更（ロビー内でも変更可能） -->
+      <div class="vs-section" style="padding: 9px 12px;">
+        <div class="submit-box" style="margin: 0; align-items: center;">
+          <input type="text" id="lobbyNameInput" class="name-input" maxlength="12" placeholder="あなたの名前" style="padding: 7px 10px; font-size: 13px;" />
+          <button type="button" class="icon-btn active-accent font-cyber" id="btnLobbySaveName" style="padding: 8px 12px;">名前変更</button>
+        </div>
+      </div>
+
+      <!-- ホスト設定（最大人数2〜10人・BOT埋め） -->
+      <div class="vs-section" id="lobbyHostSettings" style="display:none;">
+        <div class="vs-section-label font-cyber">HOST SETTINGS</div>
+        <div class="vs-setting-row">
+          <span>最大人数 (2〜10人)</span>
+          <select id="lobbyMaxPlayers" class="vs-select font-cyber">
+            <option value="2">2 PLAYERS</option>
+            <option value="3">3 PLAYERS</option>
+            <option value="4" selected>4 PLAYERS</option>
+            <option value="5">5 PLAYERS</option>
+            <option value="6">6 PLAYERS</option>
+            <option value="7">7 PLAYERS</option>
+            <option value="8">8 PLAYERS</option>
+            <option value="9">9 PLAYERS</option>
+            <option value="10">10 PLAYERS</option>
+          </select>
+        </div>
+        <div class="vs-setting-row">
+          <span>残りをBOTで埋める</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="lobbyFillBots" checked />
+            <span id="lobbyFillBotsLabel">ON</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="vs-section" id="lobbyClientSettingsInfo" style="display:none; padding: 9px 12px; font-size: 12px; color: #cfe4ff;">
+        ホストの設定を待機中...
+      </div>
+
+      <!-- 参加者一覧 -->
+      <div class="vs-section">
+        <div class="vs-section-label font-cyber">
+          <span>PLAYERS</span>
+          <span id="lobbyCountText">0 / 4</span>
+        </div>
+        <div class="vs-player-list" id="lobbyPlayerList"></div>
+      </div>
+
+      <div id="lobbyStatus" class="status-msg"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-gold font-cyber" id="btnStartVersusMatch" style="display:none;">⚡ MATCH START</button>
+        <button class="btn btn-secondary font-cyber" id="btnLeaveRoom">ルームを退出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONLINE VERSUS 対戦リザルト画面 -->
+  <div id="versusResultOverlay" class="overlay">
+    <div class="panel" style="max-width: 620px;">
+      <div class="mode-badge font-cyber" style="background: rgba(255,215,0,0.2); color: #ffd700; margin-bottom: 6px;">ONLINE VERSUS RESULT</div>
+      <h2 class="game-title font-cyber" style="font-size: 26px; margin-bottom: 4px;">MATCH FINISHED</h2>
+
+      <div class="vs-winner-box">
+        <div class="vs-winner-label font-cyber">👑 CHAMPION // 1ST PLACE</div>
+        <div class="vs-winner-name font-cyber" id="vsResultWinner">WINNER</div>
+      </div>
+
+      <div class="ranking-table-wrap" style="max-height: 260px;">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th style="text-align:left;">PLAYER</th>
+              <th>K.O.</th>
+              <th>MAX COMBO</th>
+              <th>MAX SPD</th>
+            </tr>
+          </thead>
+          <tbody id="vsResultTbody"></tbody>
+        </table>
+      </div>
+
+      <div id="vsResultHint" style="font-size: 11.5px; color: var(--text-sub); margin-bottom: 10px;"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary font-cyber" id="btnVsBackToLobby">ロビーへ戻る</button>
+        <button class="btn btn-secondary font-cyber" id="btnVsBackTitle">タイトルへ戻る</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /**
      * =========================================================================
@@ -971,7 +1624,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v1.0.1';
+    const APP_VERSION = 'v2.0.0';
     const BGM_FILE_PATH = 'bgm.mp3'; // 同じフォルダに bgm.mp3 を置くだけで自動再生
     const BGM_DATA_URI = '';         // 単一HTML完全埋め込み用にBase64データURIを貼る欄
 
@@ -1012,13 +1665,97 @@
     }
 
     /**
+     * 安全なバイブレーション呼び出し（iOS Safari / PC など非対応端末では無害にスキップ）
+     */
+    function triggerVibrate(pattern) {
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch {}
+    }
+
+    /**
+     * =========================================================================
+     * OrientationManager: モバイル端末での横画面（Landscape）強制・縦画面一時停止制御
+     * =========================================================================
+     */
+    class OrientationManager {
+      constructor(overlayEl) {
+        this.overlayEl = overlayEl;
+        this.isMobileTouch = this.detectMobileTouch();
+        this.isPortraitBlocked = false;
+        this.listeners = [];
+        this.bindEvents();
+        this.checkOrientation();
+      }
+
+      detectMobileTouch() {
+        const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        if (!hasTouch) return false;
+        const ua = navigator.userAgent || '';
+        const isMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+        const coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        const shortSide = Math.min(window.screen ? window.screen.width : window.innerWidth, window.screen ? window.screen.height : window.innerHeight);
+        return isMobileUA || (coarsePointer && shortSide <= 950);
+      }
+
+      async tryLockLandscape() {
+        if (!this.isMobileTouch) return false;
+        try {
+          if (screen && screen.orientation && typeof screen.orientation.lock === 'function') {
+            await screen.orientation.lock('landscape');
+            return true;
+          }
+        } catch {
+          // iOS Safari や非フルスクリーン時の拒否は静かに無視し、回転ガイドにフォールバック
+        }
+        return false;
+      }
+
+      onChange(cb) {
+        if (typeof cb === 'function') this.listeners.push(cb);
+      }
+
+      checkOrientation() {
+        this.isMobileTouch = this.detectMobileTouch();
+        const isPortrait = window.innerHeight > window.innerWidth;
+        const shouldBlock = this.isMobileTouch && isPortrait;
+        const changed = shouldBlock !== this.isPortraitBlocked;
+        this.isPortraitBlocked = shouldBlock;
+
+        if (this.overlayEl) {
+          this.overlayEl.classList.toggle('active', shouldBlock);
+        }
+        if (changed) {
+          this.listeners.forEach((fn) => fn(shouldBlock));
+        }
+        return shouldBlock;
+      }
+
+      bindEvents() {
+        const recheck = () => {
+          this.checkOrientation();
+          // iOS Safari では回転直後にサイズ反映が数十ms遅れることがあるため再確認
+          setTimeout(() => this.checkOrientation(), 120);
+        };
+        window.addEventListener('resize', recheck);
+        window.addEventListener('orientationchange', recheck);
+        if (screen && screen.orientation && typeof screen.orientation.addEventListener === 'function') {
+          screen.orientation.addEventListener('change', recheck);
+        }
+      }
+    }
+
+    /**
      * =========================================================================
      * FullscreenManager: 起動時試行＋初回ユーザー操作で自動フルスクリーン＋手動解除尊重
      * =========================================================================
      */
     class FullscreenManager {
-      constructor(toggleBtn) {
+      constructor(toggleBtn, onEnterFullscreen = null) {
         this.toggleBtn = toggleBtn;
+        this.onEnterFullscreen = onEnterFullscreen;
         this.userExitedFullscreen = false;
         this.wasFullscreen = false;
         this.bindEvents();
@@ -1050,6 +1787,9 @@
             if (ret && typeof ret.then === 'function') {
               await ret;
             }
+          }
+          if (typeof this.onEnterFullscreen === 'function') {
+            this.onEnterFullscreen();
           }
           return true;
         } catch (err) {
@@ -1207,6 +1947,448 @@
     }
 
     /**
+     * クロスプラットフォーム安全なクリップボードコピー（iOS Safari / HTTP フォールバック対応）
+     */
+    async function copyTextSafe(text) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return !!ok;
+      } catch {
+        return false;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * VersusManager: Firebase Realtime Database 最大10人オンライン対戦・ルーム管理
+     * =========================================================================
+     */
+    const VERSUS_COLORS = [
+      '#00f0ff', '#ff006e', '#ffea00', '#a855f7', '#00ff88',
+      '#ff7b00', '#38bdf8', '#f43f5e', '#84cc16', '#e879f9'
+    ];
+
+    class VersusManager {
+      constructor(networkManager, rankingManager) {
+        this.net = networkManager;
+        this.ranking = rankingManager;
+        this.myId = this.loadOrCreatePlayerId();
+        this.roomId = null;
+        this.isHost = false;
+        this.meta = null;
+        this.players = {};
+        this.remoteInputs = {};
+        this.latestState = null;
+        this.latestResults = null;
+
+        this.refs = [];
+        this.lastInputPushAt = 0;
+        this.lastStatePushAt = 0;
+        this.localParrySeq = 0;
+
+        // UI / Engine へのコールバック
+        this.onLobbyUpdate = null;
+        this.onMatchStart = null;
+        this.onStateUpdate = null;
+        this.onMatchResults = null;
+        this.onReturnToLobby = null;
+        this.onRoomClosed = null;
+      }
+
+      loadOrCreatePlayerId() {
+        const key = 'hyper_parry_bomb_client_uid';
+        try {
+          let uid = sessionStorage.getItem(key);
+          if (!uid) {
+            uid = 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+            sessionStorage.setItem(key, uid);
+          }
+          return uid;
+        } catch {
+          return 'p_' + Math.random().toString(36).slice(2, 10);
+        }
+      }
+
+      getPlayerName() {
+        return this.ranking.getSavedPlayerName() || 'PLAYER';
+      }
+
+      setPlayerName(name) {
+        const clean = String(name || 'PLAYER').trim().replace(/\s+/g, ' ').slice(0, 12) || 'PLAYER';
+        this.ranking.savePlayerName(clean);
+        if (this.roomId && this.net.db) {
+          this.net.db.ref(`rooms/${this.roomId}/players/${this.myId}/name`).set(clean).catch(() => {});
+        }
+        return clean;
+      }
+
+      generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+      }
+
+      getInviteUrl() {
+        if (!this.roomId) return window.location.href;
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('room', this.roomId);
+          return url.toString();
+        } catch {
+          return `${window.location.origin}${window.location.pathname}?room=${this.roomId}`;
+        }
+      }
+
+      updateBrowserRoomParam(code) {
+        try {
+          const url = new URL(window.location.href);
+          if (code) url.searchParams.set('room', code);
+          else url.searchParams.delete('room');
+          window.history.replaceState({}, '', url.toString());
+        } catch {}
+      }
+
+      async createRoom(playerName) {
+        if (!this.net.isOnline || !this.net.db) {
+          return { ok: false, error: 'Firebaseに接続されていません（ONLINE表示を確認してください）' };
+        }
+        const cleanName = this.setPlayerName(playerName);
+        await this.leaveRoom(true);
+
+        const code = this.generateRoomCode();
+        const roomRef = this.net.db.ref(`rooms/${code}`);
+        const now = Date.now();
+
+        const meta = {
+          hostId: this.myId,
+          maxPlayers: 4,
+          fillBots: true,
+          status: 'lobby',
+          matchId: 0,
+          createdAt: now
+        };
+        const playerObj = {
+          id: this.myId,
+          name: cleanName,
+          joinedAt: now,
+          connected: true
+        };
+
+        try {
+          await roomRef.set({
+            meta,
+            players: { [this.myId]: playerObj }
+          });
+          this.roomId = code;
+          this.isHost = true;
+          this.meta = meta;
+          this.players = { [this.myId]: playerObj };
+          this.updateBrowserRoomParam(code);
+          this.attachRoomListeners(code);
+          return { ok: true, roomId: code };
+        } catch (err) {
+          console.error('createRoom failed:', err);
+          return { ok: false, error: 'ルーム作成に失敗しました（Firebaseルールを確認してください）' };
+        }
+      }
+
+      async joinRoom(roomCode, playerName) {
+        if (!this.net.isOnline || !this.net.db) {
+          return { ok: false, error: 'Firebaseに接続されていません（ONLINE表示を確認してください）' };
+        }
+        const code = String(roomCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        if (code.length < 4) {
+          return { ok: false, error: '正しいルームコードを入力してください' };
+        }
+        const cleanName = this.setPlayerName(playerName);
+        await this.leaveRoom(true);
+
+        const roomRef = this.net.db.ref(`rooms/${code}`);
+        try {
+          const snap = await roomRef.once('value');
+          const roomVal = snap.val();
+          if (!roomVal || !roomVal.meta) {
+            return { ok: false, error: `ルーム「${code}」が見つかりません` };
+          }
+          if (roomVal.meta.status === 'playing') {
+            return { ok: false, error: 'このルームは現在試合中です。終了後に参加してください' };
+          }
+          const curPlayers = roomVal.players || {};
+          const maxP = Math.max(2, Math.min(10, Number(roomVal.meta.maxPlayers || 4)));
+          const existingCount = Object.keys(curPlayers).filter((id) => id !== this.myId).length;
+          if (existingCount >= maxP) {
+            return { ok: false, error: `このルームは満員です（${existingCount}/${maxP}人）` };
+          }
+
+          const playerObj = {
+            id: this.myId,
+            name: cleanName,
+            joinedAt: Date.now(),
+            connected: true
+          };
+          await roomRef.child(`players/${this.myId}`).set(playerObj);
+
+          this.roomId = code;
+          this.isHost = roomVal.meta.hostId === this.myId;
+          this.meta = roomVal.meta;
+          this.players = Object.assign({}, curPlayers, { [this.myId]: playerObj });
+          this.updateBrowserRoomParam(code);
+          this.attachRoomListeners(code);
+          return { ok: true, roomId: code };
+        } catch (err) {
+          console.error('joinRoom failed:', err);
+          return { ok: false, error: 'ルーム参加に失敗しました（Firebaseルールを確認してください）' };
+        }
+      }
+
+      attachRoomListeners(code) {
+        this.detachRoomListeners();
+        if (!this.net.db) return;
+
+        const roomRef = this.net.db.ref(`rooms/${code}`);
+        const myPlayerRef = roomRef.child(`players/${this.myId}`);
+        const myInputRef = roomRef.child(`inputs/${this.myId}`);
+
+        // 切断時の安全な自動クリーンアップ
+        myPlayerRef.onDisconnect().remove();
+        myInputRef.onDisconnect().remove();
+        if (this.isHost) {
+          roomRef.child('meta/status').onDisconnect().set('closed');
+        }
+
+        const metaRef = roomRef.child('meta');
+        const onMeta = (snap) => {
+          const val = snap.val();
+          if (!val || val.status === 'closed') {
+            const wasActive = !!this.roomId;
+            this.leaveRoom(true);
+            if (wasActive && typeof this.onRoomClosed === 'function') {
+              this.onRoomClosed('ホストがルームを終了しました');
+            }
+            return;
+          }
+          const prevStatus = this.meta ? this.meta.status : 'lobby';
+          const prevMatchId = this.meta ? this.meta.matchId : 0;
+          this.meta = val;
+          this.isHost = val.hostId === this.myId;
+
+          if (typeof this.onLobbyUpdate === 'function') {
+            this.onLobbyUpdate(this.meta, this.players);
+          }
+
+          if (val.status === 'playing' && (prevStatus !== 'playing' || val.matchId !== prevMatchId)) {
+            if (typeof this.onMatchStart === 'function') {
+              this.onMatchStart(this.meta, this.players);
+            }
+          } else if (val.status === 'lobby' && prevStatus !== 'lobby') {
+            if (typeof this.onReturnToLobby === 'function') {
+              this.onReturnToLobby(this.meta, this.players);
+            }
+          }
+        };
+        metaRef.on('value', onMeta);
+        this.refs.push({ ref: metaRef, event: 'value', fn: onMeta });
+
+        const playersRef = roomRef.child('players');
+        const onPlayers = (snap) => {
+          this.players = snap.val() || {};
+          // ホストが消えた場合の安全ハンドリング
+          if (this.meta && this.meta.hostId && !this.players[this.meta.hostId]) {
+            const ids = Object.keys(this.players).sort((a, b) =>
+              Number(this.players[a].joinedAt || 0) - Number(this.players[b].joinedAt || 0)
+            );
+            if (ids.length > 0 && ids[0] === this.myId && this.meta.status === 'lobby') {
+              // ロビー待機中なら次の参加者が自動でホスト昇格
+              this.isHost = true;
+              roomRef.child('meta/hostId').set(this.myId).catch(() => {});
+              roomRef.child('meta/status').onDisconnect().set('closed');
+              showToast('あなたが新しいホストになりました');
+            }
+          }
+          if (typeof this.onLobbyUpdate === 'function') {
+            this.onLobbyUpdate(this.meta, this.players);
+          }
+        };
+        playersRef.on('value', onPlayers);
+        this.refs.push({ ref: playersRef, event: 'value', fn: onPlayers });
+
+        const inputsRef = roomRef.child('inputs');
+        const onInputs = (snap) => {
+          this.remoteInputs = snap.val() || {};
+        };
+        inputsRef.on('value', onInputs);
+        this.refs.push({ ref: inputsRef, event: 'value', fn: onInputs });
+
+        const stateRef = roomRef.child('state');
+        const onState = (snap) => {
+          const st = snap.val();
+          if (!st) return;
+          this.latestState = st;
+          if (!this.isHost && typeof this.onStateUpdate === 'function') {
+            this.onStateUpdate(st);
+          }
+        };
+        stateRef.on('value', onState);
+        this.refs.push({ ref: stateRef, event: 'value', fn: onState });
+
+        const resultsRef = roomRef.child('results');
+        const onResults = (snap) => {
+          const res = snap.val();
+          if (!res) return;
+          this.latestResults = res;
+          if (typeof this.onMatchResults === 'function') {
+            this.onMatchResults(res);
+          }
+        };
+        resultsRef.on('value', onResults);
+        this.refs.push({ ref: resultsRef, event: 'value', fn: onResults });
+      }
+
+      detachRoomListeners() {
+        for (const item of this.refs) {
+          try { item.ref.off(item.event, item.fn); } catch {}
+        }
+        this.refs = [];
+      }
+
+      updateHostSettings({ maxPlayers, fillBots }) {
+        if (!this.isHost || !this.roomId || !this.net.db) return;
+        const patch = {};
+        if (typeof maxPlayers === 'number') {
+          patch.maxPlayers = Math.max(2, Math.min(10, Math.floor(maxPlayers)));
+        }
+        if (typeof fillBots === 'boolean') {
+          patch.fillBots = fillBots;
+        }
+        this.net.db.ref(`rooms/${this.roomId}/meta`).update(patch).catch(() => {});
+      }
+
+      async hostStartMatch() {
+        if (!this.isHost || !this.roomId || !this.net.db) return { ok: false, error: 'ホストのみ開始できます' };
+        const realCount = Object.keys(this.players || {}).length;
+        const fillBots = !!(this.meta && this.meta.fillBots);
+        if (!fillBots && realCount < 2) {
+          return { ok: false, error: '2人以上必要です（1人で始める場合は「残りをBOTで埋める」をONにしてください）' };
+        }
+        const roomRef = this.net.db.ref(`rooms/${this.roomId}`);
+        const nextMatchId = (this.meta ? Number(this.meta.matchId || 0) : 0) + 1;
+        this.latestResults = null;
+        try {
+          await roomRef.child('inputs').remove();
+          await roomRef.child('results').remove();
+          await roomRef.child('state').remove();
+          await roomRef.child('meta').update({
+            status: 'playing',
+            matchId: nextMatchId
+          });
+          return { ok: true };
+        } catch (err) {
+          console.error('hostStartMatch failed:', err);
+          return { ok: false, error: '試合開始の同期に失敗しました' };
+        }
+      }
+
+      async hostReturnToLobby() {
+        if (!this.isHost || !this.roomId || !this.net.db) return;
+        const roomRef = this.net.db.ref(`rooms/${this.roomId}`);
+        try {
+          await roomRef.child('state').remove();
+          await roomRef.child('inputs').remove();
+          await roomRef.child('meta/status').set('lobby');
+        } catch {}
+      }
+
+      pushClientInput(mx, my, aim, forceParry = false) {
+        if (this.isHost || !this.roomId || !this.net.db) return;
+        const now = performance.now();
+        if (forceParry) {
+          this.localParrySeq++;
+        } else if (now - this.lastInputPushAt < 45) {
+          return;
+        }
+        this.lastInputPushAt = now;
+        this.net.db.ref(`rooms/${this.roomId}/inputs/${this.myId}`).set({
+          mx: Math.round(mx * 100) / 100,
+          my: Math.round(my * 100) / 100,
+          aim: Math.round(aim * 100) / 100,
+          parrySeq: this.localParrySeq,
+          ts: Date.now()
+        }).catch(() => {});
+      }
+
+      pushHostState(stateObj, force = false) {
+        if (!this.isHost || !this.roomId || !this.net.db) return;
+        const now = performance.now();
+        if (!force && now - this.lastStatePushAt < 50) return;
+        this.lastStatePushAt = now;
+        this.net.db.ref(`rooms/${this.roomId}/state`).set(stateObj).catch(() => {});
+      }
+
+      async pushHostResults(resultsObj) {
+        if (!this.isHost || !this.roomId || !this.net.db) return;
+        const roomRef = this.net.db.ref(`rooms/${this.roomId}`);
+        try {
+          await roomRef.child('results').set(resultsObj);
+          await roomRef.child('meta/status').set('finished');
+        } catch (err) {
+          console.warn('pushHostResults failed:', err);
+        }
+      }
+
+      async leaveRoom(silent = false) {
+        const code = this.roomId;
+        const wasHost = this.isHost;
+        this.detachRoomListeners();
+        this.roomId = null;
+        this.isHost = false;
+        this.meta = null;
+        this.players = {};
+        this.remoteInputs = {};
+        this.latestState = null;
+        this.latestResults = null;
+        this.updateBrowserRoomParam(null);
+
+        if (code && this.net.db) {
+          const roomRef = this.net.db.ref(`rooms/${code}`);
+          try {
+            roomRef.child(`players/${this.myId}`).onDisconnect().cancel();
+            roomRef.child(`inputs/${this.myId}`).onDisconnect().cancel();
+            if (wasHost) {
+              roomRef.child('meta/status').onDisconnect().cancel();
+              await roomRef.child('meta/status').set('closed');
+              setTimeout(() => roomRef.remove().catch(() => {}), 800);
+            } else {
+              await roomRef.child(`players/${this.myId}`).remove();
+              await roomRef.child(`inputs/${this.myId}`).remove();
+            }
+          } catch {}
+        }
+        if (!silent) {
+          showToast('ルームから退出しました');
+        }
+      }
+    }
+
+    /**
      * =========================================================================
      * RankingManager: オンライン / ローカル両対応のランキング管理
      * =========================================================================
@@ -1215,6 +2397,7 @@
       constructor(networkManager) {
         this.net = networkManager;
         this.localKeyPrefix = 'hyper_parry_bomb_rank_v1_';
+        this.pbKeyPrefix = 'hyper_parry_bomb_pb_v1_';
         this.nameKey = 'hyper_parry_bomb_player_name';
       }
 
@@ -1232,45 +2415,126 @@
         } catch {}
       }
 
+      /**
+       * プレイヤー名を正規化してFirebase/ローカル共通の一意キーを生成
+       * （前後空白除去・小文字統一・Firebase禁止文字 . # $ [ ] / 置換）
+       */
+      normalizePlayerKey(name) {
+        const cleaned = String(name || 'PLAYER')
+          .trim()
+          .replace(/\s+/g, ' ')
+          .toLowerCase()
+          .replace(/[.#$\[\]\/\x00-\x1F\x7F]/g, '_');
+        return cleaned.slice(0, 24) || 'player';
+      }
+
+      /**
+       * 同名レコードを正規化キーごとに最高スコア1件へ集約
+       */
+      deduplicateByName(list, limit = 20) {
+        const bestMap = new Map();
+        for (const item of list) {
+          if (!item || typeof item !== 'object') continue;
+          const key = this.normalizePlayerKey(item.name);
+          const score = Number(item.score || 0);
+          const prev = bestMap.get(key);
+          if (!prev || score > Number(prev.score || 0) ||
+              (score === Number(prev.score || 0) && Number(item.timestamp || 0) > Number(prev.timestamp || 0))) {
+            bestMap.set(key, item);
+          }
+        }
+        const merged = Array.from(bestMap.values());
+        merged.sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+        return merged.slice(0, limit);
+      }
+
+      getPersonalBest(mode) {
+        try {
+          const val = parseInt(localStorage.getItem(this.pbKeyPrefix + mode) || '0', 10);
+          return Number.isFinite(val) && val > 0 ? val : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      checkAndUpdatePersonalBest(mode, score) {
+        const cleanScore = Math.max(0, Math.floor(score || 0));
+        const prevBest = this.getPersonalBest(mode);
+        const isNewBest = cleanScore > 0 && cleanScore > prevBest;
+        if (isNewBest) {
+          try {
+            localStorage.setItem(this.pbKeyPrefix + mode, String(cleanScore));
+          } catch {}
+        }
+        return {
+          isNewBest,
+          prevBest,
+          bestScore: isNewBest ? cleanScore : prevBest
+        };
+      }
+
       async submitScore(mode, record) {
+        const cleanName = String(record.name || 'PLAYER').trim().replace(/\s+/g, ' ').slice(0, 12) || 'PLAYER';
         const cleanRecord = {
-          name: String(record.name || 'PLAYER').trim().slice(0, 12) || 'PLAYER',
+          name: cleanName,
           score: Math.max(0, Math.floor(record.score || 0)),
           maxSpeed: Math.max(0, Math.floor(record.maxSpeed || 0)),
           maxCombo: Math.max(0, Math.floor(record.maxCombo || 0)),
           timestamp: Date.now()
         };
+        const playerKey = this.normalizePlayerKey(cleanName);
 
-        this.savePlayerName(cleanRecord.name);
-        this.saveLocal(mode, cleanRecord);
+        this.savePlayerName(cleanName);
+        const localRes = this.saveLocal(mode, cleanRecord);
 
         if (this.net.isOnline && this.net.db) {
           try {
-            await this.net.db.ref(`rankings/${mode}`).push(cleanRecord);
-            return { ok: true, mode: 'online' };
+            const ref = this.net.db.ref(`rankings/${mode}/${playerKey}`);
+            const snap = await ref.once('value');
+            const existing = snap.val();
+            if (existing && Number(existing.score || 0) >= cleanRecord.score) {
+              return {
+                ok: true,
+                mode: 'online',
+                keptHigher: true,
+                existingScore: Number(existing.score || 0)
+              };
+            }
+            await ref.set(cleanRecord);
+            return { ok: true, mode: 'online', keptHigher: false };
           } catch (err) {
             console.warn('Online submit failed, saved locally:', err);
-            return { ok: true, mode: 'local' };
+            return {
+              ok: true,
+              mode: 'local',
+              keptHigher: localRes.keptHigher,
+              existingScore: localRes.existingScore
+            };
           }
         }
-        return { ok: true, mode: 'local' };
+        return {
+          ok: true,
+          mode: 'local',
+          keptHigher: localRes.keptHigher,
+          existingScore: localRes.existingScore
+        };
       }
 
       async fetchTopScores(mode, limit = 20) {
         if (this.net.isOnline && this.net.db) {
           try {
+            // 過去の重複データが存在してもTOP20が欠けないよう多めに取得して名前単位で集約
             const snap = await this.net.db
               .ref(`rankings/${mode}`)
               .orderByChild('score')
-              .limitToLast(limit)
+              .limitToLast(Math.max(limit * 4, 80))
               .once('value');
 
-            const list = [];
+            const rawList = [];
             snap.forEach((child) => {
-              list.push(child.val());
+              rawList.push(child.val());
             });
-            list.sort((a, b) => b.score - a.score);
-            return { list, source: 'online' };
+            return { list: this.deduplicateByName(rawList, limit), source: 'online' };
           } catch (err) {
             console.warn('Online fetch failed, reading local:', err);
           }
@@ -1280,11 +2544,19 @@
 
       saveLocal(mode, record) {
         try {
-          const list = this.getLocal(mode, 50);
+          const list = this.getLocal(mode, 100);
+          const key = this.normalizePlayerKey(record.name);
+          const existing = list.find((item) => this.normalizePlayerKey(item.name) === key);
+          if (existing && Number(existing.score || 0) >= record.score) {
+            return { keptHigher: true, existingScore: Number(existing.score || 0) };
+          }
           list.push(record);
-          list.sort((a, b) => b.score - a.score);
-          localStorage.setItem(this.localKeyPrefix + mode, JSON.stringify(list.slice(0, 20)));
-        } catch {}
+          const merged = this.deduplicateByName(list, 20);
+          localStorage.setItem(this.localKeyPrefix + mode, JSON.stringify(merged));
+          return { keptHigher: false, existingScore: record.score };
+        } catch {
+          return { keptHigher: false, existingScore: record.score };
+        }
       }
 
       getLocal(mode, limit = 20) {
@@ -1292,7 +2564,7 @@
           const raw = localStorage.getItem(this.localKeyPrefix + mode);
           if (!raw) return [];
           const list = JSON.parse(raw);
-          return Array.isArray(list) ? list.slice(0, limit) : [];
+          return Array.isArray(list) ? this.deduplicateByName(list, limit) : [];
         } catch {
           return [];
         }
@@ -1465,6 +2737,136 @@
           osc.start(now + idx * 0.07);
           osc.stop(now + idx * 0.07 + 0.26);
         });
+      }
+
+      playCountdown(step) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (step > 0) {
+          // 3, 2, 1: キレのある電子ピッ音
+          const freq = step === 1 ? 740 : (step === 2 ? 660 : 587.33);
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.06, now + 0.08);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else {
+          // GO!!: 高揚感のあるピー！＋ハーモニー
+          [880, 1318.5].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + 0.12);
+            gain.gain.setValueAtTime(idx === 0 ? 0.22 : 0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.38);
+          });
+        }
+      }
+
+      playWipeoutDrop() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 1. 重低音ドロップ（タイムストップ感）
+        const sub = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(145, now);
+        sub.frequency.exponentialRampToValueAtTime(30, now + 0.65);
+        subGain.gain.setValueAtTime(0.5, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+        sub.connect(subGain);
+        subGain.connect(this.ctx.destination);
+        sub.start(now);
+        sub.stop(now + 0.8);
+
+        // 2. タイムストップ金属スウィープ
+        const sweep = this.ctx.createOscillator();
+        const sweepFilter = this.ctx.createBiquadFilter();
+        const sweepGain = this.ctx.createGain();
+        sweep.type = 'sawtooth';
+        sweep.frequency.setValueAtTime(860, now);
+        sweep.frequency.exponentialRampToValueAtTime(110, now + 0.42);
+        sweepFilter.type = 'bandpass';
+        sweepFilter.frequency.setValueAtTime(1400, now);
+        sweepFilter.frequency.exponentialRampToValueAtTime(280, now + 0.42);
+        sweepGain.gain.setValueAtTime(0.24, now);
+        sweepGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        sweep.connect(sweepFilter);
+        sweepFilter.connect(sweepGain);
+        sweepGain.connect(this.ctx.destination);
+        sweep.start(now);
+        sweep.stop(now + 0.5);
+
+        // 3. 鋭いホワイトノイズ・インパクトスラッシュ
+        const len = Math.floor(this.ctx.sampleRate * 0.28);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.06));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buf;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(1600, now);
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.32, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        noise.connect(hp);
+        hp.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playWipeoutCut(cutIdx = 1) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // キレのあるデジタルグリッチ・カット切替音
+        const len = Math.floor(this.ctx.sampleRate * 0.09);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.025));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buf;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1800 + cutIdx * 420, now);
+        bp.Q.setValueAtTime(2.0, now);
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.26, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        noise.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+
+        // パンチのある短低音サンプ
+        const thump = this.ctx.createOscillator();
+        const tGain = this.ctx.createGain();
+        thump.type = 'triangle';
+        thump.frequency.setValueAtTime(190 + cutIdx * 20, now);
+        thump.frequency.exponentialRampToValueAtTime(52, now + 0.09);
+        tGain.gain.setValueAtTime(0.28, now);
+        tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        thump.connect(tGain);
+        tGain.connect(this.ctx.destination);
+        thump.start(now);
+        thump.stop(now + 0.12);
       }
     }
 
@@ -2103,6 +3505,48 @@
         this.roundBannerTimer = 0;
         this.roundBannerText = '';
 
+        // カウントダウン・一時停止・AIプレッシャー管理
+        this.orientationPaused = false;
+        this.countdownStepDur = 0.85;
+        this.countdownRemaining = 0;
+        this.countdownLastInt = 0;
+        this.goBannerTimer = 0;
+        this.playerIdleTime = 0;
+        this.rallyCount = 0;
+
+        // チュートリアル管理
+        this.tutorial = null;
+        this.onTutorialEnd = null;
+
+        // オンライン対戦（最大10人・ホスト権威方式）管理
+        this.versusMgr = null;
+        this.versusRole = null; // 'host' | 'client' | null
+        this.versusMatchId = 0;
+        this.versusEventSeq = 0;
+        this.versusLastProcessedEventSeq = 0;
+        this.versusLastEvent = null;
+        this.versusClientParryHandled = {};
+        this.versusElimOrder = [];
+        this.versusMatchEnded = false;
+        this.versusResultsCache = null;
+        this.versusSyncBombTarget = null;
+        this.onVersusFinished = null;
+
+        // 決着時「WIPEOUT」フィニッシュ演出管理（ソロ乱闘＆オンライン対戦共通）
+        this.wipeout = {
+          active: false,
+          timer: 0,
+          duration: 3.0,
+          cutIndex: 0,
+          glitchTimer: 0,
+          cutFlash: 0,
+          winner: null,
+          impactPos: { x: 640, y: 360 },
+          slashes: [],
+          glitchBars: [],
+          onComplete: null
+        };
+
         // スコア・統計
         this.score = 0;
         this.stage = 1;
@@ -2227,28 +3671,45 @@
       /**
        * 余白ゼロで画面全体いっぱいにアリーナを広げる動的スケーリング
        */
+      setOrientationPaused(paused) {
+        this.orientationPaused = !!paused;
+        if (this.orientationPaused) {
+          this.joystick.active = false;
+          this.joystick.id = null;
+          this.joystick.dx = 0;
+          this.joystick.dy = 0;
+        } else {
+          this.lastTime = performance.now();
+          this.resize();
+        }
+      }
+
       resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = Math.max(320, window.innerWidth);
-        const h = Math.max(320, window.innerHeight);
+        const h = Math.max(240, window.innerHeight);
 
         this.canvas.width = Math.floor(w * dpr);
         this.canvas.height = Math.floor(h * dpr);
         this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // スマホ・タッチ端末時は下部に操作エリアを確保してアリーナの底辺（下限）を上げる
-        const isMobileLayout = this.isTouchDevice || w <= 820;
-        const bottomReservePx = isMobileLayout
-          ? Math.min(185, Math.max(145, Math.round(h * 0.19)))
-          : 0;
-        const playableH = Math.max(240, h - bottomReservePx);
-
-        const targetShortSide = Math.min(w, playableH) < 520 ? 640 : 740;
-        this.scale = Math.min(w, playableH) / targetShortSide;
-        this.arenaW = w / this.scale;
-        this.arenaH = playableH / this.scale;
-        this.offsetX = 0;
-        this.offsetY = 0;
+        if (this.mode === 'versus' && this.state === 'playing') {
+          // オンライン対戦時は全端末共通の固定論理アリーナ(1280x720)で判定ズレを完全防止
+          this.arenaW = 1280;
+          this.arenaH = 720;
+          this.scale = Math.min(w / this.arenaW, h / this.arenaH);
+          this.offsetX = (w - this.arenaW * this.scale) * 0.5;
+          this.offsetY = (h - this.arenaH * this.scale) * 0.5;
+        } else {
+          // ソロ・チュートリアル時は横画面全面フル活用
+          const isCompactLandscape = w >= h && (this.isTouchDevice || h <= 540);
+          const targetShortSide = isCompactLandscape ? 580 : 740;
+          this.scale = Math.min(w, h) / targetShortSide;
+          this.arenaW = w / this.scale;
+          this.arenaH = h / this.scale;
+          this.offsetX = 0;
+          this.offsetY = 0;
+        }
 
         // リサイズ時に既存エンティティを新しいアリーナ範囲内に収める
         for (const f of this.fighters) {
@@ -2288,7 +3749,14 @@
         document.getElementById('quitBtn').style.display = 'inline-flex';
         document.getElementById('hudWaveLabel').textContent = mode === 'duel' ? 'STAGE' : 'ROUND';
 
-        if (this.isTouchDevice || window.innerWidth <= 820) {
+        this.playerIdleTime = 0;
+        this.rallyCount = 0;
+        this.countdownRemaining = 0;
+        this.countdownLastInt = 0;
+        this.goBannerTimer = 0;
+        this.resetWipeout();
+
+        if (this.isTouchDevice || window.innerWidth <= 960 || window.innerHeight <= 540) {
           document.getElementById('touchControls').classList.add('active');
         } else {
           document.getElementById('touchControls').classList.remove('active');
@@ -2298,13 +3766,666 @@
         this.updateHUD();
       }
 
+      resetWipeout() {
+        this.wipeout.active = false;
+        this.wipeout.timer = 0;
+        this.wipeout.cutIndex = 0;
+        this.wipeout.glitchTimer = 0;
+        this.wipeout.cutFlash = 0;
+        this.wipeout.winner = null;
+        this.wipeout.slashes = [];
+        this.wipeout.glitchBars = [];
+        this.wipeout.onComplete = null;
+      }
+
+      /**
+       * 決着時の「WIPEOUT」フィニッシュ演出を再生（ARENA SURVIVAL / オンライン対戦共通）
+       */
+      triggerWipeout(winner, impactPos, onComplete) {
+        if (this.wipeout.active) return;
+
+        const wObj = winner || this.player || { x: this.arenaW / 2, y: this.arenaH / 2, name: 'WINNER', color: '#00f0ff' };
+        const imp = impactPos
+          ? { x: impactPos.x, y: impactPos.y }
+          : { x: wObj.x, y: wObj.y };
+
+        // 放射状スラッシュライン生成
+        const slashes = [];
+        for (let i = 0; i < 14; i++) {
+          const angle = (i / 14) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+          slashes.push({
+            angle,
+            length: 140 + Math.random() * 280,
+            width: 2 + Math.random() * 5,
+            offset: 18 + Math.random() * 32
+          });
+        }
+
+        this.wipeout.active = true;
+        this.wipeout.timer = 0;
+        this.wipeout.duration = 3.0;
+        this.wipeout.cutIndex = 0;
+        this.wipeout.glitchTimer = 0.28;
+        this.wipeout.cutFlash = 0.85;
+        this.wipeout.winner = {
+          id: wObj.id || 'winner',
+          name: wObj.name || 'WINNER',
+          x: wObj.x,
+          y: wObj.y,
+          color: wObj.color || '#00f0ff'
+        };
+        this.wipeout.impactPos = imp;
+        this.wipeout.slashes = slashes;
+        this.wipeout.glitchBars = this.generateWipeoutGlitchBars(12);
+        this.wipeout.onComplete = typeof onComplete === 'function' ? onComplete : null;
+
+        this.bomb = null;
+        this.hitstop = 0;
+        this.slowmoTimer = 0;
+        this.shakePower = 28;
+        this.flashAlpha = 0.82;
+        this.flashColor = '#ffffff';
+
+        this.bgm.setDucking(true);
+        this.sfx.playWipeoutDrop();
+        triggerVibrate([50, 30, 90]);
+
+        // 決着地点に高コントラスト衝撃波＆パーティクルを追加
+        this.shockwaves.push({ x: imp.x, y: imp.y, radius: 14, maxRadius: 280, alpha: 1, color: '#ffffff' });
+        this.shockwaves.push({ x: imp.x, y: imp.y, radius: 10, maxRadius: 210, alpha: 0.95, color: '#ffaa00' });
+        this.spawnParticles(imp.x, imp.y, 44, '#ffffff', 540);
+        this.spawnParticles(imp.x, imp.y, 34, '#ffaa00', 460);
+      }
+
+      generateWipeoutGlitchBars(count = 10) {
+        const bars = [];
+        for (let i = 0; i < count; i++) {
+          bars.push({
+            yRatio: Math.random(),
+            hPx: 4 + Math.random() * 24,
+            xOffset: (Math.random() - 0.5) * 90,
+            color: i % 3 === 0 ? 'rgba(255, 190, 0, 0.55)' : (i % 3 === 1 ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 240, 255, 0.35)')
+          });
+        }
+        return bars;
+      }
+
+      getWipeoutCamera(t) {
+        const wPos = this.wipeout.winner || { x: this.arenaW / 2, y: this.arenaH / 2 };
+        const imp = this.wipeout.impactPos || { x: this.arenaW / 2, y: this.arenaH / 2 };
+        const midX = (wPos.x + imp.x) * 0.5;
+        const midY = (wPos.y + imp.y) * 0.5;
+
+        if (t < 0.34) {
+          // Cut 0: インパクト凍結・強ズーム
+          return { focusX: imp.x, focusY: imp.y, zoom: 1.48, tilt: 0.03 };
+        }
+        if (t < 1.10) {
+          // Cut 1: 勝者＋決着地点の中距離チルト構図
+          const p = (t - 0.34) / 0.76;
+          return { focusX: midX, focusY: midY, zoom: 1.54 + p * 0.06, tilt: -0.055 };
+        }
+        if (t < 1.88) {
+          // Cut 2: 反対チルトの超クローズアップ
+          const p = (t - 1.10) / 0.78;
+          return {
+            focusX: wPos.x * 0.7 + imp.x * 0.3,
+            focusY: wPos.y * 0.7 + imp.y * 0.3,
+            zoom: 1.80 + p * 0.07,
+            tilt: 0.065
+          };
+        }
+        // Cut 3: 引きのヒーローアングルで余韻を残す
+        const p = Math.min(1, (t - 1.88) / 1.12);
+        return {
+          focusX: midX * 0.45 + (this.arenaW / 2) * 0.55,
+          focusY: midY * 0.45 + (this.arenaH / 2) * 0.55,
+          zoom: 1.22 - p * 0.10,
+          tilt: -0.022
+        };
+      }
+
       stopToTitle() {
         this.state = 'title';
+        this.tutorial = null;
+        this.versusRole = null;
+        this.versusMatchEnded = false;
+        this.resetWipeout();
         this.bgm.setDucking(false);
         document.getElementById('hud').classList.remove('active');
         document.getElementById('hudLegend').classList.remove('active');
         document.getElementById('touchControls').classList.remove('active');
+        document.getElementById('tutorialBar').classList.remove('active');
+        document.getElementById('spectateBanner').classList.remove('active');
         document.getElementById('quitBtn').style.display = 'none';
+        this.resize();
+      }
+
+      /**
+       * ONLINE VERSUS 試合開始（ホスト／クライアント共通エントリ）
+       */
+      startOnlineVersus(versusMgr, meta, playersMap) {
+        this.versusMgr = versusMgr;
+        this.versusRole = versusMgr.isHost ? 'host' : 'client';
+        this.versusMatchId = Number((meta && meta.matchId) || 1);
+        this.versusEventSeq = 0;
+        this.versusLastProcessedEventSeq = 0;
+        this.versusLastEvent = null;
+        this.versusClientParryHandled = {};
+        this.versusElimOrder = [];
+        this.versusMatchEnded = false;
+        this.versusResultsCache = null;
+
+        this.bgm.ensureStarted();
+        this.bgm.setDucking(false);
+        this.mode = 'versus';
+        this.state = 'playing';
+        this.tutorial = null;
+        this.score = 0;
+        this.stage = 1;
+        this.combo = 0;
+        this.maxCombo = 0;
+        this.maxSpeedKmh = 0;
+        this.kills = 0;
+        this.justParries = 0;
+        this.particles = [];
+        this.shockwaves = [];
+        this.floatingTexts = [];
+        this.hitstop = 0;
+        this.slowmoTimer = 0;
+        this.shakePower = 0;
+        this.nextRoundTimer = 0;
+        this.playerIdleTime = 0;
+        this.rallyCount = 0;
+        this.resetWipeout();
+
+        this.resize();
+
+        document.getElementById('hud').classList.add('active');
+        document.getElementById('hudLegend').classList.add('active');
+        document.getElementById('tutorialBar').classList.remove('active');
+        document.getElementById('spectateBanner').classList.remove('active');
+        document.getElementById('quitBtn').style.display = 'inline-flex';
+        document.getElementById('hudWaveLabel').textContent = 'ALIVE';
+
+        if (this.isTouchDevice || window.innerWidth <= 960 || window.innerHeight <= 540) {
+          document.getElementById('touchControls').classList.add('active');
+        } else {
+          document.getElementById('touchControls').classList.remove('active');
+        }
+
+        // 参加者リスト構築（最大10人・残りBOT埋め）
+        const maxPlayers = Math.max(2, Math.min(10, Number((meta && meta.maxPlayers) || 4)));
+        const fillBots = !!(meta && meta.fillBots);
+        const realPlayers = Object.values(playersMap || {}).sort((a, b) =>
+          Number(a.joinedAt || 0) - Number(b.joinedAt || 0)
+        );
+
+        const roster = [];
+        realPlayers.slice(0, maxPlayers).forEach((p, idx) => {
+          roster.push({
+            id: p.id,
+            name: String(p.name || `P${idx + 1}`).slice(0, 12),
+            isBot: false,
+            isMe: p.id === versusMgr.myId,
+            color: VERSUS_COLORS[idx % VERSUS_COLORS.length]
+          });
+        });
+
+        if (fillBots) {
+          let botNum = 1;
+          while (roster.length < maxPlayers) {
+            const idx = roster.length;
+            roster.push({
+              id: `bot_${botNum}`,
+              name: `BOT-${botNum}`,
+              isBot: true,
+              isMe: false,
+              color: VERSUS_COLORS[idx % VERSUS_COLORS.length]
+            });
+            botNum++;
+          }
+        }
+
+        // 円周上に均等配置
+        this.fighters = [];
+        const cx = this.arenaW / 2;
+        const cy = this.arenaH / 2;
+        const ringRx = Math.min(430, this.arenaW * 0.35);
+        const ringRy = Math.min(245, this.arenaH * 0.35);
+
+        roster.forEach((r, idx) => {
+          const angle = (idx / roster.length) * Math.PI * 2 - Math.PI;
+          const f = this.createFighter({
+            id: r.id,
+            name: r.name,
+            x: cx + Math.cos(angle) * ringRx,
+            y: cy + Math.sin(angle) * ringRy,
+            color: r.color,
+            isPlayer: r.isMe,
+            skill: r.isBot ? (0.58 + (idx % 4) * 0.06) : 0.6
+          });
+          f.isBot = r.isBot;
+          f.isHuman = !r.isBot;
+          f.aim = Math.atan2(cy - f.y, cx - f.x);
+          f.kills = 0;
+          f.combo = 0;
+          f.maxCombo = 0;
+          f.maxSpeed = 0;
+          f.elimOrder = 0;
+          f.targetX = f.x;
+          f.targetY = f.y;
+          this.fighters.push(f);
+          if (r.isMe) this.player = f;
+        });
+
+        this.bomb = null;
+        this.showBanner(`ONLINE VERSUS // ${this.fighters.length}P BATTLE!`);
+        this.startCountdown();
+        this.updateHUD();
+
+        if (this.versusRole === 'host') {
+          this.broadcastVersusState(true);
+        }
+      }
+
+      emitVersusEvent(ev) {
+        if (this.mode !== 'versus' || this.versusRole !== 'host') return;
+        this.versusEventSeq++;
+        this.versusLastEvent = Object.assign({ seq: this.versusEventSeq }, ev);
+      }
+
+      broadcastVersusState(force = false) {
+        if (!this.versusMgr || this.versusRole !== 'host') return;
+        const aliveCount = this.fighters.filter(f => f.alive).length;
+        const stateObj = {
+          matchId: this.versusMatchId,
+          t: Date.now(),
+          countdown: Math.round(this.countdownRemaining * 100) / 100,
+          goTimer: Math.round(this.goBannerTimer * 100) / 100,
+          aliveCount,
+          bomb: this.bomb ? {
+            x: Math.round(this.bomb.x * 10) / 10,
+            y: Math.round(this.bomb.y * 10) / 10,
+            vx: Math.round(this.bomb.vx),
+            vy: Math.round(this.bomb.vy),
+            speed: Math.round(this.bomb.speed),
+            targetId: this.bomb.targetId || ''
+          } : null,
+          fighters: this.fighters.map(f => ({
+            id: f.id,
+            name: f.name,
+            x: Math.round(f.x * 10) / 10,
+            y: Math.round(f.y * 10) / 10,
+            color: f.color,
+            alive: !!f.alive,
+            isBot: !!f.isBot,
+            cooldown: Math.round(f.cooldown * 100) / 100,
+            parryFlash: Math.round(f.parryFlash * 100) / 100,
+            aim: Math.round((f.aim || 0) * 100) / 100,
+            kills: f.kills || 0,
+            combo: f.combo || 0,
+            maxCombo: f.maxCombo || 0,
+            maxSpeed: f.maxSpeed || 0
+          })),
+          eventSeq: this.versusEventSeq,
+          lastEvent: this.versusLastEvent || null
+        };
+        this.versusMgr.pushHostState(stateObj, force);
+      }
+
+      applyVersusStateFromHost(st) {
+        if (this.mode !== 'versus' || this.versusRole !== 'client' || this.state !== 'playing') return;
+        if (Number(st.matchId || 0) !== this.versusMatchId) return;
+
+        // カウントダウン同期＆SE再生
+        const prevCd = this.countdownRemaining;
+        this.countdownRemaining = Number(st.countdown || 0);
+        this.goBannerTimer = Number(st.goTimer || 0);
+        if (this.countdownRemaining > 0) {
+          const curInt = Math.min(3, Math.max(1, Math.ceil(this.countdownRemaining / this.countdownStepDur)));
+          if (curInt !== this.countdownLastInt) {
+            this.countdownLastInt = curInt;
+            this.sfx.playCountdown(curInt);
+            this.shockwaves.push({
+              x: this.arenaW / 2, y: this.arenaH / 2,
+              radius: 24, maxRadius: 185, alpha: 0.75,
+              color: curInt === 1 ? '#ff006e' : (curInt === 2 ? '#ffea00' : '#00f0ff')
+            });
+          }
+        } else if (prevCd > 0 && this.countdownRemaining <= 0) {
+          this.countdownLastInt = 0;
+          this.sfx.playCountdown(0);
+          this.flashAlpha = 0.18;
+          this.flashColor = '#00ff88';
+        }
+
+        // ファイター状態同期（位置は滑らか補間用に targetX / targetY に格納）
+        const list = Array.isArray(st.fighters) ? st.fighters : [];
+        const myId = this.versusMgr ? this.versusMgr.myId : 'player';
+        list.forEach((sf) => {
+          let f = this.fighters.find(item => item.id === sf.id);
+          if (!f) {
+            f = this.createFighter({
+              id: sf.id,
+              name: sf.name,
+              x: sf.x,
+              y: sf.y,
+              color: sf.color || '#00f0ff',
+              isPlayer: sf.id === myId
+            });
+            f.isBot = !!sf.isBot;
+            f.isHuman = !sf.isBot;
+            f.targetX = sf.x;
+            f.targetY = sf.y;
+            this.fighters.push(f);
+            if (sf.id === myId) this.player = f;
+          }
+          f.name = sf.name;
+          f.targetX = Number(sf.x || 0);
+          f.targetY = Number(sf.y || 0);
+          f.alive = !!sf.alive;
+          f.cooldown = Number(sf.cooldown || 0);
+          f.parryFlash = Number(sf.parryFlash || 0);
+          f.aim = Number(sf.aim || 0);
+          f.kills = Number(sf.kills || 0);
+          f.combo = Number(sf.combo || 0);
+          f.maxCombo = Number(sf.maxCombo || 0);
+          f.maxSpeed = Number(sf.maxSpeed || 0);
+        });
+
+        // 自分が脱落したら観戦バナー表示
+        const aliveCnt = this.fighters.filter(f => f.alive).length;
+        const specEl = document.getElementById('spectateBanner');
+        if (this.player && !this.player.alive && !this.wipeout.active) {
+          specEl.textContent = `👁 SPECTATING // 観戦中（残り ${aliveCnt} 人）`;
+          specEl.classList.add('active');
+        } else {
+          specEl.classList.remove('active');
+        }
+
+        // ボム同期
+        if (st.bomb) {
+          if (!this.bomb) {
+            this.bomb = {
+              x: st.bomb.x,
+              y: st.bomb.y,
+              targetX: st.bomb.x,
+              targetY: st.bomb.y,
+              vx: st.bomb.vx,
+              vy: st.bomb.vy,
+              speed: st.bomb.speed,
+              radius: 15,
+              targetId: st.bomb.targetId,
+              trail: [],
+              turnRate: 5.5,
+              curveBoostTimer: 0
+            };
+          } else {
+            this.bomb.targetX = st.bomb.x;
+            this.bomb.targetY = st.bomb.y;
+            this.bomb.vx = st.bomb.vx;
+            this.bomb.vy = st.bomb.vy;
+            this.bomb.speed = st.bomb.speed;
+            this.bomb.targetId = st.bomb.targetId;
+          }
+        } else {
+          this.bomb = null;
+        }
+
+        // ホストからの単発イベント再生（重複防止）
+        if (st.lastEvent && Number(st.lastEvent.seq || 0) > this.versusLastProcessedEventSeq) {
+          this.versusLastProcessedEventSeq = Number(st.lastEvent.seq);
+          this.handleVersusEventOnClient(st.lastEvent);
+        }
+
+        this.updateHUD();
+      }
+
+      handleVersusEventOnClient(ev) {
+        const myId = this.versusMgr ? this.versusMgr.myId : '';
+        if (ev.type === 'parry') {
+          const isJust = !!ev.isJust;
+          const kmh = Number(ev.kmh || 120);
+          const col = ev.color || '#00f0ff';
+          this.sfx.playParry(kmh, isJust);
+          if (ev.actorId === myId && isJust) {
+            triggerVibrate([35, 25, 65]);
+          }
+          this.hitstop = isJust ? 0.085 : 0.032;
+          this.shakePower = isJust ? 19 : 7;
+          this.flashAlpha = isJust ? 0.34 : 0.1;
+          this.flashColor = isJust ? '#ffea00' : this.getBombColor(kmh);
+          this.shockwaves.push({
+            x: ev.x, y: ev.y, radius: 18, maxRadius: isJust ? 170 : 95,
+            alpha: 1, color: isJust ? '#ffea00' : col
+          });
+          this.spawnParticles(ev.x, ev.y, isJust ? 30 : 14, isJust ? '#ffea00' : this.getBombColor(kmh), isJust ? 460 : 280);
+          const label = isJust ? 'JUST PARRY!!' : 'PARRY!';
+          this.addFloatingText(ev.x, ev.y - 38, label, isJust ? '#ffea00' : col, isJust ? 21 : 15);
+        } else if (ev.type === 'whiff') {
+          if (ev.actorId === myId) {
+            this.sfx.playWhiff();
+            this.addFloatingText(ev.x, ev.y - 36, 'MISS...', '#ff4d6d', 15);
+          }
+        } else if (ev.type === 'ko') {
+          this.sfx.playExplosion();
+          this.shakePower = 22;
+          this.flashAlpha = 0.4;
+          this.flashColor = '#ff2a55';
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 210, alpha: 1, color: '#ff2a55' });
+          this.spawnParticles(ev.x, ev.y, 44, ev.color || '#ff006e', 500);
+          this.spawnParticles(ev.x, ev.y, 24, '#ffea00', 360);
+          this.addFloatingText(ev.x, ev.y - 22, 'K.O.!', '#ff2a55', 30);
+        } else if (ev.type === 'wipeout') {
+          document.getElementById('spectateBanner').classList.remove('active');
+          this.triggerWipeout(
+            { id: ev.winnerId, name: ev.winnerName, x: ev.winnerX, y: ev.winnerY, color: ev.winnerColor },
+            { x: ev.impactX, y: ev.impactY },
+            () => {
+              this.finishOnlineVersusLocal();
+            }
+          );
+        }
+      }
+
+      buildVersusStandings(winner) {
+        // 1位: 勝者、2位以降: 脱落が遅かった順（elimOrderが大きい順）
+        const list = this.fighters.map(f => ({
+          id: f.id,
+          name: f.name,
+          isBot: !!f.isBot,
+          alive: !!f.alive,
+          kills: f.kills || 0,
+          maxCombo: f.maxCombo || 0,
+          maxSpeed: f.maxSpeed || 0,
+          elimOrder: f.alive ? 9999 : (f.elimOrder || 0)
+        }));
+        list.sort((a, b) => {
+          if (b.elimOrder !== a.elimOrder) return b.elimOrder - a.elimOrder;
+          if (b.kills !== a.kills) return b.kills - a.kills;
+          return b.maxCombo - a.maxCombo;
+        });
+        return {
+          matchId: this.versusMatchId,
+          winnerId: winner ? winner.id : (list[0] ? list[0].id : ''),
+          winnerName: winner ? winner.name : (list[0] ? list[0].name : 'WINNER'),
+          standings: list,
+          timestamp: Date.now()
+        };
+      }
+
+      finishOnlineVersusLocal() {
+        this.state = 'gameover';
+        this.bgm.setDucking(true);
+        document.getElementById('hud').classList.remove('active');
+        document.getElementById('hudLegend').classList.remove('active');
+        document.getElementById('touchControls').classList.remove('active');
+        document.getElementById('spectateBanner').classList.remove('active');
+        document.getElementById('quitBtn').style.display = 'none';
+
+        const res = this.versusResultsCache || (this.versusMgr && this.versusMgr.latestResults) || this.buildVersusStandings(this.fighters.find(f => f.alive));
+        if (typeof this.onVersusFinished === 'function') {
+          this.onVersusFinished(res);
+        }
+      }
+
+      startTutorial() {
+        this.bgm.ensureStarted();
+        this.bgm.setDucking(false);
+        this.mode = 'tutorial';
+        this.state = 'playing';
+        this.score = 0;
+        this.stage = 1;
+        this.combo = 0;
+        this.particles = [];
+        this.shockwaves = [];
+        this.floatingTexts = [];
+        this.hitstop = 0;
+        this.slowmoTimer = 0;
+        this.shakePower = 0;
+        this.nextRoundTimer = 0;
+        this.countdownRemaining = 0;
+        this.countdownLastInt = 0;
+        this.goBannerTimer = 0;
+        this.roundBannerTimer = 0;
+
+        this.tutorial = {
+          active: true,
+          step: 1,
+          stepCleared: false,
+          advanceTimer: 0,
+          respawnTimer: 0,
+          targetZone: null,
+          whiffDone: false
+        };
+
+        document.getElementById('hud').classList.remove('active');
+        document.getElementById('hudLegend').classList.add('active');
+        document.getElementById('tutorialBar').classList.add('active');
+        document.getElementById('quitBtn').style.display = 'inline-flex';
+        if (this.isTouchDevice || window.innerWidth <= 960 || window.innerHeight <= 540) {
+          document.getElementById('touchControls').classList.add('active');
+        } else {
+          document.getElementById('touchControls').classList.remove('active');
+        }
+
+        this.setupTutorialStep(1);
+      }
+
+      setupTutorialStep(step) {
+        if (!this.tutorial) return;
+        this.tutorial.step = step;
+        this.tutorial.stepCleared = false;
+        this.tutorial.advanceTimer = 0;
+        this.tutorial.respawnTimer = 0;
+        this.tutorial.targetZone = null;
+        this.tutorial.whiffDone = false;
+        this.bomb = null;
+
+        const cx = this.arenaW / 2;
+        const cy = this.arenaH / 2;
+        const leftX = Math.max(120, cx - Math.min(260, this.arenaW * 0.25));
+        const rightX = Math.min(this.arenaW - 120, cx + Math.min(260, this.arenaW * 0.25));
+
+        if (!this.player || !this.player.alive) {
+          this.player = this.createFighter({
+            id: 'player',
+            name: 'YOU',
+            x: leftX,
+            y: cy,
+            color: '#00f0ff',
+            isPlayer: true
+          });
+        } else if (step === 1) {
+          this.player.x = leftX;
+          this.player.y = cy;
+        }
+        this.player.vx = 0;
+        this.player.vy = 0;
+        this.player.cooldown = 0;
+        this.fighters = [this.player];
+
+        const isTouch = this.isTouchDevice || window.innerWidth <= 960;
+        const moveHint = isTouch ? '画面左側をドラッグ' : 'WASD / 矢印キー';
+        const parryHint = isTouch ? '右下PARRYボタン' : '左クリック / Space';
+
+        const stepEl = document.getElementById('tutStepLabel');
+        const titleEl = document.getElementById('tutTitle');
+        const descEl = document.getElementById('tutDesc');
+        const actionRow = document.getElementById('tutActionRow');
+        const dots = document.querySelectorAll('#tutDots .tut-dot');
+
+        stepEl.textContent = `TUTORIAL ${step} / 4`;
+        dots.forEach((d, idx) => {
+          d.classList.remove('done', 'current');
+          if (idx + 1 < step) d.classList.add('done');
+          else if (idx + 1 === step) d.classList.add('current');
+        });
+        actionRow.style.display = step === 4 ? 'flex' : 'none';
+
+        if (step === 1) {
+          titleEl.textContent = 'STEP 1: 移動の練習';
+          descEl.textContent = `${moveHint} で、右側の光る目標エリアまで移動しよう！`;
+          this.tutorial.targetZone = { x: rightX, y: cy, radius: 56 };
+        } else if (step === 2) {
+          titleEl.textContent = 'STEP 2: 通常パリィ';
+          descEl.textContent = `ボムが【緑色の枠（パリィ範囲）】に入ったら ${parryHint} で弾き返そう！`;
+          this.fighters.push(this.createFighter({
+            id: 'tut_dummy',
+            name: 'PRACTICE',
+            x: rightX,
+            y: cy,
+            color: '#ff006e',
+            isPlayer: false,
+            skill: 0
+          }));
+          this.spawnTutorialBomb(195);
+        } else if (step === 3) {
+          titleEl.textContent = 'STEP 3: ジャストパリィ';
+          descEl.textContent = `内側の【金破線リング】まで引きつけて ${parryHint} を押すと超加速「JUST PARRY」になる！`;
+          this.fighters.push(this.createFighter({
+            id: 'tut_dummy',
+            name: 'PRACTICE',
+            x: rightX,
+            y: cy,
+            color: '#ffaa00',
+            isPlayer: false,
+            skill: 0
+          }));
+          this.spawnTutorialBomb(205);
+        } else if (step === 4) {
+          titleEl.textContent = 'STEP 4: 空振りペナルティ';
+          descEl.textContent = `ボムが範囲外で ${parryHint} を押すと0.6秒の【赤いクールダウン】が発生！実際に押して確認するか「完了」を押そう。`;
+        }
+      }
+
+      spawnTutorialBomb(speed) {
+        if (!this.player) return;
+        const dummy = this.fighters.find(f => !f.isPlayer);
+        const startX = dummy ? dummy.x - 36 : this.arenaW * 0.78;
+        const startY = dummy ? dummy.y : this.arenaH / 2;
+        const angle = Math.atan2(this.player.y - startY, this.player.x - startX);
+        this.bomb = {
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          speed,
+          radius: 15,
+          targetId: this.player.id,
+          lastHitterId: dummy ? dummy.id : null,
+          trail: [],
+          turnRate: 4.2,
+          curveBoostTimer: 0
+        };
+        this.sfx.playTargetSwitch();
+      }
+
+      finishTutorial() {
+        const cb = this.onTutorialEnd;
+        this.stopToTitle();
+        if (typeof cb === 'function') cb();
       }
 
       setupRound() {
@@ -2361,7 +4482,16 @@
           this.showBanner(`ROUND ${this.stage} // SURVIVE!`);
         }
 
-        this.spawnBomb();
+        this.bomb = null;
+        this.playerIdleTime = 0;
+        this.rallyCount = 0;
+        this.startCountdown();
+      }
+
+      startCountdown() {
+        this.countdownRemaining = this.countdownStepDur * 3;
+        this.countdownLastInt = 0;
+        this.goBannerTimer = 0;
       }
 
       createFighter({ id, name, x, y, color, isPlayer, skill = 0.6 }) {
@@ -2428,20 +4558,53 @@
       }
 
       triggerPlayerParry() {
-        if (!this.player || !this.player.alive || !this.bomb || this.nextRoundTimer > 0) return;
+        if (this.orientationPaused || this.countdownRemaining > 0 || this.wipeout.active) return;
+        if (!this.player || !this.player.alive || this.nextRoundTimer > 0) return;
         if (this.player.cooldown > 0) return;
 
-        const dist = Math.hypot(this.bomb.x - this.player.x, this.bomb.y - this.player.y);
-        const isTargeted = this.bomb.targetId === this.player.id;
+        // オンライン対戦クライアントはパリィ要求をホストへ即送信
+        if (this.mode === 'versus' && this.versusRole === 'client') {
+          if (this.versusMgr) {
+            const aim = this.getPlayerAimDir();
+            this.versusMgr.pushClientInput(this.player._lastMx || 0, this.player._lastMy || 0, aim, true);
+          }
+          return;
+        }
 
-        if (isTargeted && dist <= this.player.parryRadius + this.bomb.radius) {
-          const isJust = dist <= this.player.justRadius + this.bomb.radius;
-          this.executeParry(this.player, isJust);
-        } else {
-          // 空振りペナルティ（0.6秒クールダウン）
+        // チュートリアル STEP 4（空振りクールダウン体験）
+        if (this.tutorial && this.tutorial.active && this.tutorial.step === 4) {
           this.player.cooldown = 0.6;
           this.sfx.playWhiff();
-          this.addFloatingText(this.player.x, this.player.y - 36, 'MISS...', '#ff4d6d', 15);
+          this.addFloatingText(this.player.x, this.player.y - 36, 'COOLDOWN 0.6s!', '#ff4d6d', 16);
+          if (!this.tutorial.whiffDone) {
+            this.tutorial.whiffDone = true;
+            this.sfx.playRoundClear();
+            document.getElementById('tutDesc').textContent = 'OK！赤いゲージが戻るまでパリィできません。連打に注意しよう！「完了」でタイトルへ戻ります。';
+          }
+          return;
+        }
+
+        this.tryFighterParry(this.player);
+      }
+
+      tryFighterParry(fighter) {
+        if (!fighter || !fighter.alive || !this.bomb || fighter.cooldown > 0) return;
+        const dist = Math.hypot(this.bomb.x - fighter.x, this.bomb.y - fighter.y);
+        const isTargeted = this.bomb.targetId === fighter.id;
+
+        if (isTargeted && dist <= fighter.parryRadius + this.bomb.radius) {
+          const isJust = dist <= fighter.justRadius + this.bomb.radius;
+          this.executeParry(fighter, isJust);
+        } else {
+          // 空振りペナルティ（0.6秒クールダウン）
+          fighter.cooldown = 0.6;
+          if (fighter.isPlayer) {
+            this.sfx.playWhiff();
+            this.addFloatingText(fighter.x, fighter.y - 36, 'MISS...', '#ff4d6d', 15);
+          }
+          if (this.mode === 'versus' && this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'whiff', actorId: fighter.id, x: fighter.x, y: fighter.y });
+          }
         }
       }
 
@@ -2453,14 +4616,14 @@
 
         const others = this.fighters.filter(f => f.alive && f.id !== fighter.id);
         let nextTarget = null;
+        const fighterAim = fighter.isPlayer ? this.getPlayerAimDir() : (typeof fighter.aim === 'number' ? fighter.aim : 0);
         if (others.length > 0) {
-          if (fighter.isPlayer && others.length > 1) {
-            const aim = this.getPlayerAimDir();
+          if ((fighter.isPlayer || fighter.isHuman) && others.length > 1) {
             others.sort((a, c) => {
               const da = Math.atan2(a.y - fighter.y, a.x - fighter.x);
               const dc = Math.atan2(c.y - fighter.y, c.x - fighter.x);
-              const diffA = Math.abs(Math.atan2(Math.sin(da - aim), Math.cos(da - aim)));
-              const diffC = Math.abs(Math.atan2(Math.sin(dc - aim), Math.cos(dc - aim)));
+              const diffA = Math.abs(Math.atan2(Math.sin(da - fighterAim), Math.cos(da - fighterAim)));
+              const diffC = Math.abs(Math.atan2(Math.sin(dc - fighterAim), Math.cos(dc - fighterAim)));
               return diffA - diffC;
             });
             nextTarget = others[0];
@@ -2473,8 +4636,8 @@
         b.lastHitterId = fighter.id;
 
         let launchAngle;
-        if (fighter.isPlayer && isJust) {
-          launchAngle = this.getPlayerAimDir();
+        if ((fighter.isPlayer || fighter.isHuman) && isJust) {
+          launchAngle = fighterAim;
           b.curveBoostTimer = 0.25;
         } else if (nextTarget) {
           launchAngle = Math.atan2(nextTarget.y - b.y, nextTarget.x - b.x) + (Math.random() - 0.5) * 0.45;
@@ -2486,21 +4649,60 @@
         b.vy = Math.sin(launchAngle) * b.speed;
         fighter.parryFlash = 0.25;
 
-        // 演出
+        this.rallyCount++;
+
+        // 演出（ジャストパリィ時はバイブレーション＋強化ヒットストップ＆二重衝撃波）
         this.sfx.playParry(kmh, isJust);
-        this.hitstop = isJust ? 0.085 : 0.042;
-        this.shakePower = isJust ? 16 : 8;
-        this.flashAlpha = isJust ? 0.32 : 0.12;
+        if (fighter.isPlayer && isJust) {
+          triggerVibrate([35, 25, 65]);
+        }
+        this.hitstop = isJust ? 0.105 : 0.042;
+        this.shakePower = isJust ? 21 : 8;
+        this.flashAlpha = isJust ? 0.38 : 0.12;
         this.flashColor = isJust ? '#ffea00' : this.getBombColor(kmh);
 
         this.shockwaves.push({
           x: b.x, y: b.y,
           radius: 18,
-          maxRadius: isJust ? 150 : 95,
+          maxRadius: isJust ? 175 : 95,
           alpha: 1,
           color: isJust ? '#ffea00' : fighter.color
         });
-        this.spawnParticles(b.x, b.y, isJust ? 28 : 16, isJust ? '#ffea00' : this.getBombColor(kmh), isJust ? 460 : 300);
+        if (isJust) {
+          this.shockwaves.push({
+            x: b.x, y: b.y,
+            radius: 10,
+            maxRadius: 115,
+            alpha: 0.95,
+            color: '#ffffff'
+          });
+        }
+        this.spawnParticles(b.x, b.y, isJust ? 36 : 16, isJust ? '#ffea00' : this.getBombColor(kmh), isJust ? 500 : 300);
+
+        if (fighter.isPlayer && this.tutorial && this.tutorial.active) {
+          if (this.tutorial.step === 2 && !this.tutorial.stepCleared) {
+            this.tutorial.stepCleared = true;
+            this.tutorial.advanceTimer = 1.1;
+            this.bomb = null;
+            this.sfx.playRoundClear();
+            this.addFloatingText(fighter.x, fighter.y - 44, 'NICE PARRY!! CLEAR!', '#00ff88', 22);
+            document.getElementById('tutDesc').textContent = 'ナイスパリィ！次はジャストパリィに挑戦しよう！';
+          } else if (this.tutorial.step === 3 && !this.tutorial.stepCleared) {
+            if (isJust) {
+              this.tutorial.stepCleared = true;
+              this.tutorial.advanceTimer = 1.25;
+              this.bomb = null;
+              this.sfx.playRoundClear();
+              this.addFloatingText(fighter.x, fighter.y - 44, 'PERFECT JUST PARRY!!', '#ffea00', 24);
+              document.getElementById('tutDesc').textContent = '完璧なジャストパリィ！最後は空振りペナルティを確認しよう！';
+            } else {
+              this.bomb = null;
+              this.tutorial.respawnTimer = 0.85;
+              this.addFloatingText(fighter.x, fighter.y - 42, 'もう少し引きつけて！金破線の内側で！', '#ffd700', 17);
+            }
+          }
+          return;
+        }
 
         if (fighter.isPlayer) {
           this.combo++;
@@ -2521,7 +4723,24 @@
           }
         } else {
           if (kmh > this.maxSpeedKmh) this.maxSpeedKmh = kmh;
-          this.addFloatingText(fighter.x, fighter.y - 34, isJust ? 'CPU JUST!' : 'PARRY', fighter.color, 14);
+          this.addFloatingText(fighter.x, fighter.y - 34, isJust ? 'JUST!' : 'PARRY', fighter.color, 14);
+        }
+
+        // オンライン対戦用：個別スタッツ更新＆イベント同期
+        if (this.mode === 'versus' && this.versusRole === 'host') {
+          fighter.combo = (fighter.combo || 0) + 1;
+          if (fighter.combo > (fighter.maxCombo || 0)) fighter.maxCombo = fighter.combo;
+          if (kmh > (fighter.maxSpeed || 0)) fighter.maxSpeed = kmh;
+          this.emitVersusEvent({
+            type: 'parry',
+            actorId: fighter.id,
+            isJust: !!isJust,
+            kmh,
+            x: b.x,
+            y: b.y,
+            color: fighter.color
+          });
+          this.broadcastVersusState(true);
         }
 
         this.updateHUD();
@@ -2535,6 +4754,22 @@
       }
 
       killFighter(victim) {
+        // チュートリアル中は被弾してもゲームオーバーにせず優しく再挑戦
+        if (this.tutorial && this.tutorial.active && victim.isPlayer) {
+          this.sfx.playWhiff();
+          this.shakePower = 10;
+          this.flashAlpha = 0.2;
+          this.flashColor = '#ff2a55';
+          this.spawnParticles(victim.x, victim.y, 18, '#ff7b9c', 260);
+          this.bomb = null;
+          this.tutorial.respawnTimer = 0.85;
+          const retryMsg = this.tutorial.step === 3
+            ? 'ドンマイ！金破線に入ったらすぐ押そう！'
+            : 'ドンマイ！緑枠に入ったら押そう！';
+          this.addFloatingText(victim.x, victim.y - 36, retryMsg, '#ff7b9c', 17);
+          return;
+        }
+
         victim.alive = false;
         this.sfx.playExplosion();
         this.slowmoTimer = 0.55;
@@ -2549,6 +4784,66 @@
         this.spawnParticles(victim.x, victim.y, 48, victim.color, 520);
         this.spawnParticles(victim.x, victim.y, 26, '#ffea00', 380);
         this.addFloatingText(victim.x, victim.y - 20, 'K.O.!', '#ff2a55', 30);
+
+        // オンライン対戦（ホスト権威）のK.O.処理＆最終決着WIPEOUT
+        if (this.mode === 'versus' && this.versusRole === 'host') {
+          this.versusElimOrder.push(victim.id);
+          victim.elimOrder = this.versusElimOrder.length;
+
+          // K.O.加算（最後にボムを弾いた相手）
+          if (this.bomb && this.bomb.lastHitterId && this.bomb.lastHitterId !== victim.id) {
+            const killer = this.fighters.find(f => f.id === this.bomb.lastHitterId);
+            if (killer) killer.kills = (killer.kills || 0) + 1;
+          }
+
+          const aliveList = this.fighters.filter(f => f.alive);
+          this.emitVersusEvent({
+            type: 'ko',
+            victimId: victim.id,
+            x: victim.x,
+            y: victim.y,
+            color: victim.color
+          });
+
+          if (victim.isPlayer && aliveList.length > 1) {
+            const specEl = document.getElementById('spectateBanner');
+            specEl.textContent = `👁 SPECTATING // 観戦中（残り ${aliveList.length} 人）`;
+            specEl.classList.add('active');
+          }
+
+          if (aliveList.length <= 1 && !this.versusMatchEnded) {
+            this.versusMatchEnded = true;
+            this.bomb = null;
+            document.getElementById('spectateBanner').classList.remove('active');
+            const winner = aliveList[0] || victim;
+            const resultsObj = this.buildVersusStandings(winner);
+            this.versusResultsCache = resultsObj;
+
+            this.emitVersusEvent({
+              type: 'wipeout',
+              winnerId: winner.id,
+              winnerName: winner.name,
+              winnerX: winner.x,
+              winnerY: winner.y,
+              winnerColor: winner.color,
+              impactX: victim.x,
+              impactY: victim.y
+            });
+            this.broadcastVersusState(true);
+            if (this.versusMgr) {
+              this.versusMgr.pushHostResults(resultsObj);
+            }
+
+            this.triggerWipeout(winner, { x: victim.x, y: victim.y }, () => {
+              this.finishOnlineVersusLocal();
+            });
+          } else {
+            this.spawnBomb();
+            this.broadcastVersusState(true);
+          }
+          this.updateHUD();
+          return;
+        }
 
         if (victim.isPlayer) {
           this.bomb = null;
@@ -2570,10 +4865,22 @@
           this.bomb = null;
           this.stage++;
           this.score += this.mode === 'survival' ? 1000 : 300;
-          this.sfx.playRoundClear();
-          this.showBanner(this.mode === 'duel' ? `K.O.! NEXT STAGE ${this.stage}` : `ROUND CLEAR! +1000`);
-          this.nextRoundTimer = 1.7;
           this.updateHUD();
+
+          if (this.mode === 'survival') {
+            // 複数人乱闘の最後の1人を撃破：WIPEOUTフィニッシュ演出を再生してから次ラウンドへ
+            this.triggerWipeout(this.player, { x: victim.x, y: victim.y }, () => {
+              if (this.state !== 'playing') return;
+              this.bgm.setDucking(false);
+              this.sfx.playRoundClear();
+              this.setupRound();
+              this.updateHUD();
+            });
+          } else {
+            this.sfx.playRoundClear();
+            this.showBanner(`K.O.! NEXT STAGE ${this.stage}`);
+            this.nextRoundTimer = 1.7;
+          }
         } else {
           this.spawnBomb();
         }
@@ -2616,6 +4923,16 @@
       }
 
       updateHUD() {
+        if (this.mode === 'versus') {
+          const aliveCnt = this.fighters.filter(f => f.alive).length;
+          const myCombo = this.player ? (this.player.combo || 0) : 0;
+          const myKills = this.player ? (this.player.kills || 0) : 0;
+          document.getElementById('hudScore').textContent = `${myKills} K.O.`;
+          document.getElementById('hudSpeed').textContent = `${this.getSpeedKmh()} km/h`;
+          document.getElementById('hudWave').textContent = `${aliveCnt}/${this.fighters.length}`;
+          document.getElementById('hudCombo').textContent = myCombo;
+          return;
+        }
         document.getElementById('hudScore').textContent = this.score.toLocaleString();
         document.getElementById('hudSpeed').textContent = `${this.getSpeedKmh()} km/h`;
         document.getElementById('hudWave').textContent = this.stage;
@@ -2630,7 +4947,9 @@
         this.bgTime += rawDt;
 
         if (this.state === 'playing') {
-          this.update(rawDt);
+          if (!this.orientationPaused) {
+            this.update(rawDt);
+          }
         } else {
           this.updateAmbient(rawDt);
         }
@@ -2649,6 +4968,51 @@
       }
 
       update(rawDt) {
+        // WIPEOUT フィニッシュ演出進行（時間がほぼ止まった状態でカメラカット切替）
+        if (this.wipeout.active) {
+          const w = this.wipeout;
+          w.timer += rawDt;
+          if (w.glitchTimer > 0) w.glitchTimer = Math.max(0, w.glitchTimer - rawDt);
+          if (w.cutFlash > 0) w.cutFlash = Math.max(0, w.cutFlash - rawDt * 3.8);
+          if (this.shakePower > 0) this.shakePower = Math.max(0, this.shakePower - rawDt * 55);
+          if (this.flashAlpha > 0) this.flashAlpha = Math.max(0, this.flashAlpha - rawDt * 3.0);
+
+          // カメラカット切替タイミング（0.34s / 1.10s / 1.88s）
+          let newCut = 0;
+          if (w.timer >= 1.88) newCut = 3;
+          else if (w.timer >= 1.10) newCut = 2;
+          else if (w.timer >= 0.34) newCut = 1;
+
+          if (newCut !== w.cutIndex) {
+            w.cutIndex = newCut;
+            w.glitchTimer = 0.22;
+            w.cutFlash = 0.42;
+            w.glitchBars = this.generateWipeoutGlitchBars(10);
+            this.shakePower = 12;
+            this.sfx.playWipeoutCut(newCut);
+          }
+
+          // 超スローモーションでパーティクルと衝撃波だけ微動させる
+          const slowDt = w.timer < 0.34 ? 0 : rawDt * 0.045;
+          if (slowDt > 0) {
+            for (const p of this.particles) {
+              p.x += p.vx * slowDt;
+              p.y += p.vy * slowDt;
+              p.life -= slowDt * 0.35;
+            }
+            for (const sw of this.shockwaves) {
+              sw.radius += (sw.maxRadius - sw.radius) * Math.min(1, slowDt * 12);
+            }
+          }
+
+          if (w.timer >= w.duration) {
+            const cb = w.onComplete;
+            this.resetWipeout();
+            if (typeof cb === 'function') cb();
+          }
+          return;
+        }
+
         if (this.hitstop > 0) {
           this.hitstop -= rawDt;
           this.shakePower = Math.max(0, this.shakePower - rawDt * 35);
@@ -2662,14 +5026,111 @@
         }
 
         if (this.roundBannerTimer > 0) this.roundBannerTimer -= rawDt;
+        if (this.goBannerTimer > 0) this.goBannerTimer = Math.max(0, this.goBannerTimer - rawDt);
         if (this.shakePower > 0) this.shakePower = Math.max(0, this.shakePower - rawDt * 45);
         if (this.flashAlpha > 0) this.flashAlpha = Math.max(0, this.flashAlpha - rawDt * 2.2);
+
+        // 開始時3カウントダウン進行（カウント中はボム未発射・GO!!で発射）
+        if (this.countdownRemaining > 0) {
+          const curInt = Math.min(3, Math.max(1, Math.ceil(this.countdownRemaining / this.countdownStepDur)));
+          if (curInt !== this.countdownLastInt) {
+            this.countdownLastInt = curInt;
+            this.sfx.playCountdown(curInt);
+            this.shockwaves.push({
+              x: this.arenaW / 2,
+              y: this.arenaH / 2,
+              radius: 24,
+              maxRadius: 185,
+              alpha: 0.75,
+              color: curInt === 1 ? '#ff006e' : (curInt === 2 ? '#ffea00' : '#00f0ff')
+            });
+          }
+          this.countdownRemaining -= rawDt;
+          if (this.countdownRemaining <= 0) {
+            this.countdownRemaining = 0;
+            this.countdownLastInt = 0;
+            this.goBannerTimer = 0.78;
+            this.sfx.playCountdown(0);
+            this.flashAlpha = 0.18;
+            this.flashColor = '#00ff88';
+            this.shockwaves.push({
+              x: this.arenaW / 2,
+              y: this.arenaH / 2,
+              radius: 20,
+              maxRadius: 260,
+              alpha: 0.9,
+              color: '#00ff88'
+            });
+            this.spawnBomb();
+          }
+        }
 
         if (this.nextRoundTimer > 0) {
           this.nextRoundTimer -= rawDt;
           if (this.nextRoundTimer <= 0) {
             this.setupRound();
           }
+        }
+
+        // オンライン対戦クライアント側：入力送信＋滑らか補間のみ実行（物理はホスト権威）
+        if (this.mode === 'versus' && this.versusRole === 'client') {
+          if (this.player && this.player.alive) {
+            let mx = 0, my = 0;
+            if (this.keys['KeyW'] || this.keys['ArrowUp']) my -= 1;
+            if (this.keys['KeyS'] || this.keys['ArrowDown']) my += 1;
+            if (this.keys['KeyA'] || this.keys['ArrowLeft']) mx -= 1;
+            if (this.keys['KeyD'] || this.keys['ArrowRight']) mx += 1;
+            if (this.joystick.active) {
+              mx += this.joystick.dx;
+              my += this.joystick.dy;
+            }
+            const len = Math.hypot(mx, my);
+            if (len > 1) { mx /= len; my /= len; }
+            this.player._lastMx = mx;
+            this.player._lastMy = my;
+            const aim = this.getPlayerAimDir();
+            this.player.aim = aim;
+            if (this.versusMgr) {
+              this.versusMgr.pushClientInput(mx, my, aim, false);
+            }
+            const pBtn = document.getElementById('parryTouchBtn');
+            if (this.player.cooldown > 0) pBtn.classList.add('cooldown');
+            else pBtn.classList.remove('cooldown');
+          }
+
+          // 全ファイター＆ボムをホスト受信座標へ滑らかに補間
+          const lerpF = Math.min(1, dt * 16);
+          for (const f of this.fighters) {
+            if (typeof f.targetX === 'number') {
+              f.x += (f.targetX - f.x) * lerpF;
+              f.y += (f.targetY - f.y) * lerpF;
+            }
+            if (f.parryFlash > 0) f.parryFlash = Math.max(0, f.parryFlash - dt);
+          }
+          if (this.bomb) {
+            if (typeof this.bomb.targetX === 'number') {
+              this.bomb.x += (this.bomb.targetX - this.bomb.x) * Math.min(1, dt * 22);
+              this.bomb.y += (this.bomb.targetY - this.bomb.y) * Math.min(1, dt * 22);
+            }
+            this.bomb.trail.push({ x: this.bomb.x, y: this.bomb.y });
+            const maxTrail = Math.min(40, 14 + Math.floor(this.bomb.speed / 35));
+            while (this.bomb.trail.length > maxTrail) this.bomb.trail.shift();
+          }
+
+          for (const p of this.particles) {
+            p.x += p.vx * dt; p.y += p.vy * dt;
+            p.vx *= Math.pow(0.15, dt); p.vy *= Math.pow(0.15, dt);
+            p.life -= dt;
+          }
+          this.particles = this.particles.filter(p => p.life > 0);
+          for (const sw of this.shockwaves) {
+            sw.radius += (sw.maxRadius - sw.radius) * Math.min(1, dt * 14);
+            sw.alpha -= dt * 3.2;
+          }
+          this.shockwaves = this.shockwaves.filter(sw => sw.alpha > 0);
+          for (const ft of this.floatingTexts) { ft.y -= 42 * dt; ft.life -= dt; }
+          this.floatingTexts = this.floatingTexts.filter(ft => ft.life > 0);
+          return;
         }
 
         // プレイヤー移動
@@ -2696,25 +5157,113 @@
             this.player.vy *= Math.pow(0.001, dt);
           }
 
+          const prevPx = this.player.x;
+          const prevPy = this.player.y;
           this.moveFighter(this.player, dt);
+
+          // 放置（棒立ち）検知：ボム稼働中のプレイヤー移動量をトラッキング
+          if (this.bomb && this.countdownRemaining <= 0) {
+            const movedDist = Math.hypot(this.player.x - prevPx, this.player.y - prevPy);
+            if (movedDist < 55 * dt) {
+              this.playerIdleTime = Math.min(8, this.playerIdleTime + dt);
+            } else {
+              this.playerIdleTime = Math.max(0, this.playerIdleTime - dt * 2.4);
+            }
+          }
 
           const pBtn = document.getElementById('parryTouchBtn');
           if (this.player.cooldown > 0) pBtn.classList.add('cooldown');
           else pBtn.classList.remove('cooldown');
         }
 
-        // CPU AI更新
+        // ホスト自機の aim 更新
+        if (this.player && this.player.alive) {
+          this.player.aim = this.getPlayerAimDir();
+        }
+
+        // 他プレイヤー（オンライン入力反映）および CPU/BOT AI更新
         for (const f of this.fighters) {
           if (f.cooldown > 0) f.cooldown = Math.max(0, f.cooldown - dt);
           if (f.parryFlash > 0) f.parryFlash = Math.max(0, f.parryFlash - dt);
           if (!f.isPlayer && f.alive) {
-            this.updateCPU(f, dt);
+            if (this.mode === 'versus' && this.versusRole === 'host' && f.isHuman) {
+              // リモートプレイヤーが途中切断した場合は脱落扱い
+              const connectedPlayers = (this.versusMgr && this.versusMgr.players) || {};
+              if (!connectedPlayers[f.id]) {
+                this.killFighter(f);
+                continue;
+              }
+              const inp = (this.versusMgr && this.versusMgr.remoteInputs && this.versusMgr.remoteInputs[f.id]) || null;
+              if (inp) {
+                const mx = Number(inp.mx || 0);
+                const my = Number(inp.my || 0);
+                const len = Math.hypot(mx, my);
+                const moveSpeed = 350;
+                if (len > 0.05) {
+                  const norm = Math.min(1, len);
+                  f.vx = (mx / len) * moveSpeed * norm;
+                  f.vy = (my / len) * moveSpeed * norm;
+                } else {
+                  f.vx *= Math.pow(0.001, dt);
+                  f.vy *= Math.pow(0.001, dt);
+                }
+                if (typeof inp.aim === 'number') f.aim = inp.aim;
+                this.moveFighter(f, dt);
+
+                const pSeq = Number(inp.parrySeq || 0);
+                const handled = this.versusClientParryHandled[f.id] || 0;
+                if (pSeq > handled) {
+                  this.versusClientParryHandled[f.id] = pSeq;
+                  if (this.countdownRemaining <= 0 && !this.wipeout.active) {
+                    this.tryFighterParry(f);
+                  }
+                }
+              } else {
+                f.vx *= Math.pow(0.001, dt);
+                f.vy *= Math.pow(0.001, dt);
+                this.moveFighter(f, dt);
+              }
+            } else {
+              this.updateCPU(f, dt);
+            }
           }
         }
 
         // ボム物理更新
         if (this.bomb) {
           this.updateBomb(dt);
+        }
+
+        // オンライン対戦ホスト：約20Hzで状態同期
+        if (this.mode === 'versus' && this.versusRole === 'host' && !this.versusMatchEnded) {
+          this.broadcastVersusState(false);
+        }
+
+        // チュートリアル進行チェック
+        if (this.tutorial && this.tutorial.active) {
+          if (this.tutorial.step === 1 && !this.tutorial.stepCleared && this.tutorial.targetZone && this.player) {
+            const tz = this.tutorial.targetZone;
+            if (Math.hypot(this.player.x - tz.x, this.player.y - tz.y) <= tz.radius) {
+              this.tutorial.stepCleared = true;
+              this.tutorial.advanceTimer = 0.95;
+              this.sfx.playRoundClear();
+              this.spawnParticles(tz.x, tz.y, 32, '#00ff88', 360);
+              this.shockwaves.push({ x: tz.x, y: tz.y, radius: 16, maxRadius: 140, alpha: 1, color: '#00ff88' });
+              this.addFloatingText(tz.x, tz.y - 40, 'GOOD!! 移動クリア！', '#00ff88', 22);
+            }
+          }
+          if (this.tutorial.advanceTimer > 0) {
+            this.tutorial.advanceTimer -= rawDt;
+            if (this.tutorial.advanceTimer <= 0) {
+              this.setupTutorialStep(this.tutorial.step + 1);
+            }
+          }
+          if (this.tutorial.respawnTimer > 0) {
+            this.tutorial.respawnTimer -= rawDt;
+            if (this.tutorial.respawnTimer <= 0) {
+              this.spawnTutorialBomb(this.tutorial.step === 3 ? 205 : 195);
+            }
+          }
         }
 
         // パーティクル・衝撃波・テキスト更新
@@ -2749,15 +5298,56 @@
       }
 
       updateCPU(cpu, dt) {
+        // チュートリアルの練習ダミーはその場で静止
+        if (this.tutorial && this.tutorial.active) {
+          cpu.vx = 0;
+          cpu.vy = 0;
+          return;
+        }
+
+        // カウントダウン中はその場で軽く待機
+        if (this.countdownRemaining > 0) {
+          cpu.vx *= Math.pow(0.01, dt);
+          cpu.vy *= Math.pow(0.01, dt);
+          this.moveFighter(cpu, dt);
+          return;
+        }
+
         cpu.aiStrafeTimer -= dt;
         if (cpu.aiStrafeTimer <= 0) {
-          cpu.aiStrafeTimer = 0.6 + Math.random() * 0.9;
+          cpu.aiStrafeTimer = 0.55 + Math.random() * 0.85;
           cpu.aiStrafeAngle = Math.random() * Math.PI * 2;
         }
 
-        const speed = 255 + cpu.skill * 70;
+        // 放置（棒立ち）対策＆ラリー進行に応じたプレッシャー係数（0.0〜1.0）
+        const idlePressure = Math.max(0, Math.min(1, (this.playerIdleTime - 1.0) / 3.0));
+        const rallyPressure = Math.min(1, this.rallyCount / 10);
+        const pressure = Math.min(1, idlePressure * 0.85 + rallyPressure * 0.45);
+
+        const speed = 255 + cpu.skill * 70 + pressure * 42;
         let tx = Math.cos(cpu.aiStrafeAngle);
         let ty = Math.sin(cpu.aiStrafeAngle);
+
+        let focusTarget = (this.player && this.player.alive) ? this.player : null;
+        if (this.mode === 'versus') {
+          let bestD = Infinity;
+          for (const other of this.fighters) {
+            if (!other.alive || other.id === cpu.id) continue;
+            const d = Math.hypot(other.x - cpu.x, other.y - cpu.y);
+            if (d < bestD) { bestD = d; focusTarget = other; }
+          }
+        }
+        const hasPlayer = !!focusTarget;
+        let pDx = 0, pDy = 0, pDist = Infinity;
+        if (hasPlayer) {
+          pDx = focusTarget.x - cpu.x;
+          pDy = focusTarget.y - cpu.y;
+          pDist = Math.hypot(pDx, pDy) || 1;
+        }
+
+        // 目標間合い：通常は適度な中距離、棒立ち・ラリー進行でじわじわ詰める（重ならない最小距離を厳守）
+        const minSafeDist = 158;
+        const desiredDist = Math.max(minSafeDist + 22, 340 - pressure * 155);
 
         if (this.bomb) {
           const dx = this.bomb.x - cpu.x;
@@ -2769,7 +5359,13 @@
             if (dist < 180) {
               tx = -dx / (dist || 1) + Math.cos(cpu.aiStrafeAngle) * 0.6;
               ty = -dy / (dist || 1) + Math.sin(cpu.aiStrafeAngle) * 0.6;
+            } else if (hasPlayer && pDist > desiredDist + 45 && pressure > 0.25) {
+              // ボムまでまだ余裕がありプレイヤーが遠距離棒立ちなら斜めに間合いを詰める
+              const approachW = 0.45 + pressure * 0.45;
+              tx = (pDx / pDist) * approachW + Math.cos(cpu.aiStrafeAngle) * 0.55;
+              ty = (pDy / pDist) * approachW + Math.sin(cpu.aiStrafeAngle) * 0.55;
             }
+
             if (dist <= cpu.parryRadius + this.bomb.radius && cpu.cooldown <= 0) {
               const speedPenalty = Math.max(0, (this.bomb.speed - 450) / 1400);
               const successChance = Math.max(0.18, cpu.skill - speedPenalty);
@@ -2779,14 +5375,39 @@
               }
             }
           } else {
-            const cx = this.arenaW / 2 - cpu.x;
-            const cy = this.arenaH / 2 - cpu.y;
-            const cDist = Math.hypot(cx, cy);
-            if (cDist > 260) {
-              tx = cx / cDist;
-              ty = cy / cDist;
+            // 非ターゲット時：適度にプレイヤーへ距離を詰めてプレッシャーをかける
+            if (hasPlayer) {
+              const orbitDir = (cpu.id.charCodeAt(cpu.id.length - 1) % 2 === 0) ? 1 : -1;
+              const tangentX = (-pDy / pDist) * orbitDir;
+              const tangentY = (pDx / pDist) * orbitDir;
+
+              if (pDist > desiredDist) {
+                const closeWeight = 0.55 + pressure * 0.75;
+                tx = (pDx / pDist) * closeWeight + tangentX * 0.45 + Math.cos(cpu.aiStrafeAngle) * 0.2;
+                ty = (pDy / pDist) * closeWeight + tangentY * 0.45 + Math.sin(cpu.aiStrafeAngle) * 0.2;
+              } else {
+                // 適正間合い内ではプレイヤーの周囲を圧をかけながら旋回
+                tx = tangentX * 0.75 + Math.cos(cpu.aiStrafeAngle) * 0.35;
+                ty = tangentY * 0.75 + Math.sin(cpu.aiStrafeAngle) * 0.35;
+              }
+            } else {
+              const cx = this.arenaW / 2 - cpu.x;
+              const cy = this.arenaH / 2 - cpu.y;
+              const cDist = Math.hypot(cx, cy);
+              if (cDist > 260) {
+                tx = cx / cDist;
+                ty = cy / cDist;
+              }
             }
           }
+        }
+
+        // 自機と絶対に重ならないための最小距離ガード
+        if (hasPlayer && pDist < minSafeDist) {
+          const pushStrength = (minSafeDist - pDist) / minSafeDist;
+          const orbitDir = (cpu.id.charCodeAt(cpu.id.length - 1) % 2 === 0) ? 1 : -1;
+          tx = -(pDx / pDist) * (0.9 + pushStrength) + (-pDy / pDist) * orbitDir * 0.65;
+          ty = -(pDy / pDist) * (0.9 + pushStrength) + (pDx / pDist) * orbitDir * 0.65;
         }
 
         const len = Math.hypot(tx, ty) || 1;
@@ -2865,11 +5486,27 @@
           sy = (Math.random() - 0.5) * this.shakePower;
         }
 
-        ctx.translate(this.offsetX + sx, this.offsetY + sy);
-        ctx.scale(this.scale, this.scale);
+        if (this.wipeout.active) {
+          const cam = this.getWipeoutCamera(this.wipeout.timer);
+          ctx.translate(w / 2 + sx, h / 2 + sy);
+          ctx.rotate(cam.tilt);
+          ctx.scale(this.scale * cam.zoom, this.scale * cam.zoom);
+          ctx.translate(-cam.focusX, -cam.focusY);
+        } else {
+          ctx.translate(this.offsetX + sx, this.offsetY + sy);
+          ctx.scale(this.scale, this.scale);
+        }
 
         // 全画面アリーナ背景＆サイバーグリッド
         this.drawArena(ctx);
+
+        // WIPEOUT 背景レイヤー巨大タイポグラフィ（勝者・衝撃波の背面に配置して立体感を演出）
+        if (this.wipeout.active) {
+          ctx.save();
+          ctx.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
+          this.drawWipeoutBackdropTypography(ctx, w, h);
+          ctx.restore();
+        }
 
         // 中央の巨大スピード表示（背景透かし）
         if (this.state === 'playing' && this.bomb) {
@@ -2916,6 +5553,43 @@
         }
         ctx.restore();
 
+        // チュートリアル STEP 1 目標移動エリア描画
+        if (this.tutorial && this.tutorial.active && this.tutorial.step === 1 && this.tutorial.targetZone) {
+          const tz = this.tutorial.targetZone;
+          const pulse = 1 + Math.sin(this.bgTime * 6) * 0.08;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(tz.x, tz.y, tz.radius * pulse, 0, Math.PI * 2);
+          ctx.fillStyle = this.tutorial.stepCleared ? 'rgba(0, 255, 136, 0.25)' : 'rgba(0, 240, 255, 0.14)';
+          ctx.fill();
+          ctx.strokeStyle = this.tutorial.stepCleared ? '#00ff88' : '#00f0ff';
+          ctx.lineWidth = 3.5;
+          ctx.setLineDash([10, 7]);
+          ctx.shadowColor = ctx.strokeStyle;
+          ctx.shadowBlur = 18;
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.shadowBlur = 0;
+          ctx.font = '900 14px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText('MOVE HERE', tz.x, tz.y);
+
+          // プレイヤーから目標へのガイド点線
+          if (this.player && !this.tutorial.stepCleared) {
+            ctx.beginPath();
+            ctx.setLineDash([8, 8]);
+            ctx.moveTo(this.player.x, this.player.y);
+            ctx.lineTo(tz.x, tz.y);
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
         // ファイター描画
         for (const f of this.fighters) {
           if (f.alive) this.drawFighter(ctx, f);
@@ -2955,12 +5629,67 @@
         if (this.roundBannerTimer > 0) {
           ctx.save();
           ctx.globalAlpha = Math.min(1, this.roundBannerTimer * 1.5);
-          ctx.font = '900 42px Orbitron, sans-serif';
+          ctx.font = '900 38px Orbitron, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillStyle = '#ffffff';
           ctx.shadowColor = '#00f0ff';
           ctx.shadowBlur = 20;
-          ctx.fillText(this.roundBannerText, this.arenaW / 2, 130);
+          ctx.fillText(this.roundBannerText, this.arenaW / 2, Math.min(130, this.arenaH * 0.22));
+          ctx.restore();
+        }
+
+        // 開始時 3 → 2 → 1 カウントダウンアニメーション描画
+        if (this.state === 'playing' && this.countdownRemaining > 0) {
+          const stepDur = this.countdownStepDur;
+          const curNum = Math.min(3, Math.max(1, Math.ceil(this.countdownRemaining / stepDur)));
+          const elapsedInStep = stepDur - ((this.countdownRemaining - 0.0001) % stepDur);
+          const tNorm = Math.min(1, Math.max(0, elapsedInStep / stepDur));
+          // 出現直後に大きく飛び出し、弾みながら収束
+          const popScale = 1.65 - 0.65 * Math.min(1, tNorm * 2.8) + Math.sin(tNorm * Math.PI) * 0.06;
+          const alpha = tNorm > 0.8 ? Math.max(0, (1 - tNorm) / 0.2) : 1;
+          const numColor = curNum === 1 ? '#ff006e' : (curNum === 2 ? '#ffea00' : '#00f0ff');
+
+          ctx.save();
+          ctx.translate(this.arenaW / 2, this.arenaH / 2);
+          ctx.scale(popScale, popScale);
+          ctx.globalAlpha = alpha;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '900 132px Orbitron, sans-serif';
+          ctx.shadowColor = numColor;
+          ctx.shadowBlur = 32;
+          ctx.fillStyle = numColor;
+          ctx.fillText(String(curNum), 0, 0);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#ffffff';
+          ctx.strokeText(String(curNum), 0, 0);
+          ctx.restore();
+
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.font = '700 16px Orbitron, "Noto Sans JP", sans-serif';
+          ctx.fillStyle = 'rgba(240, 246, 255, 0.82)';
+          ctx.fillText('GET READY // ポジションを整えろ', this.arenaW / 2, this.arenaH / 2 + 92);
+          ctx.restore();
+        } else if (this.state === 'playing' && this.goBannerTimer > 0) {
+          // GO!! 演出
+          const tNorm = 1 - (this.goBannerTimer / 0.78);
+          const goScale = 0.85 + Math.min(1, tNorm * 3.5) * 0.45;
+          const alpha = tNorm > 0.55 ? Math.max(0, (1 - tNorm) / 0.45) : 1;
+          ctx.save();
+          ctx.translate(this.arenaW / 2, this.arenaH / 2);
+          ctx.scale(goScale, goScale);
+          ctx.globalAlpha = alpha;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '900 116px Orbitron, sans-serif';
+          ctx.shadowColor = '#00ff88';
+          ctx.shadowBlur = 36;
+          ctx.fillStyle = '#00ff88';
+          ctx.fillText('GO!!', 0, 0);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#ffffff';
+          ctx.strokeText('GO!!', 0, 0);
           ctx.restore();
         }
 
@@ -2972,6 +5701,11 @@
           if (kmh >= 150) {
             this.drawSpeedLines(ctx, w, h, kmh);
           }
+        }
+
+        // WIPEOUT 前景シネマティック演出（スラッシュ・走査線・グリッチ・レターボックス・フェード）
+        if (this.wipeout.active) {
+          this.drawWipeoutForegroundOverlay(ctx, w, h);
         }
 
         // 画面フラッシュ
@@ -3005,12 +5739,35 @@
       }
 
       drawArena(ctx) {
-        // ベース背景（画面全体）
-        ctx.fillStyle = '#080c18';
-        ctx.fillRect(0, 0, this.arenaW, this.arenaH);
+        const isWipeout = this.wipeout && this.wipeout.active;
+
+        if (isWipeout) {
+          // WIPEOUT用：高コントラスト・モノクロ＋アンバー／オレンジのシネマティック背景
+          const isImpact = this.wipeout.timer < 0.34;
+          const grad = ctx.createRadialGradient(
+            this.arenaW / 2, this.arenaH / 2, 40,
+            this.arenaW / 2, this.arenaH / 2, Math.max(this.arenaW, this.arenaH) * 0.85
+          );
+          if (isImpact) {
+            grad.addColorStop(0, '#5a5a5a');
+            grad.addColorStop(0.5, '#1d1d1d');
+            grad.addColorStop(1, '#080808');
+          } else {
+            grad.addColorStop(0, '#4f2c07');
+            grad.addColorStop(0.55, '#24160a');
+            grad.addColorStop(1, '#0c0a09');
+          }
+          ctx.fillStyle = grad;
+          // ズーム・回転しても端が欠けないよう広めに塗る
+          ctx.fillRect(-this.arenaW, -this.arenaH, this.arenaW * 3, this.arenaH * 3);
+        } else {
+          // 通常ベース背景（画面全体）
+          ctx.fillStyle = '#080c18';
+          ctx.fillRect(0, 0, this.arenaW, this.arenaH);
+        }
 
         // サイバーグリッド
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+        ctx.strokeStyle = isWipeout ? 'rgba(255, 195, 110, 0.14)' : 'rgba(0, 240, 255, 0.08)';
         ctx.lineWidth = 1;
         const step = 55;
         ctx.beginPath();
@@ -3027,17 +5784,164 @@
         // 中央サークル
         ctx.beginPath();
         ctx.arc(this.arenaW / 2, this.arenaH / 2, 135, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+        ctx.strokeStyle = isWipeout ? 'rgba(255, 175, 65, 0.24)' : 'rgba(0, 240, 255, 0.14)';
         ctx.lineWidth = 2;
         ctx.stroke();
 
         // 画面端のネオンボーダー
         ctx.save();
-        ctx.strokeStyle = '#00f0ff';
+        ctx.strokeStyle = isWipeout ? '#ff9d2e' : '#00f0ff';
         ctx.lineWidth = 3;
-        ctx.shadowColor = '#00f0ff';
+        ctx.shadowColor = isWipeout ? '#ff9d2e' : '#00f0ff';
         ctx.shadowBlur = 16;
         ctx.strokeRect(2, 2, this.arenaW - 4, this.arenaH - 4);
+        ctx.restore();
+
+        // WIPEOUT 放射状スラッシュライン（決着地点）
+        if (isWipeout && this.wipeout.slashes.length > 0) {
+          const imp = this.wipeout.impactPos;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = this.wipeout.timer < 0.34 ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 210, 120, 0.45)';
+          for (const sl of this.wipeout.slashes) {
+            const cos = Math.cos(sl.angle);
+            const sin = Math.sin(sl.angle);
+            ctx.lineWidth = sl.width;
+            ctx.beginPath();
+            ctx.moveTo(imp.x + cos * sl.offset, imp.y + sin * sl.offset);
+            ctx.lineTo(imp.x + cos * (sl.offset + sl.length), imp.y + sin * (sl.offset + sl.length));
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      drawWipeoutBackdropTypography(ctx, w, h) {
+        const wo = this.wipeout;
+        const t = wo.timer;
+        const text = 'WIPEOUT';
+        // 画面幅いっぱいに収まる極太イタリックフォントサイズを算出
+        const fontSize = Math.max(46, Math.min(w * 0.175, h * 0.34));
+        const cx = w / 2;
+        const cy = h * 0.52;
+
+        // 出現時のドン！というスケールイン
+        const slamProgress = Math.min(1, t / 0.16);
+        const slamScale = 1.45 - 0.45 * slamProgress;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(slamScale, slamScale);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `italic 900 ${Math.round(fontSize)}px Orbitron, sans-serif`;
+
+        // 出現直後＆カメラカット切替直後のRGB色収差＋グリッチズレ
+        if (wo.glitchTimer > 0) {
+          const gRatio = wo.glitchTimer / 0.28;
+          const shiftX = (8 + Math.random() * 14) * gRatio;
+          const shiftY = (Math.random() - 0.5) * 8 * gRatio;
+
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.72 * gRatio;
+          ctx.fillStyle = '#00f0ff';
+          ctx.fillText(text, -shiftX, -shiftY);
+
+          ctx.fillStyle = '#ff006e';
+          ctx.fillText(text, shiftX, shiftY);
+
+          ctx.fillStyle = '#4d7cff';
+          ctx.fillText(text, -shiftX * 0.45, shiftY * 1.4);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+
+        // メイン：鮮やかなオレンジ〜イエローのネオン発光グラデーション
+        const textGrad = ctx.createLinearGradient(0, -fontSize * 0.55, 0, fontSize * 0.55);
+        textGrad.addColorStop(0, '#fff799');
+        textGrad.addColorStop(0.45, '#ffbb00');
+        textGrad.addColorStop(1, '#ff5500');
+
+        ctx.globalAlpha = t < 0.34 ? 0.85 : 0.94;
+        ctx.shadowColor = '#ff8800';
+        ctx.shadowBlur = 34;
+        ctx.fillStyle = textGrad;
+        ctx.fillText(text, 0, 0);
+
+        // ハイコントラストな白熱エッジ
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = Math.max(2, fontSize * 0.022);
+        ctx.strokeStyle = 'rgba(255, 250, 220, 0.78)';
+        ctx.strokeText(text, 0, 0);
+        ctx.restore();
+      }
+
+      drawWipeoutForegroundOverlay(ctx, w, h) {
+        const wo = this.wipeout;
+        const t = wo.timer;
+
+        ctx.save();
+
+        // 1. 走査線（スキャンライン）
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        for (let y = 0; y < h; y += 4) {
+          ctx.fillRect(0, y, w, 1.5);
+        }
+
+        // 2. グリッチ横バー（出現直後＆カット切替直後）
+        if (wo.glitchTimer > 0) {
+          const gAlpha = Math.min(1, wo.glitchTimer / 0.22);
+          ctx.globalCompositeOperation = 'lighter';
+          for (const bar of wo.glitchBars) {
+            const by = bar.yRatio * h;
+            ctx.fillStyle = bar.color;
+            ctx.globalAlpha = gAlpha * 0.55;
+            ctx.fillRect(bar.xOffset, by, w, bar.hPx);
+          }
+          ctx.globalCompositeOperation = 'source-over';
+        }
+
+        // 3. シネマティック・レターボックス（上下の黒帯）
+        const barH = Math.min(h * 0.11, 56) * Math.min(1, t / 0.18);
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = '#050507';
+        ctx.fillRect(0, 0, w, barH);
+        ctx.fillRect(0, h - barH, w, barH);
+
+        // 上下帯のアンバーアクセントライン
+        ctx.fillStyle = '#ff9900';
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(0, barH - 2, w, 2);
+        ctx.fillRect(0, h - barH, w, 2);
+
+        // 4. 勝者ネームプレート（右下）
+        if (wo.winner && t > 0.22) {
+          const tagAlpha = Math.min(1, (t - 0.22) / 0.25);
+          ctx.globalAlpha = tagAlpha;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.font = '900 18px Orbitron, "Noto Sans JP", sans-serif';
+          ctx.fillStyle = '#ffea00';
+          ctx.shadowColor = '#ff8800';
+          ctx.shadowBlur = 12;
+          ctx.fillText(`WINNER // ${wo.winner.name}`, w - 22, h - barH * 0.5);
+          ctx.shadowBlur = 0;
+        }
+
+        // 5. カット切替フラッシュ
+        if (wo.cutFlash > 0.01) {
+          ctx.globalAlpha = wo.cutFlash * 0.55;
+          ctx.fillStyle = '#fff5d6';
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // 6. 終了間際のスムーズなフェードアウト
+        if (t > wo.duration - 0.42) {
+          const fade = Math.min(1, (t - (wo.duration - 0.42)) / 0.42);
+          ctx.globalAlpha = fade;
+          ctx.fillStyle = '#05070e';
+          ctx.fillRect(0, 0, w, h);
+        }
+
         ctx.restore();
       }
 
@@ -3212,11 +6116,14 @@
           ctx.fill();
         }
 
-        // 名前ラベル
-        ctx.font = '700 12px Orbitron, sans-serif';
+        // 名前ラベル（自機は常に YOU、他プレイヤーおよびBOTはその名前を表示）
+        const displayLabel = f.isPlayer ? 'YOU' : f.name;
+        ctx.font = '700 12px Orbitron, "Noto Sans JP", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillStyle = isTargeted && f.isPlayer ? '#ff5c8a' : 'rgba(255, 255, 255, 0.85)';
-        ctx.fillText(f.name, f.x, f.y - f.radius - 10);
+        ctx.fillStyle = f.isPlayer
+          ? (isTargeted ? '#ff5c8a' : '#00f0ff')
+          : 'rgba(255, 255, 255, 0.9)';
+        ctx.fillText(displayLabel, f.x, f.y - f.radius - 10);
 
         ctx.restore();
       }
@@ -3326,7 +6233,11 @@
       window.addEventListener('appinstalled', () => {
         if (installBtn) installBtn.style.display = 'none';
       });
-      const fullscreen = new FullscreenManager(document.getElementById('btnFullscreen'));
+      const orientation = new OrientationManager(document.getElementById('rotateOverlay'));
+      const fullscreen = new FullscreenManager(
+        document.getElementById('btnFullscreen'),
+        () => orientation.tryLockLandscape()
+      );
       const network = new NetworkManager(firebaseConfig);
       const ranking = new RankingManager(network);
       const sfx = new SoundManager();
@@ -3452,16 +6363,47 @@
         }
       );
 
+      // 縦画面ブロック状態をゲームエンジンの一時停止へ連動
+      game.setOrientationPaused(orientation.isPortraitBlocked);
+      orientation.onChange((isBlocked) => {
+        game.setOrientationPaused(isBlocked);
+      });
+
+      // チュートリアル終了時コールバック
+      game.onTutorialEnd = () => {
+        titleOverlay.classList.add('active');
+        showToast('チュートリアル完了！本番に挑戦しよう！');
+      };
+
       // モード開始ボタン
       document.getElementById('btnStartDuel').addEventListener('click', () => {
         fullscreen.handleAutoTrigger();
+        orientation.tryLockLandscape();
         titleOverlay.classList.remove('active');
         game.startGame('duel');
       });
       document.getElementById('btnStartSurvival').addEventListener('click', () => {
         fullscreen.handleAutoTrigger();
+        orientation.tryLockLandscape();
         titleOverlay.classList.remove('active');
         game.startGame('survival');
+      });
+      document.getElementById('btnStartTutorial').addEventListener('click', () => {
+        fullscreen.handleAutoTrigger();
+        orientation.tryLockLandscape();
+        titleOverlay.classList.remove('active');
+        game.startTutorial();
+      });
+
+      // チュートリアル スキップ・完了ボタン
+      document.getElementById('btnTutSkip').addEventListener('click', (e) => {
+        e.stopPropagation();
+        game.stopToTitle();
+        titleOverlay.classList.add('active');
+      });
+      document.getElementById('btnTutComplete').addEventListener('click', (e) => {
+        e.stopPropagation();
+        game.finishTutorial();
       });
 
       // MENUボタン
@@ -3471,7 +6413,7 @@
         titleOverlay.classList.add('active');
       });
 
-      // リザルト表示
+      // リザルト表示（自己ベスト判定＆ランキング確認UI）
       function showResult(res) {
         document.getElementById('resultModeBadge').textContent =
           res.mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL';
@@ -3481,26 +6423,65 @@
         document.getElementById('resKills').textContent = res.kills;
         document.getElementById('resJust').textContent = res.justParries;
 
+        const pb = ranking.checkAndUpdatePersonalBest(res.mode, res.score);
+        const newRecBanner = document.getElementById('newRecordBanner');
+        const newRecDiff = document.getElementById('newRecordDiff');
+        const bestInfoEl = document.getElementById('resBestInfo');
+        const askBox = document.getElementById('rankingAskBox');
+        const askTitle = document.getElementById('rankingAskTitle');
+        const declineBtn = document.getElementById('btnDeclineScore');
+
+        bestInfoEl.textContent = `PERSONAL BEST: ${pb.bestScore.toLocaleString()}`;
+        askBox.style.display = 'block';
+
+        if (pb.isNewBest) {
+          newRecBanner.classList.add('active');
+          newRecDiff.textContent = pb.prevBest > 0
+            ? `前回ベスト ${pb.prevBest.toLocaleString()} → 今回 ${res.score.toLocaleString()} (+${(res.score - pb.prevBest).toLocaleString()})`
+            : `初記録 ${res.score.toLocaleString()} を達成！`;
+          askBox.classList.add('new-best-mode');
+          askTitle.textContent = '🎉 自己ベスト更新！ランキングに載せますか？';
+          declineBtn.style.display = 'inline-flex';
+          sfx.playRoundClear();
+        } else {
+          newRecBanner.classList.remove('active');
+          askBox.classList.remove('new-best-mode');
+          askTitle.textContent = 'ランキングに登録する（同名は最高スコアのみ保持）';
+          declineBtn.style.display = 'none';
+        }
+
         const nameInput = document.getElementById('playerNameInput');
         nameInput.value = ranking.getSavedPlayerName();
         const submitBtn = document.getElementById('btnSubmitScore');
         submitBtn.disabled = false;
-        submitBtn.textContent = '登録する';
+        submitBtn.textContent = pb.isNewBest ? 'ランキングに載せる' : '登録する';
         document.getElementById('submitStatus').textContent = '';
 
         resultOverlay.classList.add('active');
       }
 
-      // スコア登録（1プレイ1回制限）
+      // 「載せない」ボタン
+      document.getElementById('btnDeclineScore').addEventListener('click', () => {
+        scoreSubmitted = true;
+        document.getElementById('rankingAskBox').style.display = 'none';
+        const statusEl = document.getElementById('submitStatus');
+        statusEl.className = 'status-msg';
+        statusEl.style.color = '#8ba3c7';
+        statusEl.textContent = '今回はランキングに登録しませんでした。';
+      });
+
+      // スコア登録（1プレイ1回制限・同名ハイスコアのみ上書き）
       document.getElementById('btnSubmitScore').addEventListener('click', async () => {
         if (!lastResult || scoreSubmitted) return;
         const nameInput = document.getElementById('playerNameInput');
         const submitBtn = document.getElementById('btnSubmitScore');
+        const declineBtn = document.getElementById('btnDeclineScore');
         const statusEl = document.getElementById('submitStatus');
 
         const playerName = nameInput.value.trim() || 'PLAYER';
         scoreSubmitted = true;
         submitBtn.disabled = true;
+        declineBtn.style.display = 'none';
         submitBtn.textContent = '送信中...';
 
         const res = await ranking.submitScore(lastResult.mode, {
@@ -3511,10 +6492,15 @@
         });
 
         submitBtn.textContent = '登録済み';
+        statusEl.style.color = '';
         statusEl.className = 'status-msg ok';
-        statusEl.textContent = res.mode === 'online'
-          ? 'オンラインランキングに登録しました！'
-          : 'ローカルランキングに保存しました！';
+        if (res.keptHigher) {
+          statusEl.textContent = `同名の最高記録（${res.existingScore.toLocaleString()}）の方が高いため、既存記録を維持しました！`;
+        } else {
+          statusEl.textContent = res.mode === 'online'
+            ? 'オンラインランキングに登録（更新）しました！'
+            : 'ローカルランキングに保存（更新）しました！';
+        }
       });
 
       // リトライ・メニュー遷移
@@ -3580,6 +6566,351 @@
       });
       document.getElementById('tabDuel').addEventListener('click', () => openRanking('duel'));
       document.getElementById('tabSurvival').addEventListener('click', () => openRanking('survival'));
+
+      // =======================================================================
+      // ONLINE VERSUS UI・ルーム・招待リンク・リザルト制御
+      // =======================================================================
+      const versus = new VersusManager(network, ranking);
+      const versusMenuOverlay = document.getElementById('versusMenuOverlay');
+      const versusLobbyOverlay = document.getElementById('versusLobbyOverlay');
+      const versusResultOverlay = document.getElementById('versusResultOverlay');
+
+      const vsNameInput = document.getElementById('vsNameInput');
+      const vsCodeInput = document.getElementById('vsCodeInput');
+      const vsMenuStatus = document.getElementById('vsMenuStatus');
+      const lobbyRoomCode = document.getElementById('lobbyRoomCode');
+      const lobbyRoleBadge = document.getElementById('lobbyRoleBadge');
+      const lobbyNameInput = document.getElementById('lobbyNameInput');
+      const lobbyHostSettings = document.getElementById('lobbyHostSettings');
+      const lobbyClientSettingsInfo = document.getElementById('lobbyClientSettingsInfo');
+      const lobbyMaxPlayers = document.getElementById('lobbyMaxPlayers');
+      const lobbyFillBots = document.getElementById('lobbyFillBots');
+      const lobbyFillBotsLabel = document.getElementById('lobbyFillBotsLabel');
+      const lobbyCountText = document.getElementById('lobbyCountText');
+      const lobbyPlayerList = document.getElementById('lobbyPlayerList');
+      const lobbyStatus = document.getElementById('lobbyStatus');
+      const btnStartVersusMatch = document.getElementById('btnStartVersusMatch');
+
+      function escHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function openVersusMenu(prefillCode = '') {
+        titleOverlay.classList.remove('active');
+        versusLobbyOverlay.classList.remove('active');
+        versusResultOverlay.classList.remove('active');
+        vsNameInput.value = ranking.getSavedPlayerName() || '';
+        if (prefillCode) {
+          vsCodeInput.value = prefillCode.toUpperCase();
+          vsMenuStatus.className = 'status-msg ok';
+          vsMenuStatus.textContent = `招待ルーム「${prefillCode.toUpperCase()}」が入力済みです。名前を確認して「参加する」を押してください！`;
+        } else {
+          vsMenuStatus.textContent = '';
+        }
+        versusMenuOverlay.classList.add('active');
+      }
+
+      function renderLobby(meta, playersMap) {
+        if (!meta || !versus.roomId) return;
+        lobbyRoomCode.textContent = versus.roomId;
+        lobbyRoleBadge.textContent = versus.isHost ? '👑 HOST // ROOM LOBBY' : 'GUEST // ROOM LOBBY';
+        if (document.activeElement !== lobbyNameInput) {
+          lobbyNameInput.value = versus.getPlayerName();
+        }
+
+        const maxP = Math.max(2, Math.min(10, Number(meta.maxPlayers || 4)));
+        const fillBots = !!meta.fillBots;
+
+        if (versus.isHost) {
+          lobbyHostSettings.style.display = 'block';
+          lobbyClientSettingsInfo.style.display = 'none';
+          btnStartVersusMatch.style.display = 'inline-flex';
+          lobbyMaxPlayers.value = String(maxP);
+          lobbyFillBots.checked = fillBots;
+          lobbyFillBotsLabel.textContent = fillBots ? 'ON（空き枠をBOTで埋める）' : 'OFF（実プレイヤーのみ）';
+        } else {
+          lobbyHostSettings.style.display = 'none';
+          lobbyClientSettingsInfo.style.display = 'block';
+          btnStartVersusMatch.style.display = 'none';
+          lobbyClientSettingsInfo.innerHTML =
+            `最大人数: <strong>${maxP}人</strong> ／ BOT埋め: <strong>${fillBots ? 'ON' : 'OFF'}</strong> — ホストの試合開始を待機中...`;
+        }
+
+        const realList = Object.values(playersMap || {}).sort((a, b) =>
+          Number(a.joinedAt || 0) - Number(b.joinedAt || 0)
+        );
+        const totalDisplay = fillBots ? maxP : realList.length;
+        lobbyCountText.textContent = `${realList.length} / ${maxP} 人` + (fillBots && realList.length < maxP ? ` (+BOT ${maxP - realList.length})` : '');
+
+        const chips = [];
+        realList.forEach((p, idx) => {
+          const isMe = p.id === versus.myId;
+          const isHostP = p.id === meta.hostId;
+          const col = VERSUS_COLORS[idx % VERSUS_COLORS.length];
+          const tags = [];
+          if (isHostP) tags.push('<span class="vs-chip-tag host font-cyber">HOST</span>');
+          if (isMe) tags.push('<span class="vs-chip-tag you font-cyber">YOU</span>');
+          chips.push(`
+            <div class="vs-player-chip ${isMe ? 'is-me' : ''}">
+              <div class="vs-chip-left">
+                <span class="vs-chip-dot" style="background:${col}; box-shadow:0 0 8px ${col};"></span>
+                <span class="vs-chip-name">${escHtml(p.name)}</span>
+              </div>
+              <div style="display:flex; gap:4px;">${tags.join('')}</div>
+            </div>
+          `);
+        });
+
+        if (fillBots) {
+          let botIdx = 1;
+          for (let i = realList.length; i < maxP; i++) {
+            const col = VERSUS_COLORS[i % VERSUS_COLORS.length];
+            chips.push(`
+              <div class="vs-player-chip is-bot">
+                <div class="vs-chip-left">
+                  <span class="vs-chip-dot" style="background:${col}; opacity:0.75;"></span>
+                  <span class="vs-chip-name">BOT-${botIdx}</span>
+                </div>
+                <span class="vs-chip-tag bot font-cyber">BOT</span>
+              </div>
+            `);
+            botIdx++;
+          }
+        }
+        lobbyPlayerList.innerHTML = chips.join('');
+      }
+
+      function showVersusResult(res) {
+        if (!res) return;
+        const standings = Array.isArray(res.standings) ? res.standings : [];
+        document.getElementById('vsResultWinner').textContent = res.winnerName || (standings[0] ? standings[0].name : 'WINNER');
+
+        const tbody = document.getElementById('vsResultTbody');
+        tbody.innerHTML = standings.map((item, idx) => {
+          const rank = idx + 1;
+          const isMe = item.id === versus.myId;
+          const nameLabel = escHtml(item.name) + (isMe ? ' (YOU)' : '') + (item.isBot ? ' [BOT]' : '');
+          return `
+            <tr class="rank-${rank}">
+              <td class="font-cyber">${rank === 1 ? '👑 1' : rank}</td>
+              <td class="name-col">${nameLabel}</td>
+              <td class="font-cyber">${Number(item.kills || 0)}</td>
+              <td class="font-cyber">${Number(item.maxCombo || 0)}</td>
+              <td class="font-cyber">${Number(item.maxSpeed || 0)} km/h</td>
+            </tr>
+          `;
+        }).join('');
+
+        const backLobbyBtn = document.getElementById('btnVsBackToLobby');
+        const hintEl = document.getElementById('vsResultHint');
+        if (versus.isHost) {
+          backLobbyBtn.style.display = 'inline-flex';
+          backLobbyBtn.textContent = 'ロビーへ戻ってもう一度遊ぶ';
+          hintEl.textContent = 'ホストがロビーへ戻ると全員が自動でロビーへ移動します。';
+        } else {
+          backLobbyBtn.style.display = 'inline-flex';
+          backLobbyBtn.textContent = 'ロビーへ戻る';
+          hintEl.textContent = 'ホストが次の試合を準備すると自動で開始されます。';
+        }
+
+        versusResultOverlay.classList.add('active');
+      }
+
+      // VersusManager イベント接続
+      versus.onLobbyUpdate = (meta, players) => {
+        renderLobby(meta, players);
+      };
+      versus.onMatchStart = (meta, players) => {
+        fullscreen.handleAutoTrigger();
+        orientation.tryLockLandscape();
+        versusMenuOverlay.classList.remove('active');
+        versusLobbyOverlay.classList.remove('active');
+        versusResultOverlay.classList.remove('active');
+        titleOverlay.classList.remove('active');
+        game.startOnlineVersus(versus, meta, players);
+      };
+      versus.onStateUpdate = (st) => {
+        game.applyVersusStateFromHost(st);
+      };
+      versus.onMatchResults = (res) => {
+        game.versusResultsCache = res;
+      };
+      versus.onReturnToLobby = (meta, players) => {
+        versusResultOverlay.classList.remove('active');
+        if (game.state === 'playing') game.stopToTitle();
+        bgm.setDucking(false);
+        renderLobby(meta, players);
+        versusLobbyOverlay.classList.add('active');
+      };
+      versus.onRoomClosed = (reason) => {
+        versusLobbyOverlay.classList.remove('active');
+        versusResultOverlay.classList.remove('active');
+        if (game.mode === 'versus' && game.state === 'playing') {
+          game.stopToTitle();
+        }
+        titleOverlay.classList.add('active');
+        showToast(reason || 'ルームが終了しました');
+      };
+
+      game.onVersusFinished = (res) => {
+        showVersusResult(res);
+      };
+
+      // タイトルの ONLINE VERSUS ボタン
+      document.getElementById('btnOpenVersus').addEventListener('click', () => {
+        openVersusMenu('');
+      });
+
+      // 名前入力は入力のたびに保存
+      vsNameInput.addEventListener('change', () => {
+        if (vsNameInput.value.trim()) versus.setPlayerName(vsNameInput.value);
+      });
+
+      // ルーム作成（HOST）
+      document.getElementById('btnCreateRoom').addEventListener('click', async () => {
+        const name = vsNameInput.value.trim() || 'PLAYER';
+        vsMenuStatus.className = 'status-msg';
+        vsMenuStatus.style.color = '#00f0ff';
+        vsMenuStatus.textContent = 'ルームを作成中...';
+        const res = await versus.createRoom(name);
+        if (!res.ok) {
+          vsMenuStatus.className = 'status-msg err';
+          vsMenuStatus.textContent = res.error;
+          return;
+        }
+        vsMenuStatus.textContent = '';
+        versusMenuOverlay.classList.remove('active');
+        renderLobby(versus.meta, versus.players);
+        versusLobbyOverlay.classList.add('active');
+        showToast(`ルーム ${res.roomId} を作成しました！`);
+      });
+
+      // ルーム参加（JOIN）
+      document.getElementById('btnJoinRoom').addEventListener('click', async () => {
+        const name = vsNameInput.value.trim() || 'PLAYER';
+        const code = vsCodeInput.value.trim();
+        vsMenuStatus.className = 'status-msg';
+        vsMenuStatus.style.color = '#00f0ff';
+        vsMenuStatus.textContent = 'ルームへ接続中...';
+        const res = await versus.joinRoom(code, name);
+        if (!res.ok) {
+          vsMenuStatus.className = 'status-msg err';
+          vsMenuStatus.textContent = res.error;
+          return;
+        }
+        vsMenuStatus.textContent = '';
+        versusMenuOverlay.classList.remove('active');
+        renderLobby(versus.meta, versus.players);
+        versusLobbyOverlay.classList.add('active');
+        showToast(`ルーム ${res.roomId} に参加しました！`);
+      });
+
+      document.getElementById('btnCloseVsMenu').addEventListener('click', () => {
+        versusMenuOverlay.classList.remove('active');
+        versus.updateBrowserRoomParam(null);
+        titleOverlay.classList.add('active');
+      });
+
+      // ロビー内：コードコピー・招待リンクコピー・共有・名前変更
+      document.getElementById('btnCopyRoomCode').addEventListener('click', async () => {
+        if (!versus.roomId) return;
+        const ok = await copyTextSafe(versus.roomId);
+        showToast(ok ? `ルームコード ${versus.roomId} をコピーしました！` : `コード: ${versus.roomId}`);
+      });
+
+      document.getElementById('btnCopyInviteLink').addEventListener('click', async () => {
+        const url = versus.getInviteUrl();
+        const ok = await copyTextSafe(url);
+        showToast(ok ? '招待リンクをコピーしました！' : 'コピーに失敗しました');
+      });
+
+      document.getElementById('btnShareInviteLink').addEventListener('click', async () => {
+        const url = versus.getInviteUrl();
+        const shareData = {
+          title: 'HYPER PARRY BOMB // オンライン対戦招待',
+          text: `ルームコード【${versus.roomId}】で対戦しよう！`,
+          url
+        };
+        if (navigator.share) {
+          try {
+            await navigator.share(shareData);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        const ok = await copyTextSafe(url);
+        showToast(ok ? '共有用リンクをコピーしました！' : '共有に対応していません');
+      });
+
+      document.getElementById('btnLobbySaveName').addEventListener('click', () => {
+        const updated = versus.setPlayerName(lobbyNameInput.value);
+        lobbyNameInput.value = updated;
+        showToast(`名前を「${updated}」に変更しました`);
+      });
+
+      // ホスト設定変更（最大人数・BOT埋め）
+      lobbyMaxPlayers.addEventListener('change', () => {
+        versus.updateHostSettings({ maxPlayers: parseInt(lobbyMaxPlayers.value, 10) });
+      });
+      lobbyFillBots.addEventListener('change', () => {
+        versus.updateHostSettings({ fillBots: lobbyFillBots.checked });
+      });
+
+      // ホスト：試合開始
+      btnStartVersusMatch.addEventListener('click', async () => {
+        lobbyStatus.textContent = '';
+        const res = await versus.hostStartMatch();
+        if (!res.ok) {
+          lobbyStatus.className = 'status-msg err';
+          lobbyStatus.textContent = res.error;
+        }
+      });
+
+      // ルーム退出
+      document.getElementById('btnLeaveRoom').addEventListener('click', async () => {
+        await versus.leaveRoom(false);
+        versusLobbyOverlay.classList.remove('active');
+        titleOverlay.classList.add('active');
+      });
+
+      // 対戦リザルト画面ボタン
+      document.getElementById('btnVsBackToLobby').addEventListener('click', async () => {
+        versusResultOverlay.classList.remove('active');
+        bgm.setDucking(false);
+        if (versus.isHost) {
+          await versus.hostReturnToLobby();
+        }
+        if (versus.roomId) {
+          renderLobby(versus.meta, versus.players);
+          versusLobbyOverlay.classList.add('active');
+        } else {
+          titleOverlay.classList.add('active');
+        }
+      });
+
+      document.getElementById('btnVsBackTitle').addEventListener('click', async () => {
+        versusResultOverlay.classList.remove('active');
+        bgm.setDucking(false);
+        await versus.leaveRoom(true);
+        titleOverlay.classList.add('active');
+      });
+
+      // 試合中MENUボタンでオンライン対戦から抜ける場合も安全にルーム退出
+      document.getElementById('quitBtn').addEventListener('click', async () => {
+        if (versus.roomId) {
+          await versus.leaveRoom(true);
+        }
+      });
+
+      // URLに ?room=XXXXXX がある場合は自動で参加画面を開く
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const invitedCode = (params.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        if (invitedCode.length >= 4) {
+          openVersusMenu(invitedCode);
+        }
+      } catch {}
     });
   </script>
 </body>
