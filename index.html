@@ -4,7 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>HYPER PARRY BOMB // 超加速ラリーアクション</title>
+  <meta name="description" content="弾き返すたびに超加速するボムをギリギリで弾き返せ！1v1 DUEL・4人サバイバル・最大10人のリアルタイムオンライン対戦に対応した、PC・スマホ対応の無料ブラウザパリィアクションゲーム。" />
   <meta name="theme-color" content="#05070e" />
+
+  <!-- OGP / リンクプレビュー -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="HYPER PARRY BOMB" />
+  <meta property="og:title" content="HYPER PARRY BOMB｜超加速パリィ対戦ゲーム" />
+  <meta property="og:description" content="弾き返すたびに超加速するボムをギリギリで弾き返せ！1v1 DUEL・4人サバイバル・最大10人のリアルタイムオンライン対戦に対応した、PC・スマホ対応の無料ブラウザパリィアクションゲーム。" />
+  <meta property="og:url" content="https://bom-ten-chi.vercel.app/" />
+  <meta property="og:image" content="https://bom-ten-chi.vercel.app/assets/img/ogp.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HYPER PARRY BOMB のプレイ画面。光るパリィ範囲内で超加速ボムを弾き返すアクションゲーム" />
+  <meta property="og:locale" content="ja_JP" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HYPER PARRY BOMB｜超加速パリィ対戦ゲーム" />
+  <meta name="twitter:description" content="弾き返すたびに超加速するボムをギリギリで弾き返せ！1v1 DUEL・4人サバイバル・最大10人のリアルタイムオンライン対戦に対応した、PC・スマホ対応の無料ブラウザパリィアクションゲーム。" />
+  <meta name="twitter:image" content="https://bom-ten-chi.vercel.app/assets/img/ogp.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1200,6 +1219,39 @@
       text-shadow: 0 0 14px rgba(255, 215, 0, 0.6);
     }
 
+    /* SNS共有ボタンバー（結果画面ですぐ押せる48px以上のタップ領域） */
+    .share-bar {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
+      margin: 10px 0 8px;
+    }
+    .btn-share-x {
+      min-height: 48px;
+      background: linear-gradient(135deg, #111827 0%, #0b132b 55%, #003554 100%);
+      border: 1.5px solid rgba(0, 240, 255, 0.72);
+      color: #ffffff;
+      box-shadow: 0 4px 18px rgba(0, 240, 255, 0.28);
+      font-size: 13.5px;
+    }
+    .btn-share-x:hover:not(:disabled) {
+      border-color: #00f0ff;
+      box-shadow: 0 6px 22px rgba(0, 240, 255, 0.48);
+      transform: translateY(-1px);
+    }
+    .btn-save-img {
+      min-height: 48px;
+      background: rgba(0, 255, 136, 0.12);
+      border: 1.5px solid rgba(0, 255, 136, 0.52);
+      color: #b7ffda;
+      font-size: 12.5px;
+    }
+    .btn-save-img:hover:not(:disabled) {
+      border-color: #00ff88;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 255, 136, 0.3);
+    }
+
     /* 左下固定バージョン表記 */
     #appVersionBadge {
       position: fixed;
@@ -1400,6 +1452,8 @@
         padding: 7px 10px;
       }
       .vs-winner-name { font-size: 18px; }
+      .share-bar { margin: 6px 0; gap: 6px; }
+      .btn-share-x, .btn-save-img { min-height: 48px; padding: 8px 10px; font-size: 12px; }
       #btnBackTitle { margin-top: 6px !important; }
     }
   </style>
@@ -1496,7 +1550,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.0.8</div>
+  <div id="appVersionBadge" class="font-cyber">v2.1.0</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1606,6 +1660,11 @@
           <div class="stat-label font-cyber">JUST PARRIES</div>
           <div class="stat-value font-cyber" id="resJust">0</div>
         </div>
+      </div>
+
+      <div class="share-bar">
+        <button type="button" class="btn btn-share-x font-cyber" id="btnShareXSolo">𝕏 Xで共有</button>
+        <button type="button" class="btn btn-save-img font-cyber" id="btnSaveImgSolo">💾 画像を保存</button>
       </div>
 
       <div id="rankingAskBox" class="ranking-ask-box">
@@ -1782,7 +1841,12 @@
         <div class="vs-winner-name font-cyber" id="vsResultWinner">WINNER</div>
       </div>
 
-      <div class="ranking-table-wrap" style="max-height: 260px;">
+      <div class="share-bar">
+        <button type="button" class="btn btn-share-x font-cyber" id="btnShareXVersus">𝕏 Xで共有</button>
+        <button type="button" class="btn btn-save-img font-cyber" id="btnSaveImgVersus">💾 画像を保存</button>
+      </div>
+
+      <div class="ranking-table-wrap" style="max-height: 220px;">
         <table class="ranking-table">
           <thead>
             <tr>
@@ -1818,7 +1882,13 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.0.8';
+    const APP_VERSION = 'v2.1.0';
+    const SHARE_CONFIG = {
+      siteUrl: 'https://bom-ten-chi.vercel.app/',
+      shortUrl: 'bom-ten-chi.vercel.app',
+      ogpImageUrl: 'https://bom-ten-chi.vercel.app/assets/img/ogp.png',
+      hashtags: 'HYPERPARRYBOMB'
+    };
     const BGM_FILE_PATH = 'bgm.mp3'; // 同じフォルダに bgm.mp3 を置くだけで自動再生
     const BGM_DATA_URI = '';         // 単一HTML完全埋め込み用にBase64データURIを貼る欄
 
@@ -3673,6 +3743,419 @@
         gain.connect(this.synthGain);
         osc.start(t);
         osc.stop(t + dur + 0.02);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * ShareManager: 1200×630 成果画像Canvas生成 ＆ X / Web Share API 共有機能
+     * =========================================================================
+     */
+    class ShareManager {
+      constructor(config) {
+        this.cfg = config;
+      }
+
+      formatDate(ts = Date.now()) {
+        const d = new Date(ts);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}/${m}/${day}`;
+      }
+
+      cleanName(name) {
+        const s = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 12);
+        return s || 'プレイヤー';
+      }
+
+      buildSoloShareText(data) {
+        const modeLabel = data.mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL';
+        const scoreStr = Number(data.score || 0).toLocaleString();
+        const line1 = data.isNewBest
+          ? `🏆 HYPER PARRY BOMB（${modeLabel}）で ${scoreStr}点【自己ベスト】！`
+          : `⚡ HYPER PARRY BOMB（${modeLabel}）で ${scoreStr}点！`;
+        const line2 = `最高 ${Number(data.maxSpeed || 0)}km/h・${Number(data.maxCombo || 0)}コンボ・ジャスト${Number(data.justParries || 0)}回！`;
+        const line3 = 'あなたも挑戦しよう👇';
+        return `${line1}\n${line2}\n${line3}`;
+      }
+
+      buildVersusShareText(data) {
+        const rank = Number(data.myRank || 1);
+        const total = Number(data.totalPlayers || 2);
+        const line1 = rank === 1
+          ? '👑 HYPER PARRY BOMB オンライン対戦で 1位（優勝）！'
+          : `⚡ HYPER PARRY BOMB オンライン対戦で ${rank}位 / ${total}人中！`;
+        const line2 = `${Number(data.myKills || 0)} K.O.・最高 ${Number(data.myMaxSpeed || 0)}km/h の超加速バトル！`;
+        const line3 = '一緒に遊ぼう👇';
+        return `${line1}\n${line2}\n${line3}`;
+      }
+
+      drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      fitFontText(ctx, text, maxWidth, startSize, minSize, weight = '900', family = 'Orbitron, "Noto Sans JP", sans-serif') {
+        let size = startSize;
+        while (size > minSize) {
+          ctx.font = `${weight} ${size}px ${family}`;
+          if (ctx.measureText(text).width <= maxWidth) break;
+          size -= 2;
+        }
+        ctx.font = `${weight} ${size}px ${family}`;
+        return size;
+      }
+
+      renderResultCardCanvas(type, data) {
+        const W = 1200;
+        const H = 630;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // 1. 背景グラデーション（ゲーム本編のサイバーアリーナと完全統一）
+        const bgGrad = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, W * 0.72);
+        bgGrad.addColorStop(0, '#0f1a36');
+        bgGrad.addColorStop(0.55, '#080c18');
+        bgGrad.addColorStop(1, '#04060d');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. サイバーグリッド
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 55) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = 0; y <= H; y += 55) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+
+        // 3. 中央リング＆スピード線（控えめ）
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, 210, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const cx = W / 2;
+        const cy = H / 2;
+        const maxR = Math.hypot(cx, cy);
+        for (let i = 0; i < 28; i++) {
+          const ang = (i / 28) * Math.PI * 2 + 0.15;
+          const innerR = maxR * (0.62 + (i % 3) * 0.05);
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(0, 240, 255, 0.12)' : 'rgba(255, 200, 0, 0.10)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * innerR, cy + Math.sin(ang) * innerR);
+          ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
+          ctx.stroke();
+        }
+
+        // 4. 外周ネオンフレーム
+        ctx.save();
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 4;
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 18;
+        ctx.strokeRect(12, 12, W - 24, H - 24);
+        ctx.restore();
+
+        // 5. メインカード枠（中央80%安全領域を意識）
+        ctx.save();
+        this.drawRoundedRect(ctx, 52, 42, W - 104, H - 84, 24);
+        ctx.fillStyle = 'rgba(8, 13, 28, 0.84)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // 6. ヘッダー：ゲームタイトル（左）＋モードバッジ（右）
+        ctx.save();
+        const titleGrad = ctx.createLinearGradient(88, 0, 560, 0);
+        titleGrad.addColorStop(0, '#ffffff');
+        titleGrad.addColorStop(0.55, '#00f0ff');
+        titleGrad.addColorStop(1, '#ff006e');
+        ctx.font = '900 34px Orbitron, "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = titleGrad;
+        ctx.fillText('HYPER PARRY BOMB', 88, 92);
+
+        const badgeText = type === 'versus'
+          ? 'ONLINE VERSUS // LAST STANDING'
+          : (data.mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL');
+        const badgeColor = type === 'versus' ? '#00ff88' : (data.mode === 'duel' ? '#00f0ff' : '#ff5ca8');
+        ctx.font = '800 18px Orbitron, "Noto Sans JP", sans-serif';
+        const bw = ctx.measureText(badgeText).width + 36;
+        const bx = W - 88 - bw;
+        this.drawRoundedRect(ctx, bx, 72, bw, 40, 20);
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.12)';
+        ctx.fill();
+        ctx.strokeStyle = badgeColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = badgeColor;
+        ctx.textAlign = 'center';
+        ctx.fillText(badgeText, bx + bw / 2, 92);
+        ctx.restore();
+
+        // 区切り線
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(88, 130);
+        ctx.lineTo(W - 88, 130);
+        ctx.stroke();
+
+        // 7. ボディ（ソロ結果 vs オンライン対戦結果）
+        if (type === 'solo') {
+          const scoreText = Number(data.score || 0).toLocaleString();
+          const isNewBest = !!data.isNewBest;
+
+          // メイン成果ボックス
+          ctx.save();
+          this.drawRoundedRect(ctx, 88, 152, W - 176, 205, 20);
+          ctx.fillStyle = isNewBest ? 'rgba(255, 215, 0, 0.10)' : 'rgba(0, 240, 255, 0.08)';
+          ctx.fill();
+          ctx.strokeStyle = isNewBest ? 'rgba(255, 215, 0, 0.72)' : 'rgba(0, 240, 255, 0.5)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '800 22px Orbitron, "Noto Sans JP", sans-serif';
+          ctx.fillStyle = isNewBest ? '#ffea00' : '#8ba3c7';
+          ctx.fillText(isNewBest ? '★ NEW RECORD!! TOTAL SCORE ★' : 'TOTAL SCORE', cx, 190);
+
+          this.fitFontText(ctx, scoreText, W - 260, 106, 56, '900');
+          ctx.fillStyle = isNewBest ? '#ffea00' : '#00f0ff';
+          ctx.shadowColor = isNewBest ? '#ffaa00' : '#00f0ff';
+          ctx.shadowBlur = 24;
+          ctx.fillText(scoreText, cx, 286);
+          ctx.restore();
+
+          // 内訳3カード（MAX SPEED / MAX COMBO / JUST PARRIES）
+          const cards = [
+            { label: 'MAX SPEED', val: `${Number(data.maxSpeed || 0)} km/h`, color: '#ffea00' },
+            { label: 'MAX COMBO', val: `${Number(data.maxCombo || 0)}`, color: '#00ff88' },
+            { label: 'JUST PARRIES', val: `${Number(data.justParries || 0)}`, color: '#ff5ca8' }
+          ];
+          const gap = 22;
+          const cardW = (W - 176 - gap * 2) / 3;
+          cards.forEach((c, idx) => {
+            const x = 88 + idx * (cardW + gap);
+            const y = 382;
+            ctx.save();
+            this.drawRoundedRect(ctx, x, y, cardW, 122, 16);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '700 18px Orbitron, "Noto Sans JP", sans-serif';
+            ctx.fillStyle = '#8ba3c7';
+            ctx.fillText(c.label, x + cardW / 2, y + 36);
+
+            this.fitFontText(ctx, c.val, cardW - 28, 42, 26, '900');
+            ctx.fillStyle = c.color;
+            ctx.fillText(c.val, x + cardW / 2, y + 84);
+            ctx.restore();
+          });
+        } else {
+          // オンライン対戦結果カード
+          const rank = Number(data.myRank || 1);
+          const total = Number(data.totalPlayers || 2);
+          const isWin = rank === 1;
+
+          // 左：自分の順位（主役）
+          ctx.save();
+          this.drawRoundedRect(ctx, 88, 154, 520, 348, 20);
+          ctx.fillStyle = isWin ? 'rgba(255, 215, 0, 0.12)' : 'rgba(0, 240, 255, 0.08)';
+          ctx.fill();
+          ctx.strokeStyle = isWin ? 'rgba(255, 215, 0, 0.78)' : 'rgba(0, 240, 255, 0.5)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '800 21px Orbitron, "Noto Sans JP", sans-serif';
+          ctx.fillStyle = isWin ? '#ffea00' : '#8ba3c7';
+          ctx.fillText(isWin ? '👑 CHAMPION // LAST STANDING' : 'YOUR RANKING', 88 + 260, 198);
+
+          const heroText = isWin ? '1ST PLACE!' : `${rank}位 / ${total}人`;
+          this.fitFontText(ctx, heroText, 470, 76, 44, '900');
+          ctx.fillStyle = isWin ? '#ffea00' : '#00f0ff';
+          ctx.shadowColor = isWin ? '#ffaa00' : '#00f0ff';
+          ctx.shadowBlur = 22;
+          ctx.fillText(heroText, 88 + 260, 294);
+          ctx.shadowBlur = 0;
+
+          // 自分のK.O. / 最高速度サブ表示
+          ctx.font = '800 24px Orbitron, "Noto Sans JP", sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(`K.O. ${Number(data.myKills || 0)}   •   MAX ${Number(data.myMaxSpeed || 0)} km/h`, 88 + 260, 396);
+          ctx.font = '700 18px "Noto Sans JP", sans-serif';
+          ctx.fillStyle = isWin ? '#fff4b8' : '#a8c2e8';
+          ctx.fillText(isWin ? '最後まで生き残って優勝！' : `優勝: ${this.cleanName(data.winnerName)}`, 88 + 260, 448);
+          ctx.restore();
+
+          // 右：TOP 3 順位表
+          const rx = 634;
+          const rw = W - 88 - rx;
+          ctx.save();
+          this.drawRoundedRect(ctx, rx, 154, rw, 348, 20);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.font = '800 20px Orbitron, "Noto Sans JP", sans-serif';
+          ctx.fillStyle = '#00f0ff';
+          ctx.fillText('MATCH STANDINGS', rx + 26, 194);
+
+          const topList = (Array.isArray(data.standings) ? data.standings : []).slice(0, 4);
+          topList.forEach((item, idx) => {
+            const ry = 248 + idx * 66;
+            const rk = idx + 1;
+            this.drawRoundedRect(ctx, rx + 20, ry - 24, rw - 40, 52, 12);
+            ctx.fillStyle = rk === 1 ? 'rgba(255, 215, 0, 0.14)' : 'rgba(255, 255, 255, 0.05)';
+            ctx.fill();
+
+            ctx.font = '900 22px Orbitron, "Noto Sans JP", sans-serif';
+            ctx.fillStyle = rk === 1 ? '#ffd700' : (rk === 2 ? '#e2e8f0' : (rk === 3 ? '#f59e0b' : '#94a3b8'));
+            ctx.textAlign = 'left';
+            ctx.fillText(rk === 1 ? '👑 1' : `#${rk}`, rx + 34, ry + 2);
+
+            const nm = this.cleanName(item.name);
+            this.fitFontText(ctx, nm, rw - 230, 22, 15, '800', '"Noto Sans JP", Orbitron, sans-serif');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(nm, rx + 108, ry + 2);
+
+            ctx.font = '700 18px Orbitron, "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = rk === 1 ? '#00ff88' : '#8ba3c7';
+            ctx.fillText(rk === 1 ? '🏆 生存' : `${Number(item.kills || 0)} K.O.`, rx + rw - 34, ry + 2);
+          });
+          ctx.restore();
+        }
+
+        // 8. フッター：プレイヤー名・日付（左）＋ 短縮サイトURL（右）
+        ctx.save();
+        const playerName = this.cleanName(data.playerName);
+        const dateStr = this.formatDate(data.timestamp);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 21px "Noto Sans JP", Orbitron, sans-serif';
+        ctx.fillStyle = '#cfe4ff';
+        ctx.fillText(`PLAYER: ${playerName}   |   ${dateStr}`, 88, H - 72);
+
+        ctx.textAlign = 'right';
+        ctx.font = '800 22px Orbitron, sans-serif';
+        ctx.fillStyle = '#00f0ff';
+        ctx.fillText(this.cfg.shortUrl, W - 88, H - 72);
+        ctx.restore();
+
+        return canvas;
+      }
+
+      renderResultCardBlob(type, data) {
+        return new Promise((resolve) => {
+          try {
+            const canvas = this.renderResultCardCanvas(type, data);
+            if (canvas.toBlob) {
+              canvas.toBlob((blob) => resolve(blob), 'image/png');
+            } else {
+              resolve(null);
+            }
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      downloadBlob(blob, filename) {
+        if (!blob) return false;
+        try {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      async saveResultImage(type, data) {
+        const blob = await this.renderResultCardBlob(type, data);
+        if (!blob) return;
+        const filename = type === 'versus'
+          ? 'hyper-parry-bomb-versus-result.png'
+          : 'hyper-parry-bomb-result.png';
+        if (this.downloadBlob(blob, filename)) {
+          showToast('結果画像を保存しました！');
+        }
+      }
+
+      async shareToX(type, data) {
+        const text = type === 'versus'
+          ? this.buildVersusShareText(data)
+          : this.buildSoloShareText(data);
+        const blob = await this.renderResultCardBlob(type, data);
+        const filename = type === 'versus'
+          ? 'hyper-parry-bomb-versus-result.png'
+          : 'hyper-parry-bomb-result.png';
+
+        // 1. スマホ等：navigator.share + ファイル添付が使える場合は画像つきで直接共有
+        if (blob && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof File !== 'undefined') {
+          try {
+            const file = new File([blob], filename, { type: 'image/png' });
+            const sharePayload = {
+              files: [file],
+              title: 'HYPER PARRY BOMB',
+              text: `${text}\n${this.cfg.siteUrl} #HYPERPARRYBOMB`
+            };
+            if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+              await navigator.share(sharePayload);
+              return;
+            }
+          } catch {
+            // ユーザーキャンセル・ブロック時は静かに元画面へ戻る（エラー文を出さない）
+            return;
+          }
+        }
+
+        // 2. PC・非対応端末：結果画像をダウンロードし、案内トースト＋X投稿画面を開く
+        if (blob) {
+          this.downloadBlob(blob, filename);
+          showToast('画像を保存しました！Xの投稿画面に添付してください', 3600);
+        }
+        try {
+          const intentUrl =
+            `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}` +
+            `&url=${encodeURIComponent(this.cfg.siteUrl)}` +
+            `&hashtags=${encodeURIComponent(this.cfg.hashtags)}`;
+          window.open(intentUrl, '_blank', 'noopener,noreferrer');
+        } catch {
+          // ブロック時も静かに無視
+        }
       }
     }
 
@@ -6572,6 +7055,7 @@
       );
       const network = new NetworkManager(firebaseConfig);
       const ranking = new RankingManager(network);
+      const shareMgr = new ShareManager(SHARE_CONFIG);
       const sfx = new SoundManager();
       const bgm = new BGMManager(sfx);
 
@@ -6682,6 +7166,8 @@
       });
 
       let lastResult = null;
+      let lastResultIsNewBest = false;
+      let lastVersusResult = null;
       let scoreSubmitted = false;
 
       const game = new GameEngine(
@@ -6756,6 +7242,7 @@
         document.getElementById('resJust').textContent = res.justParries;
 
         const pb = ranking.checkAndUpdatePersonalBest(res.mode, res.score);
+        lastResultIsNewBest = !!pb.isNewBest;
         const newRecBanner = document.getElementById('newRecordBanner');
         const newRecDiff = document.getElementById('newRecordDiff');
         const bestInfoEl = document.getElementById('resBestInfo');
@@ -7015,6 +7502,7 @@
 
       function showVersusResult(res) {
         if (!res) return;
+        lastVersusResult = res;
         const rawStandings = Array.isArray(res.standings)
           ? res.standings
           : Object.values(res.standings || {});
@@ -7255,6 +7743,65 @@
         if (vsCodeInput.value !== sanitized) {
           vsCodeInput.value = sanitized;
         }
+      });
+
+      // SNS共有（Xで共有 / 結果画像を保存）ボタン処理
+      function buildSoloSharePayload() {
+        if (!lastResult) return null;
+        const inputName = (document.getElementById('playerNameInput')?.value || '').trim();
+        return {
+          mode: lastResult.mode,
+          score: lastResult.score,
+          maxSpeed: lastResult.maxSpeed,
+          maxCombo: lastResult.maxCombo,
+          kills: lastResult.kills,
+          justParries: lastResult.justParries,
+          isNewBest: lastResultIsNewBest,
+          playerName: inputName || ranking.getSavedPlayerName() || 'プレイヤー',
+          timestamp: Date.now()
+        };
+      }
+
+      function buildVersusSharePayload() {
+        if (!lastVersusResult) return null;
+        const raw = Array.isArray(lastVersusResult.standings)
+          ? lastVersusResult.standings
+          : Object.values(lastVersusResult.standings || {});
+        const sorted = raw.slice().sort((a, b) => {
+          const aWin = !!(a.isWinner || a.alive || a.id === lastVersusResult.winnerId);
+          const bWin = !!(b.isWinner || b.alive || b.id === lastVersusResult.winnerId);
+          if (aWin !== bWin) return aWin ? -1 : 1;
+          return Number(b.elimOrder || 0) - Number(a.elimOrder || 0);
+        });
+        const myIdx = sorted.findIndex((item) => item.id === versus.myId);
+        const me = myIdx >= 0 ? sorted[myIdx] : null;
+        return {
+          myRank: myIdx >= 0 ? myIdx + 1 : 1,
+          totalPlayers: Math.max(2, sorted.length),
+          myKills: me ? Number(me.kills || 0) : 0,
+          myMaxSpeed: me ? Number(me.maxSpeed || 0) : 0,
+          winnerName: lastVersusResult.winnerName || (sorted[0] ? sorted[0].name : 'WINNER'),
+          standings: sorted,
+          playerName: (me && me.name) || ranking.getSavedPlayerName() || 'プレイヤー',
+          timestamp: lastVersusResult.timestamp || Date.now()
+        };
+      }
+
+      document.getElementById('btnShareXSolo').addEventListener('click', () => {
+        const payload = buildSoloSharePayload();
+        if (payload) shareMgr.shareToX('solo', payload);
+      });
+      document.getElementById('btnSaveImgSolo').addEventListener('click', () => {
+        const payload = buildSoloSharePayload();
+        if (payload) shareMgr.saveResultImage('solo', payload);
+      });
+      document.getElementById('btnShareXVersus').addEventListener('click', () => {
+        const payload = buildVersusSharePayload();
+        if (payload) shareMgr.shareToX('versus', payload);
+      });
+      document.getElementById('btnSaveImgVersus').addEventListener('click', () => {
+        const payload = buildVersusSharePayload();
+        if (payload) shareMgr.saveResultImage('versus', payload);
       });
 
       // URLに ?room=XXXX がある場合は自動で参加画面を開く
