@@ -1496,7 +1496,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.0.7</div>
+  <div id="appVersionBadge" class="font-cyber">v2.0.8</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1778,7 +1778,7 @@
       <h2 class="game-title font-cyber" style="font-size: 26px; margin-bottom: 4px;">MATCH FINISHED</h2>
 
       <div class="vs-winner-box">
-        <div class="vs-winner-label font-cyber">👑 CHAMPION // 1ST PLACE</div>
+        <div class="vs-winner-label font-cyber">👑 WINNER // LAST STANDING</div>
         <div class="vs-winner-name font-cyber" id="vsResultWinner">WINNER</div>
       </div>
 
@@ -1788,8 +1788,8 @@
             <tr>
               <th>#</th>
               <th style="text-align:left;">PLAYER</th>
+              <th>STATUS</th>
               <th>K.O.</th>
-              <th>MAX COMBO</th>
               <th>MAX SPD</th>
             </tr>
           </thead>
@@ -1818,7 +1818,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.0.7';
+    const APP_VERSION = 'v2.0.8';
     const BGM_FILE_PATH = 'bgm.mp3'; // 同じフォルダに bgm.mp3 を置くだけで自動再生
     const BGM_DATA_URI = '';         // 単一HTML完全埋め込み用にBase64データURIを貼る欄
 
@@ -4301,7 +4301,7 @@
         });
 
         this.bomb = null;
-        this.showBanner(`ONLINE VERSUS // ${this.fighters.length}P BATTLE!`);
+        this.showBanner(`LAST ONE STANDING // ${this.fighters.length}P BATTLE!`);
         this.startCountdown();
         this.updateHUD();
 
@@ -4347,7 +4347,8 @@
             kills: f.kills || 0,
             combo: f.combo || 0,
             maxCombo: f.maxCombo || 0,
-            maxSpeed: f.maxSpeed || 0
+            maxSpeed: f.maxSpeed || 0,
+            elimOrder: f.elimOrder || 0
           })),
           eventSeq: this.versusEventSeq,
           lastEvent: this.versusLastEvent || null
@@ -4413,6 +4414,7 @@
           f.combo = Number(sf.combo || 0);
           f.maxCombo = Number(sf.maxCombo || 0);
           f.maxSpeed = Number(sf.maxSpeed || 0);
+          f.elimOrder = Number(sf.elimOrder || 0);
         });
 
         // 自分が脱落したら観戦バナー表示
@@ -4511,26 +4513,33 @@
       }
 
       buildVersusStandings(winner) {
-        // 1位: 勝者、2位以降: 脱落が遅かった順（elimOrderが大きい順）
-        const list = this.fighters.map(f => ({
-          id: f.id,
-          name: f.name,
-          isBot: !!f.isBot,
-          alive: !!f.alive,
-          kills: f.kills || 0,
-          maxCombo: f.maxCombo || 0,
-          maxSpeed: f.maxSpeed || 0,
-          elimOrder: f.alive ? 9999 : (f.elimOrder || 0)
-        }));
-        list.sort((a, b) => {
-          if (b.elimOrder !== a.elimOrder) return b.elimOrder - a.elimOrder;
-          if (b.kills !== a.kills) return b.kills - a.kills;
-          return b.maxCombo - a.maxCombo;
+        // 最後に生き残った1人が確実に1位、2位以降は長く生き残った順（脱落が遅かった順）
+        const survivor = winner || this.fighters.find(f => f.alive) || null;
+        const winnerId = survivor ? survivor.id : '';
+        const list = this.fighters.map(f => {
+          const isWinner = (f.id === winnerId) || !!f.alive;
+          return {
+            id: f.id,
+            name: f.name,
+            isBot: !!f.isBot,
+            alive: isWinner,
+            isWinner,
+            kills: f.kills || 0,
+            maxCombo: f.maxCombo || 0,
+            maxSpeed: f.maxSpeed || 0,
+            elimOrder: isWinner ? 999999 : (f.elimOrder || 0)
+          };
         });
+        list.sort((a, b) => {
+          if (a.isWinner !== b.isWinner) return a.isWinner ? -1 : 1;
+          if (b.elimOrder !== a.elimOrder) return b.elimOrder - a.elimOrder;
+          return b.kills - a.kills;
+        });
+        const champ = list[0] || survivor;
         return {
           matchId: this.versusMatchId,
-          winnerId: winner ? winner.id : (list[0] ? list[0].id : ''),
-          winnerName: winner ? winner.name : (list[0] ? list[0].name : 'WINNER'),
+          winnerId: champ ? champ.id : '',
+          winnerName: champ ? champ.name : 'WINNER',
           standings: list,
           timestamp: Date.now()
         };
@@ -5040,6 +5049,8 @@
       }
 
       killFighter(victim) {
+        if (!victim || !victim.alive) return;
+
         // チュートリアル中は被弾してもゲームオーバーにせず優しく再挑戦
         if (this.tutorial && this.tutorial.active && victim.isPlayer) {
           this.sfx.playWhiff();
@@ -7004,20 +7015,30 @@
 
       function showVersusResult(res) {
         if (!res) return;
-        const standings = Array.isArray(res.standings) ? res.standings : [];
+        const rawStandings = Array.isArray(res.standings)
+          ? res.standings
+          : Object.values(res.standings || {});
+        const standings = rawStandings.slice().sort((a, b) => {
+          const aWin = !!(a.isWinner || a.alive || a.id === res.winnerId);
+          const bWin = !!(b.isWinner || b.alive || b.id === res.winnerId);
+          if (aWin !== bWin) return aWin ? -1 : 1;
+          return Number(b.elimOrder || 0) - Number(a.elimOrder || 0);
+        });
         document.getElementById('vsResultWinner').textContent = res.winnerName || (standings[0] ? standings[0].name : 'WINNER');
 
         const tbody = document.getElementById('vsResultTbody');
         tbody.innerHTML = standings.map((item, idx) => {
           const rank = idx + 1;
           const isMe = item.id === versus.myId;
+          const isSurvivor = rank === 1 || !!item.isWinner || !!item.alive;
           const nameLabel = escHtml(item.name) + (isMe ? ' (YOU)' : '') + (item.isBot ? ' [BOT]' : '');
+          const statusLabel = isSurvivor ? '🏆 生存' : 'K.O.';
           return `
             <tr class="rank-${rank}">
               <td class="font-cyber">${rank === 1 ? '👑 1' : rank}</td>
               <td class="name-col">${nameLabel}</td>
+              <td class="font-cyber">${statusLabel}</td>
               <td class="font-cyber">${Number(item.kills || 0)}</td>
-              <td class="font-cyber">${Number(item.maxCombo || 0)}</td>
               <td class="font-cyber">${Number(item.maxSpeed || 0)} km/h</td>
             </tr>
           `;
@@ -7056,6 +7077,9 @@
       };
       versus.onMatchResults = (res) => {
         game.versusResultsCache = res;
+        if (versusResultOverlay.classList.contains('active')) {
+          showVersusResult(res);
+        }
       };
       versus.onReturnToLobby = (meta, players) => {
         versusResultOverlay.classList.remove('active');
