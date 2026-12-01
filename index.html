@@ -1219,6 +1219,13 @@
      * （全基本ルールの最後に配置し、確実に上書き適用する）
      * ========================================================================= */
     @media (max-height: 540px), (max-width: 960px) and (orientation: landscape) {
+      /* モバイル描画負荷の元になる backdrop-filter をHUD系で無効化し、フレーム落ち・入力遅延を防止 */
+      .hud-box, #hudLegend, #networkBadge, .ctrl-pill, #tutorialBar {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(8, 12, 24, 0.9);
+      }
+
       /* 右上コントロールバーを1行に圧縮して上部スペースを広く確保 */
       #topRightBar {
         top: calc(6px + env(safe-area-inset-top, 0px));
@@ -1489,7 +1496,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.0.3</div>
+  <div id="appVersionBadge" class="font-cyber">v2.0.5</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1811,7 +1818,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.0.3';
+    const APP_VERSION = 'v2.0.5';
     const BGM_FILE_PATH = 'bgm.mp3'; // 同じフォルダに bgm.mp3 を置くだけで自動再生
     const BGM_DATA_URI = '';         // 単一HTML完全埋め込み用にBase64データURIを貼る欄
 
@@ -2519,16 +2526,28 @@
       pushClientInput(mx, my, aim, forceParry = false) {
         if (this.isHost || !this.roomId || !this.net.db) return;
         const now = performance.now();
+        const rMx = Math.round(mx * 100) / 100;
+        const rMy = Math.round(my * 100) / 100;
+        const rAim = Math.round(aim * 100) / 100;
+        const dirChanged = (
+          this._prevSentMx === undefined ||
+          Math.abs(rMx - this._prevSentMx) > 0.18 ||
+          Math.abs(rMy - this._prevSentMy) > 0.18
+        );
         if (forceParry) {
           this.localParrySeq++;
-        } else if (now - this.lastInputPushAt < 45) {
+        } else if (!dirChanged && now - this.lastInputPushAt < 40) {
+          return;
+        } else if (now - this.lastInputPushAt < 28) {
           return;
         }
         this.lastInputPushAt = now;
+        this._prevSentMx = rMx;
+        this._prevSentMy = rMy;
         this.net.db.ref(`rooms/${this.roomId}/inputs/${this.myId}`).set({
-          mx: Math.round(mx * 100) / 100,
-          my: Math.round(my * 100) / 100,
-          aim: Math.round(aim * 100) / 100,
+          mx: rMx,
+          my: rMy,
+          aim: rAim,
           parrySeq: this.localParrySeq,
           ts: Date.now()
         }).catch(() => {});
@@ -2537,7 +2556,7 @@
       pushHostState(stateObj, force = false) {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const now = performance.now();
-        if (!force && now - this.lastStatePushAt < 50) return;
+        if (!force && now - this.lastStatePushAt < 33) return;
         this.lastStatePushAt = now;
         this.net.db.ref(`rooms/${this.roomId}/state`).set(stateObj).catch(() => {});
       }
@@ -3665,7 +3684,7 @@
     class GameEngine {
       constructor(canvas, soundManager, bgmManager, onGameOver) {
         this.canvas = canvas;
-        this.ctx = canvas.getContext('2d');
+        this.ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
         this.sfx = soundManager;
         this.bgm = bgmManager;
         this.onGameOver = onGameOver;
@@ -3680,6 +3699,21 @@
         this.state = 'title'; // 'title' | 'playing' | 'gameover'
         this.mode = 'duel';   // 'duel' | 'survival'
         this.isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        this.isMobilePerf = this.isTouchDevice || Math.min(window.innerWidth, window.innerHeight) <= 540;
+        this.currentDpr = 1;
+
+        // 背景キャッシュ＆HUD DOM参照キャッシュ（毎フレームのDOM更新・背景再描画を削減）
+        this.arenaCacheCanvas = document.createElement('canvas');
+        this.arenaCacheDirty = true;
+        this.hudEls = {
+          score: document.getElementById('hudScore'),
+          speed: document.getElementById('hudSpeed'),
+          wave: document.getElementById('hudWave'),
+          combo: document.getElementById('hudCombo'),
+          parryBtn: document.getElementById('parryTouchBtn')
+        };
+        this.lastHud = { score: '', speed: '', wave: '', combo: '' };
+        this.lastParryCooldown = null;
 
         // 入力状態
         this.keys = {};
@@ -3884,9 +3918,12 @@
       }
 
       resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = Math.max(320, window.innerWidth);
         const h = Math.max(240, window.innerHeight);
+        this.isMobilePerf = this.isTouchDevice || Math.min(w, h) <= 540;
+        const maxDpr = this.isMobilePerf ? 1.25 : 2;
+        const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+        this.currentDpr = dpr;
 
         this.canvas.width = Math.floor(w * dpr);
         this.canvas.height = Math.floor(h * dpr);
@@ -3921,6 +3958,51 @@
           this.bomb.x = Math.max(m, Math.min(this.arenaW - m, this.bomb.x));
           this.bomb.y = Math.max(m, Math.min(this.arenaH - m, this.bomb.y));
         }
+        this.rebuildArenaCache();
+      }
+
+      rebuildArenaCache() {
+        const cache = this.arenaCacheCanvas;
+        const cw = Math.max(1, Math.ceil(this.arenaW * this.scale * this.currentDpr));
+        const ch = Math.max(1, Math.ceil(this.arenaH * this.scale * this.currentDpr));
+        cache.width = cw;
+        cache.height = ch;
+        const cctx = cache.getContext('2d', { alpha: false }) || cache.getContext('2d');
+        cctx.setTransform(this.scale * this.currentDpr, 0, 0, this.scale * this.currentDpr, 0, 0);
+
+        cctx.fillStyle = '#080c18';
+        cctx.fillRect(0, 0, this.arenaW, this.arenaH);
+
+        cctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+        cctx.lineWidth = 1;
+        const step = 55;
+        cctx.beginPath();
+        for (let x = 0; x <= this.arenaW; x += step) {
+          cctx.moveTo(x, 0);
+          cctx.lineTo(x, this.arenaH);
+        }
+        for (let y = 0; y <= this.arenaH; y += step) {
+          cctx.moveTo(0, y);
+          cctx.lineTo(this.arenaW, y);
+        }
+        cctx.stroke();
+
+        cctx.beginPath();
+        cctx.arc(this.arenaW / 2, this.arenaH / 2, 135, 0, Math.PI * 2);
+        cctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+        cctx.lineWidth = 2;
+        cctx.stroke();
+
+        // ネオンボーダー（事前描画なのでshadowBlurを使っても毎フレーム負荷ゼロ）
+        cctx.save();
+        cctx.strokeStyle = '#00f0ff';
+        cctx.lineWidth = 3;
+        cctx.shadowColor = '#00f0ff';
+        cctx.shadowBlur = 14;
+        cctx.strokeRect(2, 2, this.arenaW - 4, this.arenaH - 4);
+        cctx.restore();
+
+        this.arenaCacheDirty = false;
       }
 
       startGame(mode) {
@@ -5102,7 +5184,10 @@
       }
 
       spawnParticles(x, y, count, color, maxSpeed) {
-        for (let i = 0; i < count; i++) {
+        const effCount = this.isMobilePerf ? Math.max(4, Math.ceil(count * 0.45)) : count;
+        const maxPool = this.isMobilePerf ? 60 : 200;
+        for (let i = 0; i < effCount; i++) {
+          if (this.particles.length >= maxPool) this.particles.shift();
           const a = Math.random() * Math.PI * 2;
           const spd = 60 + Math.random() * maxSpeed;
           this.particles.push({
@@ -5122,20 +5207,25 @@
       }
 
       updateHUD() {
+        let sScore, sSpeed, sWave, sCombo;
         if (this.mode === 'versus') {
           const aliveCnt = this.fighters.filter(f => f.alive).length;
           const myCombo = this.player ? (this.player.combo || 0) : 0;
           const myKills = this.player ? (this.player.kills || 0) : 0;
-          document.getElementById('hudScore').textContent = `${myKills} K.O.`;
-          document.getElementById('hudSpeed').textContent = `${this.getSpeedKmh()} km/h`;
-          document.getElementById('hudWave').textContent = `${aliveCnt}/${this.fighters.length}`;
-          document.getElementById('hudCombo').textContent = myCombo;
-          return;
+          sScore = `${myKills} K.O.`;
+          sSpeed = `${this.getSpeedKmh()} km/h`;
+          sWave = `${aliveCnt}/${this.fighters.length}`;
+          sCombo = String(myCombo);
+        } else {
+          sScore = this.score.toLocaleString();
+          sSpeed = `${this.getSpeedKmh()} km/h`;
+          sWave = String(this.stage);
+          sCombo = String(this.combo);
         }
-        document.getElementById('hudScore').textContent = this.score.toLocaleString();
-        document.getElementById('hudSpeed').textContent = `${this.getSpeedKmh()} km/h`;
-        document.getElementById('hudWave').textContent = this.stage;
-        document.getElementById('hudCombo').textContent = this.combo;
+        if (sScore !== this.lastHud.score) { this.lastHud.score = sScore; this.hudEls.score.textContent = sScore; }
+        if (sSpeed !== this.lastHud.speed) { this.lastHud.speed = sSpeed; this.hudEls.speed.textContent = sSpeed; }
+        if (sWave !== this.lastHud.wave)   { this.lastHud.wave = sWave;   this.hudEls.wave.textContent = sWave; }
+        if (sCombo !== this.lastHud.combo) { this.lastHud.combo = sCombo; this.hudEls.combo.textContent = sCombo; }
       }
 
       loop(now) {
@@ -5271,7 +5361,7 @@
           }
         }
 
-        // オンライン対戦クライアント側：入力送信＋滑らか補間のみ実行（物理はホスト権威）
+        // オンライン対戦クライアント側：自機ローカル先行移動＋ボム速度予測＋ホスト補正で遅延を極小化
         if (this.mode === 'versus' && this.versusRole === 'client') {
           if (this.player && this.player.alive) {
             let mx = 0, my = 0;
@@ -5284,7 +5374,21 @@
               my += this.joystick.dy;
             }
             const len = Math.hypot(mx, my);
-            if (len > 1) { mx /= len; my /= len; }
+            const moveSpeed = 350;
+            if (len > 0.05) {
+              const norm = Math.min(1, len);
+              mx = (mx / len) * norm;
+              my = (my / len) * norm;
+              this.player.vx = mx * moveSpeed;
+              this.player.vy = my * moveSpeed;
+            } else {
+              mx = 0; my = 0;
+              this.player.vx *= Math.pow(0.001, dt);
+              this.player.vy *= Math.pow(0.001, dt);
+            }
+            // 自機は通信往復を待たず即座に動かす（クライアント側予測）
+            this.moveFighter(this.player, dt);
+
             this.player._lastMx = mx;
             this.player._lastMy = my;
             const aim = this.getPlayerAimDir();
@@ -5292,27 +5396,51 @@
             if (this.versusMgr) {
               this.versusMgr.pushClientInput(mx, my, aim, false);
             }
-            const pBtn = document.getElementById('parryTouchBtn');
-            if (this.player.cooldown > 0) pBtn.classList.add('cooldown');
-            else pBtn.classList.remove('cooldown');
+            const isCd = this.player.cooldown > 0;
+            if (isCd !== this.lastParryCooldown) {
+              this.lastParryCooldown = isCd;
+              this.hudEls.parryBtn.classList.toggle('cooldown', isCd);
+            }
           }
 
-          // 全ファイター＆ボムをホスト受信座標へ滑らかに補間
-          const lerpF = Math.min(1, dt * 16);
+          // 他ファイターは滑らか補間、自機はズレが大きい時だけ穏やかにホスト座標へ補正
+          const lerpOther = Math.min(1, dt * 18);
           for (const f of this.fighters) {
             if (typeof f.targetX === 'number') {
-              f.x += (f.targetX - f.x) * lerpF;
-              f.y += (f.targetY - f.y) * lerpF;
+              if (f.isPlayer) {
+                const err = Math.hypot(f.targetX - f.x, f.targetY - f.y);
+                if (err > 120) {
+                  f.x = f.targetX;
+                  f.y = f.targetY;
+                } else if (err > 6) {
+                  const corr = Math.min(1, dt * 6.5);
+                  f.x += (f.targetX - f.x) * corr;
+                  f.y += (f.targetY - f.y) * corr;
+                }
+              } else {
+                f.x += (f.targetX - f.x) * lerpOther;
+                f.y += (f.targetY - f.y) * lerpOther;
+              }
             }
             if (f.parryFlash > 0) f.parryFlash = Math.max(0, f.parryFlash - dt);
           }
+
+          // ボムは速度ベクトルで先行予測しつつホスト座標へ滑らか補正（高速ラリー時の視覚遅延防止）
           if (this.bomb) {
+            this.bomb.x += (this.bomb.vx || 0) * dt;
+            this.bomb.y += (this.bomb.vy || 0) * dt;
+            const bm = this.bomb.radius + 8;
+            this.bomb.x = Math.max(bm, Math.min(this.arenaW - bm, this.bomb.x));
+            this.bomb.y = Math.max(bm, Math.min(this.arenaH - bm, this.bomb.y));
             if (typeof this.bomb.targetX === 'number') {
-              this.bomb.x += (this.bomb.targetX - this.bomb.x) * Math.min(1, dt * 22);
-              this.bomb.y += (this.bomb.targetY - this.bomb.y) * Math.min(1, dt * 22);
+              const bErr = Math.hypot(this.bomb.targetX - this.bomb.x, this.bomb.targetY - this.bomb.y);
+              const bLerp = bErr > 160 ? 1 : Math.min(1, dt * 18);
+              this.bomb.x += (this.bomb.targetX - this.bomb.x) * bLerp;
+              this.bomb.y += (this.bomb.targetY - this.bomb.y) * bLerp;
             }
             this.bomb.trail.push({ x: this.bomb.x, y: this.bomb.y });
-            const maxTrail = Math.min(40, 14 + Math.floor(this.bomb.speed / 35));
+            const trailCap = this.isMobilePerf ? 14 : 40;
+            const maxTrail = Math.min(trailCap, (this.isMobilePerf ? 8 : 14) + Math.floor(this.bomb.speed / 45));
             while (this.bomb.trail.length > maxTrail) this.bomb.trail.shift();
           }
 
@@ -5370,9 +5498,11 @@
             }
           }
 
-          const pBtn = document.getElementById('parryTouchBtn');
-          if (this.player.cooldown > 0) pBtn.classList.add('cooldown');
-          else pBtn.classList.remove('cooldown');
+          const isCd = this.player.cooldown > 0;
+          if (isCd !== this.lastParryCooldown) {
+            this.lastParryCooldown = isCd;
+            this.hudEls.parryBtn.classList.toggle('cooldown', isCd);
+          }
         }
 
         // ホスト自機の aim 更新
@@ -5514,30 +5644,32 @@
 
         cpu.aiStrafeTimer -= dt;
         if (cpu.aiStrafeTimer <= 0) {
-          cpu.aiStrafeTimer = 0.6 + Math.random() * 0.9;
+          cpu.aiStrafeTimer = 0.65 + Math.random() * 0.9;
           cpu.aiStrafeAngle = Math.random() * Math.PI * 2;
         }
 
-        const speed = 255 + cpu.skill * 70;
+        const speed = 235 + cpu.skill * 60;
         let tx = Math.cos(cpu.aiStrafeAngle);
         let ty = Math.sin(cpu.aiStrafeAngle);
 
         if (this.bomb) {
           const dx = this.bomb.x - cpu.x;
           const dy = this.bomb.y - cpu.y;
-          const dist = Math.hypot(dx, dy);
+          const dist = Math.hypot(dx, dy) || 1;
           const isTargeted = this.bomb.targetId === cpu.id;
 
           if (isTargeted) {
-            if (dist < 180) {
-              tx = -dx / (dist || 1) + Math.cos(cpu.aiStrafeAngle) * 0.6;
-              ty = -dy / (dist || 1) + Math.sin(cpu.aiStrafeAngle) * 0.6;
+            // 後ろへ引き続けず、ボムの進路に対して横方向へ軽くステップして迎撃する
+            if (dist < 220) {
+              const sideDir = (cpu.id.charCodeAt(cpu.id.length - 1) % 2 === 0) ? 1 : -1;
+              tx = (-dy / dist) * sideDir * 0.75 + Math.cos(cpu.aiStrafeAngle) * 0.35;
+              ty = (dx / dist) * sideDir * 0.75 + Math.sin(cpu.aiStrafeAngle) * 0.35;
             }
             if (dist <= cpu.parryRadius + this.bomb.radius && cpu.cooldown <= 0) {
-              const speedPenalty = Math.max(0, (this.bomb.speed - 450) / 1400);
-              const successChance = Math.max(0.18, cpu.skill - speedPenalty);
-              if (Math.random() < successChance * (dt * 24)) {
-                const isJust = dist <= cpu.justRadius + this.bomb.radius && Math.random() < 0.28;
+              const speedPenalty = Math.max(0, (this.bomb.speed - 380) / 1150);
+              const successChance = Math.max(0.12, cpu.skill - speedPenalty);
+              if (Math.random() < successChance * (dt * 15)) {
+                const isJust = dist <= cpu.justRadius + this.bomb.radius && Math.random() < 0.22;
                 this.executeParry(cpu, isJust);
               }
             }
@@ -5545,12 +5677,19 @@
             const cx = this.arenaW / 2 - cpu.x;
             const cy = this.arenaH / 2 - cpu.y;
             const cDist = Math.hypot(cx, cy);
-            if (cDist > 260) {
+            if (cDist > 220) {
               tx = cx / cDist;
               ty = cy / cDist;
             }
           }
         }
+
+        // 壁際スリスリ防止：画面端に近づいたら自然にアリーナ中央側へ押し戻す
+        const wallPad = 115;
+        if (cpu.x < wallPad) tx += (wallPad - cpu.x) / wallPad * 2.2;
+        else if (cpu.x > this.arenaW - wallPad) tx -= (cpu.x - (this.arenaW - wallPad)) / wallPad * 2.2;
+        if (cpu.y < wallPad) ty += (wallPad - cpu.y) / wallPad * 2.2;
+        else if (cpu.y > this.arenaH - wallPad) ty -= (cpu.y - (this.arenaH - wallPad)) / wallPad * 2.2;
 
         const len = Math.hypot(tx, ty) || 1;
         cpu.vx = (tx / len) * speed;
@@ -5595,9 +5734,10 @@
         if (b.y < m) { b.y = m; b.vy = Math.abs(b.vy); }
         if (b.y > this.arenaH - m) { b.y = this.arenaH - m; b.vy = -Math.abs(b.vy); }
 
-        // トレイル記録
+        // トレイル記録（モバイルでは軽量化して60fps維持）
         b.trail.push({ x: b.x, y: b.y });
-        const maxTrail = Math.min(40, 14 + Math.floor(b.speed / 35));
+        const trailCap = this.isMobilePerf ? 14 : 40;
+        const maxTrail = Math.min(trailCap, (this.isMobilePerf ? 8 : 14) + Math.floor(b.speed / 45));
         while (b.trail.length > maxTrail) b.trail.shift();
 
         // 直撃判定
@@ -5761,8 +5901,10 @@
           ctx.font = `900 ${ft.size}px Orbitron, "Noto Sans JP", sans-serif`;
           ctx.textAlign = 'center';
           ctx.fillStyle = ft.color;
-          ctx.shadowColor = ft.color;
-          ctx.shadowBlur = 12;
+          if (!this.isMobilePerf) {
+            ctx.shadowColor = ft.color;
+            ctx.shadowBlur = 12;
+          }
           ctx.fillText(ft.text, ft.x, ft.y);
           ctx.restore();
         }
@@ -5903,13 +6045,14 @@
           // ズーム・回転しても端が欠けないよう広めに塗る
           ctx.fillRect(-this.arenaW, -this.arenaH, this.arenaW * 3, this.arenaH * 3);
         } else {
-          // 通常ベース背景（画面全体）
-          ctx.fillStyle = '#080c18';
-          ctx.fillRect(0, 0, this.arenaW, this.arenaH);
+          // 通常時は事前レンダリング済みのアリーナキャッシュを1回で高速転送
+          if (this.arenaCacheDirty) this.rebuildArenaCache();
+          ctx.drawImage(this.arenaCacheCanvas, 0, 0, this.arenaW, this.arenaH);
+          return;
         }
 
-        // サイバーグリッド
-        ctx.strokeStyle = isWipeout ? 'rgba(255, 195, 110, 0.14)' : 'rgba(0, 240, 255, 0.08)';
+        // WIPEOUT用 サイバーグリッド
+        ctx.strokeStyle = 'rgba(255, 195, 110, 0.14)';
         ctx.lineWidth = 1;
         const step = 55;
         ctx.beginPath();
@@ -5926,16 +6069,18 @@
         // 中央サークル
         ctx.beginPath();
         ctx.arc(this.arenaW / 2, this.arenaH / 2, 135, 0, Math.PI * 2);
-        ctx.strokeStyle = isWipeout ? 'rgba(255, 175, 65, 0.24)' : 'rgba(0, 240, 255, 0.14)';
+        ctx.strokeStyle = 'rgba(255, 175, 65, 0.24)';
         ctx.lineWidth = 2;
         ctx.stroke();
 
         // 画面端のネオンボーダー
         ctx.save();
-        ctx.strokeStyle = isWipeout ? '#ff9d2e' : '#00f0ff';
+        ctx.strokeStyle = '#ff9d2e';
         ctx.lineWidth = 3;
-        ctx.shadowColor = isWipeout ? '#ff9d2e' : '#00f0ff';
-        ctx.shadowBlur = 16;
+        if (!this.isMobilePerf) {
+          ctx.shadowColor = '#ff9d2e';
+          ctx.shadowBlur = 16;
+        }
         ctx.strokeRect(2, 2, this.arenaW - 4, this.arenaH - 4);
         ctx.restore();
 
@@ -6025,7 +6170,8 @@
 
         // 1. 走査線（スキャンライン）
         ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
-        for (let y = 0; y < h; y += 4) {
+        const scanStep = this.isMobilePerf ? 7 : 4;
+        for (let y = 0; y < h; y += scanStep) {
           ctx.fillRect(0, y, w, 1.5);
         }
 
@@ -6088,6 +6234,7 @@
       }
 
       drawFighter(ctx, f) {
+        const useShadow = !this.isMobilePerf;
         const isTargeted = this.bomb && this.bomb.targetId === f.id;
         const bombDist = this.bomb ? Math.hypot(this.bomb.x - f.x, this.bomb.y - f.y) : Infinity;
         const inParryRange = isTargeted && this.bomb && (bombDist <= f.parryRadius + this.bomb.radius);
@@ -6132,7 +6279,7 @@
               ctx.strokeStyle = '#00ff88';
               ctx.lineWidth = 4.5;
               ctx.shadowColor = '#00ff88';
-              ctx.shadowBlur = 18;
+              ctx.shadowBlur = useShadow ? 18 : 0;
               ctx.stroke();
             } else if (isTargeted) {
               // ロックオン中：くっきりした高輝度シアン実線＋薄い塗り
@@ -6141,7 +6288,7 @@
               ctx.strokeStyle = '#00f0ff';
               ctx.lineWidth = 2.8;
               ctx.shadowColor = '#00f0ff';
-              ctx.shadowBlur = 10;
+              ctx.shadowBlur = useShadow ? 10 : 0;
               ctx.stroke();
             } else {
               // 非ロックオン時：控えめなシアン点線リング
@@ -6181,7 +6328,7 @@
               ctx.strokeStyle = '#fff8c4';
               ctx.lineWidth = 4.5;
               ctx.shadowColor = '#ffd700';
-              ctx.shadowBlur = 22;
+              ctx.shadowBlur = useShadow ? 22 : 0;
               ctx.stroke();
             } else {
               ctx.setLineDash([6, 5]);
@@ -6189,7 +6336,7 @@
               ctx.lineWidth = isTargeted ? 2.4 : 1.5;
               if (isTargeted) {
                 ctx.shadowColor = '#ffd700';
-                ctx.shadowBlur = 8;
+                ctx.shadowBlur = useShadow ? 8 : 0;
               }
               ctx.stroke();
               ctx.setLineDash([]);
@@ -6219,7 +6366,7 @@
         if (f.isPlayer) {
           ctx.save();
           ctx.shadowColor = f.color;
-          ctx.shadowBlur = f.parryFlash > 0 ? 24 : 10;
+          ctx.shadowBlur = useShadow ? (f.parryFlash > 0 ? 24 : 10) : 0;
           ctx.fillStyle = f.parryFlash > 0 ? '#ffffff' : f.color;
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
@@ -6245,7 +6392,7 @@
         } else {
           // CPU本体
           ctx.shadowColor = f.color;
-          ctx.shadowBlur = f.parryFlash > 0 ? 28 : 14;
+          ctx.shadowBlur = useShadow ? (f.parryFlash > 0 ? 28 : 14) : 0;
           ctx.fillStyle = f.parryFlash > 0 ? '#ffffff' : f.color;
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
@@ -6288,10 +6435,19 @@
           ctx.fill();
         }
 
-        // ボム本体
-        ctx.globalAlpha = 1;
-        ctx.shadowColor = col;
-        ctx.shadowBlur = 24;
+        // ボム本体（モバイルはshadowBlurの代わりに軽量な二重グロー円で描画）
+        if (this.isMobilePerf) {
+          ctx.globalAlpha = 0.32;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius * 1.85, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.globalAlpha = 1;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 24;
+        }
         ctx.fillStyle = col;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
