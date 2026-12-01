@@ -1496,7 +1496,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.0.5</div>
+  <div id="appVersionBadge" class="font-cyber">v2.0.7</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1818,7 +1818,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.0.5';
+    const APP_VERSION = 'v2.0.7';
     const BGM_FILE_PATH = 'bgm.mp3'; // 同じフォルダに bgm.mp3 を置くだけで自動再生
     const BGM_DATA_URI = '';         // 単一HTML完全埋め込み用にBase64データURIを貼る欄
 
@@ -4284,7 +4284,7 @@
             y: cy + Math.sin(angle) * ringRy,
             color: r.color,
             isPlayer: r.isMe,
-            skill: r.isBot ? (0.48 + (idx % 4) * 0.04) : 0.6
+            skill: r.isBot ? (0.54 + (idx % 4) * 0.03) : 0.6
           });
           f.isBot = r.isBot;
           f.isHuman = !r.isBot;
@@ -4728,9 +4728,12 @@
         });
         this.fighters.push(this.player);
 
-        // CPU生成
+        // CPU生成（ラウンド1〜5は程よい強さ、ラウンド6から段階的に強化）
+        const earlySteps = Math.min(this.stage, 5) - 1;
+        const overdrive = Math.max(0, this.stage - 5);
+
         if (this.mode === 'duel') {
-          const cpuSkill = Math.min(0.95, 0.52 + (this.stage - 1) * 0.06);
+          const cpuSkill = Math.min(0.97, 0.56 + earlySteps * 0.03 + overdrive * 0.055);
           this.fighters.push(this.createFighter({
             id: 'cpu_1',
             name: `CPU LV.${this.stage}`,
@@ -4740,7 +4743,7 @@
             isPlayer: false,
             skill: cpuSkill
           }));
-          this.showBanner(`STAGE ${this.stage} // FIGHT!`);
+          this.showBanner(overdrive > 0 ? `STAGE ${this.stage} // OVERDRIVE!` : `STAGE ${this.stage} // FIGHT!`);
         } else {
           const cpuColors = ['#ff006e', '#ffaa00', '#a855f7'];
           const spawns = [
@@ -4748,7 +4751,7 @@
             { x: cx - dxSurv, y: cy - dySurv },
             { x: cx + dxSurv, y: cy + dySurv }
           ];
-          const baseSkill = Math.min(0.92, 0.48 + (this.stage - 1) * 0.07);
+          const baseSkill = Math.min(0.94, 0.52 + earlySteps * 0.03 + overdrive * 0.055);
           spawns.forEach((pos, idx) => {
             this.fighters.push(this.createFighter({
               id: `cpu_${idx + 1}`,
@@ -4757,10 +4760,10 @@
               y: pos.y,
               color: cpuColors[idx],
               isPlayer: false,
-              skill: Math.min(0.95, baseSkill + idx * 0.04)
+              skill: Math.min(0.97, baseSkill + idx * 0.03)
             }));
           });
-          this.showBanner(`ROUND ${this.stage} // SURVIVE!`);
+          this.showBanner(overdrive > 0 ? `ROUND ${this.stage} // DANGER!` : `ROUND ${this.stage} // SURVIVE!`);
         }
 
         this.bomb = null;
@@ -4810,6 +4813,7 @@
           radius: 15,
           targetId: target ? target.id : null,
           lastHitterId: null,
+          hitCount: 0,
           trail: [],
           turnRate: 5.5,
           curveBoostTimer: 0
@@ -4915,6 +4919,7 @@
 
         b.targetId = nextTarget ? nextTarget.id : fighter.id;
         b.lastHitterId = fighter.id;
+        b.hitCount = (b.hitCount || 0) + 1;
 
         let launchAngle;
         if ((fighter.isPlayer || fighter.isHuman) && isJust) {
@@ -5648,7 +5653,8 @@
           cpu.aiStrafeAngle = Math.random() * Math.PI * 2;
         }
 
-        const speed = 235 + cpu.skill * 60;
+        const overdrive = this.mode === 'versus' ? 0 : Math.max(0, this.stage - 5);
+        const speed = 245 + cpu.skill * 65 + Math.min(75, overdrive * 12);
         let tx = Math.cos(cpu.aiStrafeAngle);
         let ty = Math.sin(cpu.aiStrafeAngle);
 
@@ -5666,11 +5672,26 @@
               ty = (dx / dist) * sideDir * 0.75 + Math.sin(cpu.aiStrafeAngle) * 0.35;
             }
             if (dist <= cpu.parryRadius + this.bomb.radius && cpu.cooldown <= 0) {
-              const speedPenalty = Math.max(0, (this.bomb.speed - 380) / 1150);
-              const successChance = Math.max(0.12, cpu.skill - speedPenalty);
-              if (Math.random() < successChance * (dt * 15)) {
-                const isJust = dist <= cpu.justRadius + this.bomb.radius && Math.random() < 0.22;
-                this.executeParry(cpu, isJust);
+              const hitCount = this.bomb.hitCount || 0;
+              if (hitCount === 0) {
+                // 初撃での即死を防止：自然な距離で確実に1発目を返す
+                if (dist <= cpu.parryRadius * 0.78 + this.bomb.radius || Math.random() < dt * 26) {
+                  const isJust = dist <= cpu.justRadius + this.bomb.radius && Math.random() < (0.18 + Math.min(0.25, overdrive * 0.04));
+                  this.executeParry(cpu, isJust);
+                }
+              } else {
+                const speedBase = 420 + overdrive * 35;
+                const speedDiv = 1250 + overdrive * 120;
+                const speedPenalty = Math.max(0, (this.bomb.speed - speedBase) / speedDiv);
+                const earlyBonus = hitCount === 1 ? 0.14 : 0;
+                const minChance = Math.min(0.45, 0.16 + overdrive * 0.035);
+                const successChance = Math.min(0.98, Math.max(minChance, cpu.skill + earlyBonus - speedPenalty));
+                const reactRate = 19 + Math.min(12, overdrive * 2.0);
+                if (Math.random() < successChance * (dt * reactRate)) {
+                  const justChance = 0.24 + Math.min(0.30, overdrive * 0.045);
+                  const isJust = dist <= cpu.justRadius + this.bomb.radius && Math.random() < justChance;
+                  this.executeParry(cpu, isJust);
+                }
               }
             }
           } else {
@@ -5785,7 +5806,7 @@
         // WIPEOUT 背景レイヤー巨大タイポグラフィ（勝者・衝撃波の背面に配置して立体感を演出）
         if (this.wipeout.active) {
           ctx.save();
-          ctx.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
+          ctx.setTransform(this.currentDpr, 0, 0, this.currentDpr, 0, 0);
           this.drawWipeoutBackdropTypography(ctx, w, h);
           ctx.restore();
         }
@@ -6107,21 +6128,23 @@
         const wo = this.wipeout;
         const t = wo.timer;
         const text = 'WIPEOUT';
-        // 画面幅いっぱいに収まる極太イタリックフォントサイズを算出
-        const fontSize = Math.max(46, Math.min(w * 0.175, h * 0.34));
+        // 画面幅・高さの両方に綺麗に収まる極太イタリックフォントサイズを算出
+        const fontSize = Math.max(42, Math.min(w * 0.165, h * 0.32));
         const cx = w / 2;
-        const cy = h * 0.52;
+        const cy = h * 0.50;
 
         // 出現時のドン！というスケールイン
         const slamProgress = Math.min(1, t / 0.16);
-        const slamScale = 1.45 - 0.45 * slamProgress;
+        const slamScale = 1.38 - 0.38 * slamProgress;
 
         ctx.save();
+        ctx.font = `italic 900 ${Math.round(fontSize)}px Orbitron, sans-serif`;
+        const measuredW = ctx.measureText(text).width || (w * 0.85);
+        const fitScale = Math.min(1, (w * 0.88) / measuredW);
         ctx.translate(cx, cy);
-        ctx.scale(slamScale, slamScale);
+        ctx.scale(slamScale * fitScale, slamScale * fitScale);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = `italic 900 ${Math.round(fontSize)}px Orbitron, sans-serif`;
 
         // 出現直後＆カメラカット切替直後のRGB色収差＋グリッチズレ
         if (wo.glitchTimer > 0) {
