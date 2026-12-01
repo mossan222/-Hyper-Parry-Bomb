@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>HYPER PARRY BOMB // 超加速ラリーアクション</title>
+  <meta name="theme-color" content="#05070e" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <!-- Google Fonts: サイバー感のある英字＋視認性の高い日本語 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -226,7 +231,7 @@
     #hudLegend {
       position: fixed;
       left: 14px;
-      bottom: 14px;
+      bottom: 32px;
       z-index: 22;
       display: none;
       align-items: center;
@@ -718,6 +723,18 @@
       color: var(--text-sub);
       font-size: 13px;
     }
+    /* 左下固定バージョン表記 */
+    #appVersionBadge {
+      position: fixed;
+      left: 12px;
+      bottom: 8px;
+      z-index: 65;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(139, 163, 199, 0.78);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -789,6 +806,9 @@
   <!-- トースト通知 -->
   <div id="toastBox"></div>
 
+  <!-- バージョン表記 -->
+  <div id="appVersionBadge" class="font-cyber">v1.0.0</div>
+
   <!-- タイトル画面 -->
   <div id="titleOverlay" class="overlay active">
     <div class="panel">
@@ -810,6 +830,10 @@
 
       <button class="btn btn-gold font-cyber" id="btnOpenRanking">
         ONLINE RANKING // TOP 20
+      </button>
+
+      <button class="btn btn-secondary font-cyber" id="btnInstallApp" style="margin-top: 10px; display: none; border-color: rgba(0, 255, 136, 0.5); color: #00ff88;">
+        ⬇ APP INSTALL
       </button>
 
       <!-- カスタムBGM設定ボックス -->
@@ -929,6 +953,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
+    const APP_VERSION = 'v1.0.0';
     const BGM_FILE_PATH = 'bgm.mp3'; // 同じフォルダに bgm.mp3 を置くだけで自動再生
     const BGM_DATA_URI = '';         // 単一HTML完全埋め込み用にBase64データURIを貼る欄
 
@@ -3217,6 +3242,43 @@
      * =========================================================================
      */
     window.addEventListener('DOMContentLoaded', async () => {
+      // バージョン表記の反映
+      const verEl = document.getElementById('appVersionBadge');
+      if (verEl) verEl.textContent = APP_VERSION;
+
+      // Service Worker 登録（PWA対応）
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('SW register failed:', err);
+        });
+      }
+
+      // PWA インストールボタン制御（Android / PC Chrome・Edge対応）
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('btnInstallApp');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.style.display = 'inline-flex';
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            showToast('アプリをインストールしました！');
+          }
+          deferredPrompt = null;
+          installBtn.style.display = 'none';
+        });
+      }
+
+      window.addEventListener('appinstalled', () => {
+        if (installBtn) installBtn.style.display = 'none';
+      });
       const fullscreen = new FullscreenManager(document.getElementById('btnFullscreen'));
       const network = new NetworkManager(firebaseConfig);
       const ranking = new RankingManager(network);
