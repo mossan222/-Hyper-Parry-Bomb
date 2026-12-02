@@ -1628,7 +1628,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.1.6</div>
+  <div id="appVersionBadge" class="font-cyber">v2.2.0</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1890,6 +1890,13 @@
             <span id="lobbyFillBotsLabel">ON</span>
           </label>
         </div>
+        <div class="vs-setting-row">
+          <span>アイテム (FAKE DROP)</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="lobbyItemsEnabled" checked />
+            <span id="lobbyItemsLabel">ON</span>
+          </label>
+        </div>
       </div>
 
       <div class="vs-section" id="lobbyClientSettingsInfo" style="display:none; padding: 9px 12px; font-size: 12px; color: #cfe4ff;">
@@ -1982,7 +1989,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.1.6';
+    const APP_VERSION = 'v2.2.0';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -2480,6 +2487,7 @@
           hostId: this.myId,
           maxPlayers: 4,
           fillBots: true,
+          itemsEnabled: true,
           status: 'lobby',
           matchId: 0,
           createdAt: now
@@ -2668,7 +2676,7 @@
         this.refs = [];
       }
 
-      updateHostSettings({ maxPlayers, fillBots }) {
+      updateHostSettings({ maxPlayers, fillBots, itemsEnabled }) {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const patch = {};
         if (typeof maxPlayers === 'number') {
@@ -2676,6 +2684,9 @@
         }
         if (typeof fillBots === 'boolean') {
           patch.fillBots = fillBots;
+        }
+        if (typeof itemsEnabled === 'boolean') {
+          patch.itemsEnabled = itemsEnabled;
         }
         this.net.db.ref(`rooms/${this.roomId}/meta`).update(patch).catch(() => {});
       }
@@ -3114,6 +3125,58 @@
         gain.connect(this.ctx.destination);
         osc.start(now);
         osc.stop(now + 0.1);
+      }
+
+      playItemPickup() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [659.25, 880, 1318.5];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+          gain.gain.setValueAtTime(0.16, now + idx * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.045);
+          osc.stop(now + idx * 0.045 + 0.17);
+        });
+      }
+
+      playFakeDrop() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // 急ブレーキ感のある急降下スウィープ＋電子ブレーキ音
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(115, now + 0.24);
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1500, now);
+        filter.frequency.exponentialRampToValueAtTime(260, now + 0.24);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.32);
+
+        const sub = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(180, now);
+        sub.frequency.exponentialRampToValueAtTime(48, now + 0.22);
+        subGain.gain.setValueAtTime(0.32, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        sub.connect(subGain);
+        subGain.connect(this.ctx.destination);
+        sub.start(now);
+        sub.stop(now + 0.26);
       }
 
       playExplosion() {
@@ -4397,6 +4460,10 @@
         this.versusResultsCache = null;
         this.versusSyncBombTarget = null;
         this.onVersusFinished = null;
+        this.versusItemsEnabled = true;
+        this.items = [];
+        this.itemSpawnTimer = 0;
+        this.itemSeq = 0;
 
         // 決着時「WIPEOUT」フィニッシュ演出管理（ソロ乱闘＆オンライン対戦共通）
         this.wipeout = {
@@ -4653,6 +4720,7 @@
         this.particles = [];
         this.shockwaves = [];
         this.floatingTexts = [];
+        this.items = [];
         this.hitstop = 0;
         this.slowmoTimer = 0;
         this.shakePower = 0;
@@ -4806,6 +4874,7 @@
         this.versusMatchEnded = false;
         this.versusPendingKo = null;
         this.versusEventQueue = [];
+        this.items = [];
         this.resetWipeout();
         this.bgm.setDucking(false);
         document.getElementById('hud').classList.remove('active');
@@ -4840,6 +4909,10 @@
         this.versusElimOrder = [];
         this.versusMatchEnded = false;
         this.versusResultsCache = null;
+        this.versusItemsEnabled = meta ? (meta.itemsEnabled !== false) : true;
+        this.items = [];
+        this.itemSeq = 0;
+        this.itemSpawnTimer = 5.0;
 
         this.bgm.ensureStarted();
         this.bgm.setDucking(false);
@@ -4938,6 +5011,7 @@
           f.maxCombo = 0;
           f.maxSpeed = 0;
           f.elimOrder = 0;
+          f.hasFakeDrop = false;
           f.targetX = f.x;
           f.targetY = f.y;
           this.fighters.push(f);
@@ -4982,8 +5056,16 @@
             vy: Math.round(this.bomb.vy),
             speed: Math.round(this.bomb.speed),
             targetId: this.bomb.targetId || '',
-            hitCount: this.bomb.hitCount || 0
+            hitCount: this.bomb.hitCount || 0,
+            fdArmed: !!this.bomb.fakeDropArmed,
+            fdTimer: Math.round((this.bomb.fakeDropTimer || 0) * 100) / 100
           } : null,
+          items: this.items.length ? this.items.map(it => ({
+            id: it.id,
+            type: it.type,
+            x: Math.round(it.x),
+            y: Math.round(it.y)
+          })) : null,
           fighters: this.fighters.map(f => ({
             id: f.id,
             x: Math.round(f.x * 10) / 10,
@@ -4998,7 +5080,8 @@
             combo: f.combo || 0,
             maxCombo: f.maxCombo || 0,
             maxSpeed: f.maxSpeed || 0,
-            elimOrder: f.elimOrder || 0
+            elimOrder: f.elimOrder || 0,
+            hasFd: !!f.hasFakeDrop
           })),
           eventSeq: this.versusEventSeq,
           events: this.versusEventQueue.length ? this.versusEventQueue : null
@@ -5075,7 +5158,18 @@
           f.maxCombo = Number(sf.maxCombo || 0);
           f.maxSpeed = Number(sf.maxSpeed || 0);
           f.elimOrder = Number(sf.elimOrder || 0);
+          f.hasFakeDrop = !!sf.hasFd;
         });
+
+        // フィールド上のアイテム同期
+        const itemList = Array.isArray(st.items) ? st.items : (st.items ? Object.values(st.items) : []);
+        this.items = itemList.map(it => ({
+          id: it.id,
+          type: it.type || 'fake_drop',
+          x: Number(it.x || 0),
+          y: Number(it.y || 0),
+          radius: 19
+        }));
 
         // 自分が脱落したら観戦バナー表示
         const aliveCnt = this.fighters.filter(f => f.alive).length;
@@ -5102,6 +5196,8 @@
               radius: 15,
               targetId: sb.targetId,
               hitCount: Number(sb.hitCount || 0),
+              fakeDropArmed: !!sb.fdArmed,
+              fakeDropTimer: Number(sb.fdTimer || 0),
               trail: [],
               turnRate: 5.5,
               curveBoostTimer: 0
@@ -5116,6 +5212,8 @@
             this.bomb.speed = sb.speed;
             this.bomb.targetId = sb.targetId;
             this.bomb.hitCount = Number(sb.hitCount || 0);
+            this.bomb.fakeDropArmed = !!sb.fdArmed;
+            this.bomb.fakeDropTimer = Number(sb.fdTimer || 0);
             if (targetChanged || hitChanged) {
               // パリィで跳ね返った瞬間はズレを即解消
               this.bomb.x = sb.x;
@@ -5183,6 +5281,20 @@
           this.spawnParticles(ev.x, ev.y, 44, ev.color || '#ff006e', 500);
           this.spawnParticles(ev.x, ev.y, 24, '#ffea00', 360);
           this.addFloatingText(ev.x, ev.y - 22, 'K.O.!', '#ff2a55', 30);
+        } else if (ev.type === 'item_pickup') {
+          this.sfx.playItemPickup();
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 95, alpha: 0.9, color: '#c084fc' });
+          this.spawnParticles(ev.x, ev.y, 18, '#c084fc', 260);
+          this.addFloatingText(ev.x, ev.y - 28, 'FAKE DROP GET!', '#e879f9', 16);
+        } else if (ev.type === 'fake_drop') {
+          this.sfx.playFakeDrop();
+          this.shakePower = 11;
+          this.flashAlpha = 0.16;
+          this.flashColor = '#a855f7';
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 12, maxRadius: 155, alpha: 1, color: '#c084fc' });
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 8, maxRadius: 95, alpha: 0.9, color: '#00f0ff' });
+          this.spawnParticles(ev.x, ev.y, 24, '#c084fc', 320);
+          this.addFloatingText(ev.x, ev.y - 34, 'FAKE DROP!!', '#e879f9', 22);
         } else if (ev.type === 'wipeout') {
           document.getElementById('spectateBanner').classList.remove('active');
           this.triggerWipeout(
@@ -5254,6 +5366,7 @@
         this.particles = [];
         this.shockwaves = [];
         this.floatingTexts = [];
+        this.items = [];
         this.hitstop = 0;
         this.slowmoTimer = 0;
         this.shakePower = 0;
@@ -5513,6 +5626,9 @@
           targetId: target ? target.id : null,
           lastHitterId: null,
           hitCount: 0,
+          fakeDropArmed: false,
+          fakeDropTimer: 0,
+          fakeDropOwnerId: null,
           trail: [],
           turnRate: 5.5,
           curveBoostTimer: 0
@@ -5527,7 +5643,8 @@
 
       getSpeedKmh() {
         if (!this.bomb) return 0;
-        return Math.round(this.bomb.speed * 0.36);
+        const mult = (this.bomb.fakeDropTimer > 0) ? 0.1 : 1.0;
+        return Math.round(this.bomb.speed * mult * 0.36);
       }
 
       getBombColor(kmh) {
@@ -5692,6 +5809,14 @@
         b.targetId = nextTarget ? nextTarget.id : fighter.id;
         b.lastHitterId = fighter.id;
         b.hitCount = (b.hitCount || 0) + 1;
+        b.fakeDropTimer = 0;
+        b.fakeDropArmed = false;
+        b.fakeDropOwnerId = null;
+        if (this.mode === 'versus' && fighter.hasFakeDrop) {
+          fighter.hasFakeDrop = false;
+          b.fakeDropArmed = true;
+          b.fakeDropOwnerId = fighter.id;
+        }
 
         let launchAngle;
         if ((fighter.isPlayer || fighter.isHuman) && isJust) {
@@ -6220,8 +6345,10 @@
               b.vx = Math.cos(newAngle) * b.speed;
               b.vy = Math.sin(newAngle) * b.speed;
             }
-            b.x += (b.vx || 0) * dt;
-            b.y += (b.vy || 0) * dt;
+            const cSpeedMult = (b.fakeDropTimer > 0) ? 0.1 : 1.0;
+            if (b.fakeDropTimer > 0) b.fakeDropTimer = Math.max(0, b.fakeDropTimer - dt);
+            b.x += (b.vx || 0) * cSpeedMult * dt;
+            b.y += (b.vy || 0) * cSpeedMult * dt;
             const bm = b.radius + 8;
             if (b.x < bm) { b.x = bm; b.vx = Math.abs(b.vx); }
             if (b.x > this.arenaW - bm) { b.x = this.arenaW - bm; b.vx = -Math.abs(b.vx); }
@@ -6387,8 +6514,9 @@
           this.updateBomb(dt);
         }
 
-        // オンライン対戦ホスト：約20Hzで状態同期
+        // オンライン対戦ホスト：アイテム出現・拾得管理 ＆ 約20Hz状態同期
         if (this.mode === 'versus' && this.versusRole === 'host' && !this.versusMatchEnded) {
+          this.updateVersusItems(dt);
           this.broadcastVersusState(false);
         }
 
@@ -6537,6 +6665,72 @@
         this.moveFighter(cpu, dt);
       }
 
+      updateVersusItems(dt) {
+        if (!this.versusItemsEnabled || this.countdownRemaining > 0 || !this.bomb) return;
+
+        // スポーンタイマー進行（最大同時2個）
+        this.itemSpawnTimer -= dt;
+        if (this.itemSpawnTimer <= 0) {
+          if (this.items.length < 2) {
+            const padX = 150;
+            const padY = 120;
+            let bestX = this.arenaW / 2;
+            let bestY = this.arenaH / 2;
+            for (let attempt = 0; attempt < 12; attempt++) {
+              const cx = padX + Math.random() * (this.arenaW - padX * 2);
+              const cy = padY + Math.random() * (this.arenaH - padY * 2);
+              const tooClose = this.fighters.some(f => f.alive && Math.hypot(f.x - cx, f.y - cy) < 110) ||
+                               this.items.some(it => Math.hypot(it.x - cx, it.y - cy) < 120);
+              if (!tooClose) {
+                bestX = cx;
+                bestY = cy;
+                break;
+              }
+            }
+            this.itemSeq++;
+            this.items.push({
+              id: this.itemSeq,
+              type: 'fake_drop',
+              x: bestX,
+              y: bestY,
+              radius: 19,
+              life: 18
+            });
+            this.broadcastVersusState(true);
+          }
+          this.itemSpawnTimer = 7.5 + Math.random() * 4.5;
+        }
+
+        // 寿命更新＆拾得判定
+        let changed = false;
+        for (let i = this.items.length - 1; i >= 0; i--) {
+          const it = this.items[i];
+          it.life -= dt;
+          if (it.life <= 0) {
+            this.items.splice(i, 1);
+            changed = true;
+            continue;
+          }
+          for (const f of this.fighters) {
+            if (!f.alive || f.hasFakeDrop) continue;
+            if (Math.hypot(f.x - it.x, f.y - it.y) <= f.radius + it.radius + 8) {
+              f.hasFakeDrop = true;
+              this.items.splice(i, 1);
+              changed = true;
+              this.sfx.playItemPickup();
+              this.shockwaves.push({ x: it.x, y: it.y, radius: 10, maxRadius: 95, alpha: 0.9, color: '#c084fc' });
+              this.spawnParticles(it.x, it.y, 18, '#c084fc', 260);
+              this.addFloatingText(it.x, it.y - 28, 'FAKE DROP GET!', '#e879f9', 16);
+              this.emitVersusEvent({ type: 'item_pickup', actorId: f.id, x: it.x, y: it.y });
+              break;
+            }
+          }
+        }
+        if (changed) {
+          this.broadcastVersusState(true);
+        }
+      }
+
       updateBomb(dt) {
         const b = this.bomb;
         let target = this.fighters.find(f => f.id === b.targetId && f.alive);
@@ -6564,8 +6758,35 @@
           b.vy = Math.sin(newAngle) * b.speed;
         }
 
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
+        // FAKE DROP 直前ブレーキ発動チェック（ターゲットのパリィ範囲直前で 速度1/10・0.4秒間）
+        if (b.fakeDropArmed && target && target.alive && target.id !== b.fakeDropOwnerId) {
+          const distToTarget = Math.hypot(target.x - b.x, target.y - b.y);
+          const triggerDist = target.parryRadius + b.radius + 54;
+          if (distToTarget <= triggerDist) {
+            b.fakeDropArmed = false;
+            b.fakeDropTimer = 0.4;
+            this.sfx.playFakeDrop();
+            this.shakePower = 11;
+            this.flashAlpha = 0.16;
+            this.flashColor = '#a855f7';
+            this.shockwaves.push({ x: b.x, y: b.y, radius: 12, maxRadius: 155, alpha: 1, color: '#c084fc' });
+            this.shockwaves.push({ x: b.x, y: b.y, radius: 8, maxRadius: 95, alpha: 0.9, color: '#00f0ff' });
+            this.spawnParticles(b.x, b.y, 24, '#c084fc', 320);
+            this.addFloatingText(b.x, b.y - 34, 'FAKE DROP!!', '#e879f9', 22);
+            if (this.mode === 'versus' && this.versusRole === 'host') {
+              this.emitVersusEvent({ type: 'fake_drop', x: b.x, y: b.y, targetId: target.id });
+              this.broadcastVersusState(true);
+            }
+          }
+        }
+
+        const speedMult = (b.fakeDropTimer > 0) ? 0.1 : 1.0;
+        if (b.fakeDropTimer > 0) {
+          b.fakeDropTimer = Math.max(0, b.fakeDropTimer - dt);
+        }
+
+        b.x += b.vx * speedMult * dt;
+        b.y += b.vy * speedMult * dt;
 
         // 壁反射
         const m = b.radius + 8;
@@ -6736,6 +6957,11 @@
             ctx.stroke();
           }
           ctx.restore();
+        }
+
+        // フィールドアイテム描画（FAKE DROP）
+        if (this.items.length > 0) {
+          this.drawItems(ctx);
         }
 
         // ファイター描画
@@ -7282,15 +7508,107 @@
           : 'rgba(255, 255, 255, 0.9)';
         ctx.fillText(displayLabel, f.x, f.y - f.radius - 10);
 
+        // FAKE DROP 所持インジケーター（紫リング＋ラベル）
+        if (f.hasFakeDrop) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius + 7, 0, Math.PI * 2);
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = '#e879f9';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '900 10px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f0abfc';
+          ctx.fillText('⚡FAKE DROP', f.x, f.y + f.radius + 16);
+          ctx.restore();
+        }
+
         ctx.restore();
+      }
+
+      drawItems(ctx) {
+        const useShadow = !this.isMobilePerf;
+        for (const it of this.items) {
+          const pulse = 1 + Math.sin(this.bgTime * 7 + (it.id || 0)) * 0.1;
+          const r = (it.radius || 19) * pulse;
+          ctx.save();
+          ctx.translate(it.x, it.y);
+
+          // 外周の回転破線リング
+          ctx.save();
+          ctx.rotate(this.bgTime * 2.4);
+          ctx.beginPath();
+          ctx.arc(0, 0, r + 7, 0, Math.PI * 2);
+          ctx.setLineDash([7, 6]);
+          ctx.strokeStyle = 'rgba(232, 121, 249, 0.8)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+
+          // ひし形エネルギーコア
+          ctx.save();
+          ctx.rotate(Math.PI / 4);
+          if (useShadow) {
+            ctx.shadowColor = '#c084fc';
+            ctx.shadowBlur = 18;
+          }
+          ctx.fillStyle = 'rgba(168, 85, 247, 0.35)';
+          ctx.strokeStyle = '#f0abfc';
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
+          ctx.strokeRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
+          ctx.restore();
+
+          // 中央のブレーキ二重線アイコン (||)
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-5, -7, 3.5, 14);
+          ctx.fillRect(1.5, -7, 3.5, 14);
+
+          // ラベル
+          ctx.font = '900 10px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f5d0fe';
+          ctx.fillText('FAKE DROP', 0, r + 19);
+          ctx.restore();
+        }
       }
 
       drawBomb(ctx, b) {
         const kmh = this.getSpeedKmh();
-        const col = this.getBombColor(kmh);
+        const isBraking = b.fakeDropTimer > 0;
+        const col = isBraking ? '#c084fc' : this.getBombColor(kmh);
 
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
+
+        // FAKE DROP 発動中（急ブレーキ中）の二重ブレーキリング演出
+        if (isBraking) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius + 14 + Math.sin(this.bgTime * 40) * 3, 0, Math.PI * 2);
+          ctx.strokeStyle = '#e879f9';
+          ctx.lineWidth = 3.5;
+          ctx.setLineDash([8, 6]);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius + 7, 0, Math.PI * 2);
+          ctx.strokeStyle = '#00f0ff';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([]);
+          ctx.stroke();
+          ctx.restore();
+        } else if (b.fakeDropArmed) {
+          // 装填済みボムのほのかな紫オーラ
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius + 6, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(232, 121, 249, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
 
         // 残像トレイル
         for (let i = 0; i < b.trail.length; i++) {
@@ -7789,6 +8107,8 @@
       const lobbyMaxPlayers = document.getElementById('lobbyMaxPlayers');
       const lobbyFillBots = document.getElementById('lobbyFillBots');
       const lobbyFillBotsLabel = document.getElementById('lobbyFillBotsLabel');
+      const lobbyItemsEnabled = document.getElementById('lobbyItemsEnabled');
+      const lobbyItemsLabel = document.getElementById('lobbyItemsLabel');
       const lobbyCountText = document.getElementById('lobbyCountText');
       const lobbyPlayerList = document.getElementById('lobbyPlayerList');
       const lobbyStatus = document.getElementById('lobbyStatus');
@@ -7825,6 +8145,7 @@
 
         const maxP = Math.max(2, Math.min(10, Number(meta.maxPlayers || 4)));
         const fillBots = !!meta.fillBots;
+        const itemsOn = meta.itemsEnabled !== false;
 
         if (versus.isHost) {
           lobbyHostSettings.style.display = 'block';
@@ -7833,12 +8154,14 @@
           lobbyMaxPlayers.value = String(maxP);
           lobbyFillBots.checked = fillBots;
           lobbyFillBotsLabel.textContent = fillBots ? 'ON（空き枠をBOTで埋める）' : 'OFF（実プレイヤーのみ）';
+          lobbyItemsEnabled.checked = itemsOn;
+          lobbyItemsLabel.textContent = itemsOn ? 'ON（FAKE DROP出現）' : 'OFF';
         } else {
           lobbyHostSettings.style.display = 'none';
           lobbyClientSettingsInfo.style.display = 'block';
           btnStartVersusMatch.style.display = 'none';
           lobbyClientSettingsInfo.innerHTML =
-            `最大人数: <strong>${maxP}人</strong> ／ BOT埋め: <strong>${fillBots ? 'ON' : 'OFF'}</strong> — ホストの試合開始を待機中...`;
+            `最大人数: <strong>${maxP}人</strong> ／ BOT埋め: <strong>${fillBots ? 'ON' : 'OFF'}</strong> ／ アイテム: <strong>${itemsOn ? 'ON' : 'OFF'}</strong> — ホストの試合開始を待機中...`;
         }
 
         const realList = Object.values(playersMap || {}).sort((a, b) =>
@@ -8076,6 +8399,9 @@
       });
       lobbyFillBots.addEventListener('change', () => {
         versus.updateHostSettings({ fillBots: lobbyFillBots.checked });
+      });
+      lobbyItemsEnabled.addEventListener('change', () => {
+        versus.updateHostSettings({ itemsEnabled: lobbyItemsEnabled.checked });
       });
 
       // ホスト：試合開始
