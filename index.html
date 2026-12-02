@@ -2935,7 +2935,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.0</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.1</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -3897,7 +3897,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.0';
+    const APP_VERSION = 'v5.2.1';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -11336,27 +11336,41 @@
             { type: 'wide_parry',   title: '5/11 WIDE PARRY (バフ系)',   desc: `【WIDE PARRY】を拾うと8秒間パリィ範囲が1.4倍！広がった枠で ${kh.pr} パリィしよう！`, autoParry: true },
             { type: 'barrier',      title: '6/11 BARRIER (バフ系)',      desc: `【BARRIER】を拾うと1回だけ直撃を自動パリィ！拾った後、あえてボムに当たってみよう！`, autoParry: true },
             { type: 'zero_cd',      title: '7/11 ZERO CD (バフ系)',      desc: `【ZERO CD】を拾うと8秒間空振りCDゼロ！範囲外で ${kh.pr} を空振りしても硬直なしを確認＆ボムを弾こう！`, autoParry: true },
-            { type: 'target_swap',  title: '8/11 TARGET SWAP (即時)',    desc: `ボムが自分を狙っている時に【TARGET SWAP】を拾うと、ターゲットを敵へ強制押し付け！拾ってみよう！`, autoParry: false, spawnNow: true },
-            { type: 'double_bomb',  title: '9/11 DOUBLE BOMB (即時)',    desc: `【DOUBLE BOMB】を拾うとボムが2個に増殖！飛んでくるボムを ${kh.pr} で弾き返そう！`, autoParry: true, spawnNow: true },
+            { type: 'target_swap',  title: '8/11 TARGET SWAP (即時)',    desc: `ボムが自分を狙っている時に手前の【TARGET SWAP】を拾うと、ターゲットを敵へ強制押し付け！拾ってみよう！`, autoParry: false, spawnNow: true, nearPlayer: true },
+            { type: 'double_bomb',  title: '9/11 DOUBLE BOMB (即時)',    desc: `手前の【DOUBLE BOMB】を拾うとボムが2個に増殖！飛んでくるボムを ${kh.pr} で弾き返そう！`, autoParry: true, spawnNow: true, nearPlayer: true },
             { type: 'team_barrier', title: '10/11 TEAM BARRIER (チーム)', desc: `【TEAM BARRIER】を拾うと味方全員に6秒バリア付与！拾ってから ${kh.pr} でボムを弾こう！`, autoParry: true, teamSetup: true },
-            { type: 'sync_target',  title: '11/11 SYNC TARGET (チーム)',  desc: `【SYNC TARGET】を拾うと稼働中の全ボムが敵1人へ集中砲火！拾って一斉攻撃を見よう！`, autoParry: false, teamSetup: true, spawnTwo: true }
+            { type: 'sync_target',  title: '11/11 SYNC TARGET (チーム)',  desc: `【SYNC TARGET】を拾うと稼働中の全ボムが敵1人へ集中砲火！拾って一斉攻撃を見よう！`, autoParry: false, teamSetup: true, spawnTwo: true, nearPlayer: true }
           ];
           const cfg = itemSteps[Math.max(0, Math.min(itemSteps.length - 1, step - 1))];
           titleEl.textContent = `ITEM ${cfg.title}`;
           descEl.textContent = cfg.desc;
 
           if (cfg.teamSetup) {
-            const ally = makeDummy({ id: 'tut_ally', name: 'ALLY', x: cx - 120, y: Math.max(120, cy - 165), color: '#00d2ff', team: 1, tutAutoParry: true });
+            const allyPos = isPortraitArena
+              ? { x: Math.max(84, cx - 155), y: Math.min(this.arenaH - 170, startPos.y - 36) }
+              : { x: Math.max(110, startPos.x + 18), y: Math.max(115, cy - 185) };
+            const ally = makeDummy({ id: 'tut_ally', name: 'ALLY', x: allyPos.x, y: allyPos.y, color: '#00d2ff', team: 1, tutAutoParry: false });
             const enemy = makeDummy({ id: 'tut_enemy', name: 'ENEMY', x: oppPos.x, y: oppPos.y, color: '#ff2a55', team: 0, tutAutoParry: cfg.autoParry });
             this.fighters.push(ally, enemy);
           } else {
             this.fighters.push(makeDummy({ id: 'tut_dummy', name: 'TARGET', x: oppPos.x, y: oppPos.y, color: '#ff006e', tutAutoParry: cfg.autoParry }));
           }
-          this.items.push({ id: step, type: cfg.type, x: cx, y: cy, radius: 22, life: 99, spawnAnim: 0.4 });
+
+          const itemX = cfg.nearPlayer ? (startPos.x + (cx - startPos.x) * 0.38) : cx;
+          const itemY = cfg.nearPlayer ? (startPos.y + (cy - startPos.y) * 0.38) : cy;
+          this.tutorial.itemSpawnInfo = {
+            id: step,
+            type: cfg.type,
+            x: itemX,
+            y: itemY,
+            spawnNow: !!cfg.spawnNow,
+            spawnTwo: !!cfg.spawnTwo
+          };
+          this.items.push({ id: step, type: cfg.type, x: itemX, y: itemY, radius: 22, life: 99, spawnAnim: 0.4 });
           if (cfg.spawnNow) {
-            this.spawnTutorialBomb(170);
-          } else if (cfg.spawnTwo) {
             this.spawnTutorialBomb(165);
+          } else if (cfg.spawnTwo) {
+            this.spawnTutorialBomb(160);
             this.spawnExtraBomb(this.player.id);
           }
         } else if (course === 'team') {
@@ -11416,10 +11430,13 @@
 
       spawnTutorialBomb(speed) {
         if (!this.player) return;
-        const dummy = this.fighters.find(f => !f.isPlayer);
-        const startX = dummy ? dummy.x - 36 : this.arenaW * 0.78;
-        const startY = dummy ? dummy.y : this.arenaH / 2;
-        const angle = Math.atan2(this.player.y - startY, this.player.x - startX);
+        const dummy = this.fighters.find(f => !f.isPlayer && (!this.isTeamBattle() || !this.isSameTeam(f, this.player)))
+          || this.fighters.find(f => !f.isPlayer);
+        const baseX = dummy ? dummy.x : this.arenaW * 0.78;
+        const baseY = dummy ? dummy.y : this.arenaH / 2;
+        const angle = Math.atan2(this.player.y - baseY, this.player.x - baseX);
+        const startX = baseX + Math.cos(angle) * 36;
+        const startY = baseY + Math.sin(angle) * 36;
         this.bomb = {
           x: startX,
           y: startY,
@@ -11429,11 +11446,30 @@
           radius: 15,
           targetId: this.player.id,
           lastHitterId: dummy ? dummy.id : null,
+          lastHitterTeam: dummy && typeof dummy.team === 'number' ? dummy.team : -1,
           trail: [],
           turnRate: 4.2,
           curveBoostTimer: 0
         };
         this.sfx.playTargetSwitch();
+      }
+
+      respawnTutorialItemIfNeeded(forceReset = false) {
+        if (!this.tutorial || !this.tutorial.active || this.tutorial.course !== 'items' || this.tutorial.stepCleared) return;
+        const info = this.tutorial.itemSpawnInfo;
+        if (!info) return;
+        if (forceReset && this.player) {
+          this.player.heldItem = null;
+          this.player.wideParryTimer = 0;
+          this.player.barrierTimer = 0;
+          this.player.zeroCdTimer = 0;
+          this.tutorial.itemPicked = false;
+        }
+        if (this.items.length === 0) {
+          this.items.push({ id: info.id, type: info.type, x: info.x, y: info.y, radius: 22, life: 99, spawnAnim: 0.45 });
+          const def = VERSUS_ITEMS[info.type];
+          this.shockwaves.push({ x: info.x, y: info.y, radius: 8, maxRadius: 90, alpha: 0.9, color: def ? def.color : '#00f0ff' });
+        }
       }
 
       finishTutorial() {
@@ -12138,6 +12174,15 @@
             this.flashColor = '#ff2a55';
             this.spawnParticles(victim.x, victim.y, 18, '#ff7b9c', 260);
             this.bombs = [];
+            if (this.tutorial.course === 'items' && !this.tutorial.stepCleared) {
+              this.respawnTutorialItemIfNeeded(true);
+              const info = this.tutorial.itemSpawnInfo;
+              if (info && (info.spawnNow || info.spawnTwo)) {
+                this.tutorial.respawnTimer = 0.9;
+              }
+              this.addFloatingText(victim.x, victim.y - 36, 'ドンマイ！アイテムが復活したよ！もう一回！', '#ffea00', 16);
+              return;
+            }
             this.tutorial.respawnTimer = 0.85;
             const retryMsg = (this.tutorial.course === 'basic' && this.tutorial.step === 3)
               ? 'ドンマイ！金破線に入ったらすぐ押そう！'
@@ -12165,11 +12210,14 @@
             } else {
               this.bombs = [];
             }
-            // TARGET SWAP / SYNC TARGET のように敵へ命中したらステップクリアにする
-            if (!this.tutorial.stepCleared && this.tutorial.course === 'items' && (this.tutorial.step === 8 || this.tutorial.step === 11)) {
+            // TARGET SWAP / SYNC TARGET：必ずアイテムを拾った後に敵へ命中した場合のみクリア！
+            if (!this.tutorial.stepCleared && this.tutorial.course === 'items' && this.tutorial.itemPicked && (this.tutorial.step === 8 || this.tutorial.step === 11)) {
               const msg = this.tutorial.step === 8 ? 'TARGET SWAP!! CLEAR!' : 'SYNC TARGET!! ALL ITEMS CLEAR!';
               const nextD = this.tutorial.step === 8 ? '押し付け成功！次はボムが増殖する DOUBLE BOMB だ！' : '全11アイテム制覇おめでとう！「完了」で戻ろう！';
               this.completeTutorialStep(msg, nextD, 1.3, true);
+            } else if (!this.tutorial.stepCleared && this.bombs.length === 0) {
+              // まだ未クリアなのにボムが全滅したら自動で再発射
+              this.tutorial.respawnTimer = 0.75;
             }
             return;
           }
@@ -13430,10 +13478,33 @@
               this.setupTutorialStep(this.tutorial.step + 1);
             }
           }
+          // アイテムチュートリアル：バフ系アイテムの効果が切れたのに未クリアならアイテムを自動復活
+          if (tc === 'items' && !this.tutorial.stepCleared && this.tutorial.itemPicked && this.player) {
+            const st = this.tutorial.step;
+            const expired =
+              (st === 5 && this.player.wideParryTimer <= 0) ||
+              (st === 7 && this.player.zeroCdTimer <= 0) ||
+              (st === 10 && this.player.barrierTimer <= 0);
+            if (expired) {
+              this.bombs = [];
+              this.respawnTutorialItemIfNeeded(true);
+              this.addFloatingText(this.player.x, this.player.y - 36, '時間切れ！アイテム復活！', '#ffea00', 16);
+            }
+          }
           if (this.tutorial.respawnTimer > 0) {
             this.tutorial.respawnTimer -= rawDt;
             if (this.tutorial.respawnTimer <= 0) {
-              this.spawnTutorialBomb(this.tutorial.step === 3 ? 205 : 195);
+              if (tc === 'items' && this.tutorial.itemSpawnInfo) {
+                const info = this.tutorial.itemSpawnInfo;
+                if (info.spawnTwo) {
+                  this.spawnTutorialBomb(160);
+                  this.spawnExtraBomb(this.player ? this.player.id : null);
+                } else if (info.spawnNow || this.tutorial.itemPicked) {
+                  this.spawnTutorialBomb(165);
+                }
+              } else {
+                this.spawnTutorialBomb(this.tutorial.step === 3 ? 205 : 195);
+              }
             }
           }
         }
