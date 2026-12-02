@@ -1704,7 +1704,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.3.1</div>
+  <div id="appVersionBadge" class="font-cyber">v2.3.2</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -2075,7 +2075,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.3.1';
+    const APP_VERSION = 'v2.3.2';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -2373,7 +2373,12 @@
         this.config = config;
         this.db = null;
         this.isOnline = false;
+        this.serverTimeOffset = 0;
         this.init();
+      }
+
+      getServerTime() {
+        return Date.now() + (this.serverTimeOffset || 0);
       }
 
       isPlaceholderConfig() {
@@ -2408,6 +2413,12 @@
             } else {
               this.setLocalMode(badge, badgeText);
             }
+          });
+
+          const offsetRef = this.db.ref('.info/serverTimeOffset');
+          offsetRef.on('value', (snap) => {
+            const off = Number(snap.val() || 0);
+            if (Number.isFinite(off)) this.serverTimeOffset = off;
           });
         } catch (err) {
           console.warn('Firebase init failed, falling back to LOCAL MODE:', err);
@@ -2495,6 +2506,12 @@
         this.refs = [];
         this.lastInputPushAt = 0;
         this.lastStatePushAt = 0;
+        this.inputInFlight = false;
+        this.inputInFlightSince = 0;
+        this.pendingInput = null;
+        this.stateInFlight = false;
+        this.stateInFlightSince = 0;
+        this.pendingState = null;
         this.localParrySeq = 0;
         this.lastParryHit = false;
         this.lastParryJust = false;
@@ -2867,13 +2884,19 @@
           Math.abs(rMy - (this._prevSentMy || 0)) > 0.12
         );
 
+        // 送信詰まり対策：前回の入力送信がまだ進行中なら通常移動はスキップ（900ms超で強制解除）
+        if (this.inputInFlight && (now - this.inputInFlightSince) > 900) {
+          this.inputInFlight = false;
+        }
+
         if (forceParry) {
           this.localParrySeq++;
           this.lastParryHit = !!(extra && extra.parryHit);
           this.lastParryJust = !!(extra && extra.parryJust);
           this.lastParryHitCount = (extra && typeof extra.hitCount === 'number') ? extra.hitCount : -1;
         } else {
-          const minInterval = moved ? 48 : 260;
+          if (this.inputInFlight) return;
+          const minInterval = moved ? 50 : 260;
           if (now - this.lastInputPushAt < minInterval) return;
         }
 
@@ -2895,21 +2918,73 @@
           parryHit: !!this.lastParryHit,
           parryJust: !!this.lastParryJust,
           parryHitCount: this.lastParryHitCount,
-          ts: Date.now()
+          ts: this.net.getServerTime()
         };
         if (rX !== null) {
           payload.x = rX;
           payload.y = rY;
         }
-        this.net.db.ref(`rooms/${this.roomId}/inputs/${this.myId}`).set(payload).catch(() => {});
+
+        if (this.inputInFlight && forceParry) {
+          // 進行中パケットがあってもパリィ入力は最新を予約して完了直後に即送出
+          this.pendingInput = payload;
+          return;
+        }
+        this._sendInputPayload(payload);
+      }
+
+      _sendInputPayload(payload) {
+        if (!this.roomId || !this.net.db) return;
+        const roomId = this.roomId;
+        this.inputInFlight = true;
+        this.inputInFlightSince = performance.now();
+        const done = () => {
+          this.inputInFlight = false;
+          if (this.pendingInput && this.roomId === roomId) {
+            const next = this.pendingInput;
+            this.pendingInput = null;
+            this._sendInputPayload(next);
+          }
+        };
+        this.net.db.ref(`rooms/${roomId}/inputs/${this.myId}`).set(payload).then(done, done);
       }
 
       pushHostState(stateObj, force = false) {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const now = performance.now();
-        if (!force && now - this.lastStatePushAt < 48) return;
+
+        // 送信詰まり対策：前回の状態送信が完了するまで通常パケットを積み上げない
+        if (this.stateInFlight && (now - this.stateInFlightSince) > 900) {
+          this.stateInFlight = false;
+        }
+        if (this.stateInFlight) {
+          if (force) {
+            // パリィ・K.O.など重要イベントを含む最新状態のみ1件だけ予約保持
+            this.pendingState = stateObj;
+          }
+          return;
+        }
+        if (!force && now - this.lastStatePushAt < 50) return;
+
         this.lastStatePushAt = now;
-        this.net.db.ref(`rooms/${this.roomId}/state`).set(stateObj).catch(() => {});
+        this._sendHostStatePayload(stateObj);
+      }
+
+      _sendHostStatePayload(stateObj) {
+        if (!this.isHost || !this.roomId || !this.net.db) return;
+        const roomId = this.roomId;
+        this.stateInFlight = true;
+        this.stateInFlightSince = performance.now();
+        const done = () => {
+          this.stateInFlight = false;
+          if (this.pendingState && this.isHost && this.roomId === roomId) {
+            const next = this.pendingState;
+            this.pendingState = null;
+            this.lastStatePushAt = performance.now();
+            this._sendHostStatePayload(next);
+          }
+        };
+        this.net.db.ref(`rooms/${roomId}/state`).set(stateObj).then(done, done);
       }
 
       pushHostItems(itemsMap) {
@@ -2940,6 +3015,10 @@
         this.latestState = null;
         this.latestItems = null;
         this.latestResults = null;
+        this.inputInFlight = false;
+        this.pendingInput = null;
+        this.stateInFlight = false;
+        this.pendingState = null;
         this.updateBrowserRoomParam(null);
 
         if (code && this.net.db) {
@@ -5307,7 +5386,7 @@
         // 毎フレームの送信サイズを軽量化（不変のname/color/isBotは送らず、補間用vx/vyを送信）
         const stateObj = {
           matchId: this.versusMatchId,
-          t: Date.now(),
+          t: this.versusMgr.net.getServerTime(),
           countdown: Math.round(this.countdownRemaining * 100) / 100,
           goTimer: Math.round(this.goBannerTimer * 100) / 100,
           aliveCount,
@@ -5366,7 +5445,13 @@
           this.flashColor = '#00ff88';
         }
 
-        // ファイター状態同期（自機はローカル権威移動なので引き戻さない）
+        // サーバー時刻差から片道通信遅延（デッドレコニング補正時間）を算出（最大220msで安全クランプ）
+        const serverNow = (this.versusMgr && this.versusMgr.net) ? this.versusMgr.net.getServerTime() : Date.now();
+        const rawLagSec = st.t ? (serverNow - Number(st.t)) / 1000 : 0.06;
+        const leadSec = Math.max(0, Math.min(0.22, Number.isFinite(rawLagSec) ? rawLagSec : 0.06));
+        const nowPerf = performance.now();
+
+        // ファイター状態同期（自機はローカル権威移動、他機はデッドレコニング予測）
         const list = (Array.isArray(st.fighters) ? st.fighters : Object.values(st.fighters || {})).filter(Boolean);
         const myId = this.versusMgr ? this.versusMgr.myId : 'player';
         list.forEach((sf, idx) => {
@@ -5390,12 +5475,18 @@
             if (sf.id === myId) this.player = f;
           }
           if (sf.name) f.name = sf.name;
-          f.targetX = Number(sf.x || 0);
-          f.targetY = Number(sf.y || 0);
+          const rVx = Number(sf.vx || 0);
+          const rVy = Number(sf.vy || 0);
+          const fMargin = f.radius + 16;
           if (!f.isPlayer) {
-            f.vx = Number(sf.vx || 0);
-            f.vy = Number(sf.vy || 0);
+            f.vx = rVx;
+            f.vy = rVy;
             f.aim = Number(sf.aim || 0);
+            f.targetX = Math.max(fMargin, Math.min(this.arenaW - fMargin, Number(sf.x || 0) + rVx * leadSec));
+            f.targetY = Math.max(fMargin, Math.min(this.arenaH - fMargin, Number(sf.y || 0) + rVy * leadSec));
+          } else {
+            f.targetX = Number(sf.x || 0);
+            f.targetY = Number(sf.y || 0);
           }
           f.alive = !!sf.alive;
           // 自機クールダウンはローカル先行表示と自然に同期
@@ -5432,50 +5523,90 @@
           specEl.classList.remove('active');
         }
 
-        // ボム同期（メインボム＋DOUBLE BOMB用エクストラボム）
+        // ボム同期（デッドレコニング予測＋パリィ先行予測の保護ウィンドウ付き）
+        const predictBombPos = (sb) => {
+          const bRad = 15;
+          const bm = bRad + 8;
+          const mult = Number(sb.fdTimer || 0) > 0 ? 0.1 : 1.0;
+          let px = Number(sb.x || 0) + Number(sb.vx || 0) * mult * leadSec;
+          let py = Number(sb.y || 0) + Number(sb.vy || 0) * mult * leadSec;
+          let pvx = Number(sb.vx || 0);
+          let pvy = Number(sb.vy || 0);
+          if (px < bm) { px = bm + (bm - px); pvx = Math.abs(pvx); }
+          if (px > this.arenaW - bm) { px = (this.arenaW - bm) - (px - (this.arenaW - bm)); pvx = -Math.abs(pvx); }
+          if (py < bm) { py = bm + (bm - py); pvy = Math.abs(pvy); }
+          if (py > this.arenaH - bm) { py = (this.arenaH - bm) - (py - (this.arenaH - bm)); pvy = -Math.abs(pvy); }
+          px = Math.max(bm, Math.min(this.arenaW - bm, px));
+          py = Math.max(bm, Math.min(this.arenaH - bm, py));
+          return { px, py, pvx, pvy };
+        };
+
         const syncOneBomb = (cur, sb) => {
           if (!sb) return null;
+          const sbHit = Number(sb.hitCount || 0);
+          const { px, py, pvx, pvy } = predictBombPos(sb);
+
           if (!cur) {
             return {
-              x: sb.x,
-              y: sb.y,
-              targetX: sb.x,
-              targetY: sb.y,
-              vx: sb.vx,
-              vy: sb.vy,
+              x: px,
+              y: py,
+              targetX: px,
+              targetY: py,
+              vx: pvx,
+              vy: pvy,
               speed: sb.speed,
               radius: 15,
               targetId: sb.targetId,
-              hitCount: Number(sb.hitCount || 0),
+              hitCount: sbHit,
               fakeDropArmed: !!sb.fdArmed,
-              fakeDropTimer: Number(sb.fdTimer || 0),
+              fakeDropTimer: Math.max(0, Number(sb.fdTimer || 0) - leadSec),
               stealthActive: !!sb.st,
               overdriveActive: !!sb.od,
               blinkTimer: sb.bl ? 0.08 : 0,
+              localParryGuardUntil: 0,
+              localParryGuardHitCount: -1,
               trail: [],
               turnRate: 5.5,
               curveBoostTimer: 0
             };
           }
+
+          // パリィ先行予測の保護ウィンドウ：ホストにパリィが届く前の古い hitCount による引き戻しを無視
+          const guardActive = (cur.localParryGuardUntil || 0) > nowPerf;
+          if (guardActive && sbHit <= (cur.localParryGuardHitCount ?? -1)) {
+            return cur;
+          }
+          // ホスト側で新しい打数が確定したら保護ウィンドウを解除
+          if (sbHit > (cur.localParryGuardHitCount ?? -1)) {
+            cur.localParryGuardUntil = 0;
+          }
+
           const targetChanged = cur.targetId !== sb.targetId;
-          const hitChanged = Number(sb.hitCount || 0) !== (cur.hitCount || 0);
-          const jumped = Math.hypot(sb.x - cur.x, sb.y - cur.y) > 190;
-          cur.targetX = sb.x;
-          cur.targetY = sb.y;
-          cur.vx = sb.vx;
-          cur.vy = sb.vy;
+          const hitChanged = sbHit !== (cur.hitCount || 0);
+          const jumped = Math.hypot(px - cur.x, py - cur.y) > 240;
+
+          cur.targetX = px;
+          cur.targetY = py;
+          cur.vx = pvx;
+          cur.vy = pvy;
           cur.speed = sb.speed;
           cur.targetId = sb.targetId;
-          cur.hitCount = Number(sb.hitCount || 0);
+          cur.hitCount = sbHit;
           cur.fakeDropArmed = !!sb.fdArmed;
-          cur.fakeDropTimer = Number(sb.fdTimer || 0);
+          cur.fakeDropTimer = Math.max(0, Number(sb.fdTimer || 0) - leadSec);
           cur.stealthActive = !!sb.st;
           cur.overdriveActive = !!sb.od;
           cur.blinkTimer = sb.bl ? 0.08 : 0;
-          if (targetChanged || hitChanged || jumped) {
-            cur.x = sb.x;
-            cur.y = sb.y;
-            if (jumped) cur.trail = [];
+
+          if (jumped) {
+            // BLINKワープなど大幅な位置変化時のみ即スナップ
+            cur.x = px;
+            cur.y = py;
+            cur.trail = [];
+          } else if (targetChanged || hitChanged) {
+            // パリィ確定直後はワープ感を抑えつつ素早く合流（半分寄せて残りは補間）
+            cur.x += (px - cur.x) * 0.55;
+            cur.y += (py - cur.y) * 0.55;
           }
           return cur;
         };
@@ -6039,13 +6170,17 @@
             });
             this.spawnParticles(hitBomb.x, hitBomb.y, parryJust ? 28 : 14, parryJust ? '#ffea00' : this.getBombColor(kmh), parryJust ? 440 : 280);
             this.addFloatingText(this.player.x, this.player.y - 38, parryJust ? 'JUST PARRY!!' : 'PARRY!', parryJust ? '#ffea00' : this.player.color, parryJust ? 21 : 15);
-            // ホスト確定までの間、手元でもボムが跳ね返ったように先行予測
+            // ホスト確定までの間、手元でもボムが跳ね返ったように先行予測＋280ms保護ウィンドウで引き戻し防止
             const boost = parryJust ? 115 : 68;
             hitBomb.speed = Math.min(1650, hitBomb.speed + boost);
             hitBomb.vx = Math.cos(aim) * hitBomb.speed;
             hitBomb.vy = Math.sin(aim) * hitBomb.speed;
             hitBomb.targetId = '';
+            hitBomb.targetX = hitBomb.x;
+            hitBomb.targetY = hitBomb.y;
             hitBomb.fakeDropTimer = 0;
+            hitBomb.localParryGuardUntil = performance.now() + 280;
+            hitBomb.localParryGuardHitCount = curHitCount;
           } else {
             if (this.player.zeroCdTimer > 0) {
               this.player.cooldown = 0;
@@ -6719,15 +6854,18 @@
             }
           }
 
-          // 他ファイターは受信速度で先行移動しつつホスト座標へ滑らか補間
-          const lerpOther = Math.min(1, dt * 14);
+          // 他ファイターは予測目標座標も毎フレーム継続移動させながら滑らかに合流（引き戻し防止）
+          const lerpOther = Math.min(1, dt * 12);
           for (const f of this.fighters) {
             if (f.parryFlash > 0) f.parryFlash = Math.max(0, f.parryFlash - dt);
             if (!f.isPlayer && f.alive) {
               this.moveFighter(f, dt);
               if (typeof f.targetX === 'number') {
+                const fm = f.radius + 16;
+                f.targetX = Math.max(fm, Math.min(this.arenaW - fm, f.targetX + (f.vx || 0) * dt));
+                f.targetY = Math.max(fm, Math.min(this.arenaH - fm, f.targetY + (f.vy || 0) * dt));
                 const err = Math.hypot(f.targetX - f.x, f.targetY - f.y);
-                if (err > 150) {
+                if (err > 200) {
                   f.x = f.targetX;
                   f.y = f.targetY;
                 } else {
@@ -6768,12 +6906,20 @@
             if (b.y > this.arenaH - bm) { b.y = this.arenaH - bm; b.vy = -Math.abs(b.vy); }
 
             if (typeof b.targetX === 'number') {
+              // 予測目標座標もボムの速度で毎フレーム前進させて「過去への引き戻し」を根絶
+              b.targetX += (b.vx || 0) * cSpeedMult * dt;
+              b.targetY += (b.vy || 0) * cSpeedMult * dt;
+              if (b.targetX < bm) b.targetX = bm;
+              if (b.targetX > this.arenaW - bm) b.targetX = this.arenaW - bm;
+              if (b.targetY < bm) b.targetY = bm;
+              if (b.targetY > this.arenaH - bm) b.targetY = this.arenaH - bm;
+
               const bErr = Math.hypot(b.targetX - b.x, b.targetY - b.y);
-              if (bErr > 140) {
+              if (bErr > 260) {
                 b.x = b.targetX;
                 b.y = b.targetY;
-              } else if (bErr > 4) {
-                const bLerp = Math.min(1, dt * 10);
+              } else if (bErr > 3) {
+                const bLerp = Math.min(1, dt * 12);
                 b.x += (b.targetX - b.x) * bLerp;
                 b.y += (b.targetY - b.y) * bLerp;
               }
