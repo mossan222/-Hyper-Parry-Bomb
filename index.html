@@ -1628,7 +1628,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.1.5</div>
+  <div id="appVersionBadge" class="font-cyber">v2.1.6</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1646,6 +1646,7 @@
       <div>アプリ内ブラウザでは縦画面に固定されます。画面右下の <strong>Safari（コンパス）アイコン</strong> から開いてプレイしてください。</div>
       <button type="button" class="rotate-copy-btn font-cyber" id="btnRotateCopyUrl">📋 URLをコピーしてSafariで開く</button>
     </div>
+    <button type="button" class="btn btn-secondary font-cyber" id="btnRotateBackTitle" style="max-width: 320px;">TITLE MENU へ戻る</button>
   </div>
 
   <!-- タイトル画面 -->
@@ -1981,7 +1982,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.1.5';
+    const APP_VERSION = 'v2.1.6';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -7798,6 +7799,7 @@
       }
 
       function openVersusMenu(prefillCode = '') {
+        orientation.setRequireLandscape(true);
         titleOverlay.classList.remove('active');
         versusLobbyOverlay.classList.remove('active');
         versusResultOverlay.classList.remove('active');
@@ -7953,7 +7955,6 @@
         }
       };
       versus.onReturnToLobby = (meta, players) => {
-        orientation.setRequireLandscape(false);
         versusResultOverlay.classList.remove('active');
         if (game.state === 'playing') game.stopToTitle();
         bgm.setDucking(false);
@@ -7972,7 +7973,6 @@
       };
 
       game.onVersusFinished = (res) => {
-        orientation.setRequireLandscape(false);
         showVersusResult(res);
       };
 
@@ -8026,6 +8026,7 @@
       });
 
       document.getElementById('btnCloseVsMenu').addEventListener('click', () => {
+        orientation.setRequireLandscape(false);
         versusMenuOverlay.classList.remove('active');
         versus.updateBrowserRoomParam(null);
         titleOverlay.classList.add('active');
@@ -8089,6 +8090,7 @@
 
       // ルーム退出
       document.getElementById('btnLeaveRoom').addEventListener('click', async () => {
+        orientation.setRequireLandscape(false);
         await versus.leaveRoom(false);
         versusLobbyOverlay.classList.remove('active');
         titleOverlay.classList.add('active');
@@ -8110,6 +8112,7 @@
       });
 
       document.getElementById('btnVsBackTitle').addEventListener('click', async () => {
+        orientation.setRequireLandscape(false);
         versusResultOverlay.classList.remove('active');
         bgm.setDucking(false);
         await versus.leaveRoom(true);
@@ -8122,6 +8125,27 @@
           await versus.leaveRoom(true);
         }
       });
+
+      // 横画面ガイド内の「TITLE MENU へ戻る」ボタン（縦固定アプリ内ブラウザでも詰まないよう解除）
+      const rotateBackTitleBtn = document.getElementById('btnRotateBackTitle');
+      if (rotateBackTitleBtn) {
+        rotateBackTitleBtn.addEventListener('click', async () => {
+          orientation.setRequireLandscape(false);
+          versusMenuOverlay.classList.remove('active');
+          versusLobbyOverlay.classList.remove('active');
+          versusResultOverlay.classList.remove('active');
+          if (game.state === 'playing') {
+            game.stopToTitle();
+          }
+          if (versus.roomId) {
+            await versus.leaveRoom(true);
+          } else {
+            versus.updateBrowserRoomParam(null);
+          }
+          bgm.setDucking(false);
+          titleOverlay.classList.add('active');
+        });
+      }
 
       // ルームコード入力欄を数字4桁のみに自動整形
       vsCodeInput.addEventListener('input', () => {
