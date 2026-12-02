@@ -2043,6 +2043,11 @@
       border-color: #64748b;
       box-shadow: none;
     }
+    #passTouchBtn.boss-skill {
+      background: radial-gradient(circle at 30% 30%, rgba(232, 121, 249, 0.48), rgba(168, 85, 247, 0.25));
+      border-color: #e879f9;
+      box-shadow: 0 0 18px rgba(232, 121, 249, 0.48);
+    }
     #passTouchBtn.cooldown {
       opacity: 0.5;
       border-color: #64748b;
@@ -2388,6 +2393,22 @@
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       background: rgba(4, 7, 16, 0.92);
+    }
+
+    /* 初回起動 タイミング調整オンボーディングモーダル */
+    #firstTimingOverlay {
+      z-index: 85;
+    }
+    #ftCalibCanvas {
+      width: 100%;
+      height: 78px;
+      display: block;
+      border-radius: 10px;
+      background: #060a14;
+      border: 1.5px solid rgba(255, 234, 0, 0.45);
+      margin-bottom: 8px;
+      cursor: pointer;
+      touch-action: none;
     }
 
     /* グラフィック設定モーダル */
@@ -2908,11 +2929,15 @@
         <span class="tut-dot"></span>
         <span class="tut-dot"></span>
       </div>
-      <button type="button" class="icon-btn font-cyber" id="btnTutSkip">スキップ</button>
+      <div style="display:inline-flex; gap:5px; align-items:center;">
+        <button type="button" class="icon-btn font-cyber" id="btnTutRetryStep" title="このステップをもう一度やり直す">↺ やり直す</button>
+        <button type="button" class="icon-btn font-cyber" id="btnTutSkip">スキップ</button>
+      </div>
     </div>
     <div class="tut-title" id="tutTitle">STEP 1: 移動の練習</div>
     <div class="tut-desc" id="tutDesc">光る目標エリアまで自機を動かしてみよう！</div>
     <div class="tut-btn-row" id="tutActionRow" style="display:none;">
+      <button type="button" class="icon-btn font-cyber" id="btnTutRetryCourse" style="padding: 6px 14px; border-color: rgba(255, 234, 0, 0.65); color: #ffea00;">↺ もう一度やる</button>
       <button type="button" class="icon-btn active-accent font-cyber" id="btnTutComplete" style="padding: 6px 14px;">✓ チュートリアル完了！</button>
     </div>
   </div>
@@ -2943,7 +2968,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.3</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.5</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -2963,6 +2988,43 @@
       <button type="button" class="rotate-copy-btn font-cyber" id="btnRotateCopyUrl">📋 URLをコピーしてSafariで開く</button>
     </div>
     <button type="button" class="btn btn-secondary font-cyber" id="btnRotateBackTitle" style="max-width: 320px;">TITLE MENU へ戻る</button>
+  </div>
+
+  <!-- 初回起動：ゲーム前タイミング調整モーダル -->
+  <div id="firstTimingOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="タイミング調整">
+    <div class="panel" style="max-width: 540px;">
+      <div class="mode-badge font-cyber" style="background: rgba(255,234,0,0.2); color: #ffea00; margin-bottom: 6px;">FIRST TIME SETUP // TIMING</div>
+      <h2 class="game-title font-cyber" style="font-size: clamp(20px, 4.5vw, 28px); margin-bottom: 4px;">ゲームをする前に調整しよう！</h2>
+      <div class="game-subtitle" style="margin-bottom: 10px; letter-spacing: 0.06em;">端末ごとの反応ズレを5回タップでかんたん補正（あとから「⚙ 設定」で変更OK）</div>
+
+      <div class="vs-section" style="margin-bottom: 10px; border-color: rgba(255, 234, 0, 0.45); text-align: center;">
+        <div class="vs-section-label font-cyber" style="color: #ffea00; margin-bottom: 6px;">
+          <span>🎯 5回タップ自動計測</span>
+          <span class="timing-val-badge font-cyber" id="ftTimingVal">0 ms (標準)</span>
+        </div>
+        <canvas id="ftCalibCanvas" width="460" height="78"></canvas>
+        <div class="calib-status" id="ftCalibStatus">ボムが金色リングに重なる瞬間にタップ / Space を5回押そう！(0/5)</div>
+        <div class="calib-btn-row" style="margin-bottom: 10px;">
+          <button type="button" class="btn btn-gold font-cyber" id="btnFtTap" style="padding: 9px 14px; font-size: 13px;">⚡ TAP / SPACE</button>
+          <button type="button" class="btn btn-secondary font-cyber" id="btnFtRestart" style="width: auto; padding: 9px 12px; font-size: 11px; white-space: nowrap;">↺ やり直し</button>
+        </div>
+
+        <div class="timing-slider-row" style="margin: 4px 0 4px;">
+          <button type="button" class="vs-mini-btn font-cyber" id="btnFtMinus">-5ms</button>
+          <input type="range" id="ftTimingSlider" class="timing-slider" min="-150" max="150" step="5" value="0" aria-label="判定タイミング調整" />
+          <button type="button" class="vs-mini-btn font-cyber" id="btnFtPlus">+5ms</button>
+          <button type="button" class="vs-mini-btn" id="btnFtReset">0に戻す</button>
+        </div>
+        <div style="font-size: 10.5px; color: var(--text-sub); text-align: left; line-height: 1.4;">
+          手動でも微調整できます（＋側：遅れ補正 ／ −側：早押し補正）
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary font-cyber" id="btnFtDone">✓ この設定で始める</button>
+        <button type="button" class="btn btn-secondary font-cyber" id="btnFtSkip">あとで調整する</button>
+      </div>
+    </div>
   </div>
 
   <!-- タイトル画面 -->
@@ -3905,7 +3967,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.3';
+    const APP_VERSION = 'v5.2.5';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -8334,7 +8396,7 @@
         const qBar = document.getElementById('quickCallBar');
         if (qBar) qBar.classList.remove('active');
         const pBtn = document.getElementById('passTouchBtn');
-        if (pBtn) pBtn.classList.remove('active');
+        if (pBtn) pBtn.classList.remove('active', 'boss-skill');
         const dBtn = document.getElementById('dashTouchBtn');
         if (dBtn) dBtn.classList.remove('active');
         const bBar = document.getElementById('bossHpBar');
@@ -8695,9 +8757,11 @@
           const pMain = document.getElementById('passTouchMain');
           const pSub = document.getElementById('passTouchSub');
           if (this.player && this.player.isBoss) {
+            pBtn.classList.add('boss-skill');
             if (pMain) pMain.textContent = 'SKILL';
             if (pSub) pSub.textContent = '減速';
           } else {
+            pBtn.classList.remove('boss-skill');
             if (pMain) pMain.textContent = 'PASS';
             if (pSub) pSub.textContent = '味方へ';
           }
@@ -11110,7 +11174,7 @@
         const qBar = document.getElementById('quickCallBar');
         if (qBar) qBar.classList.remove('active');
         const pBtn = document.getElementById('passTouchBtn');
-        if (pBtn) pBtn.classList.remove('active');
+        if (pBtn) pBtn.classList.remove('active', 'boss-skill');
         const dBtn = document.getElementById('dashTouchBtn');
         if (dBtn) dBtn.classList.remove('active');
         const bBar = document.getElementById('bossHpBar');
@@ -11203,12 +11267,13 @@
           ? '画面左側ドラッグ'
           : `[${keybinds.label('moveUp')}/${keybinds.label('moveLeft')}/${keybinds.label('moveDown')}/${keybinds.label('moveRight')}] / 矢印キー`;
         const pr = isTouch ? '右下PARRYボタン' : `[${keybinds.label('parry')}] / 左クリック`;
-        const ps = isTouch ? 'PASS/SKILLボタン' : `[${keybinds.label('passSkill')}] / 右クリック`;
+        const ps = isTouch ? 'PASSボタン' : `[${keybinds.label('passSkill')}] / 右クリック`;
+        const sk = isTouch ? 'SKILLボタン' : `[${keybinds.label('passSkill')}] / 右クリック`;
         const ds = isTouch ? 'DASHボタン' : `[${keybinds.label('dash')}] キー`;
         const cl = isTouch
           ? '画面下のコールボタン'
           : `[${keybinds.label('call1')}][${keybinds.label('call2')}][${keybinds.label('call3')}] / [${keybinds.label('smartCall')}]`;
-        return { mv, pr, ps, ds, cl };
+        return { mv, pr, ps, sk, ds, cl };
       }
 
       completeTutorialStep(msg, nextDesc = '', delay = 1.55, keepBomb = true) {
@@ -11272,6 +11337,20 @@
         if (this.player.isBoss) {
           this.player.radius = 29;
           this.player.color = '#d946ef';
+        }
+        const pBtnTut = document.getElementById('passTouchBtn');
+        if (pBtnTut) {
+          const pMain = document.getElementById('passTouchMain');
+          const pSub = document.getElementById('passTouchSub');
+          if (this.player.isBoss) {
+            pBtnTut.classList.add('boss-skill');
+            if (pMain) pMain.textContent = 'SKILL';
+            if (pSub) pSub.textContent = '減速';
+          } else {
+            pBtnTut.classList.remove('boss-skill');
+            if (pMain) pMain.textContent = 'PASS';
+            if (pSub) pSub.textContent = '味方へ';
+          }
         }
         this.player.cooldown = 0;
         this.player.dashCooldown = 0;
@@ -11414,7 +11493,7 @@
           if (bBar) bBar.classList.add('active');
           if (step === 1) {
             titleEl.textContent = 'STEP 1: ボス専用スキル (FAKE PULSE)';
-            descEl.textContent = `あなたが👑ボスです！ボム飛行中に ${kh.ps} を押すと全ボムを任意タイミングで急減速できる！押してみよう！`;
+            descEl.textContent = `あなたが👑ボスです！ボム飛行中に ${kh.sk} を押すと全ボムを任意タイミングで急減速できる！押してみよう！`;
             const ch = makeDummy({ id: 'tut_ch', name: 'CHALLENGER', x: oppPos.x, y: oppPos.y, color: '#00d2ff', team: 1, tutAutoParry: true });
             this.fighters.push(ch);
             this.player.lives = 4; this.player.maxLives = 4;
@@ -16489,9 +16568,23 @@
         return '0 ms (標準)';
       }
 
+      const TIMING_DONE_KEY = 'hyper_parry_bomb_timing_done_v1';
+      function isTimingConfigured() {
+        try {
+          if (localStorage.getItem(TIMING_DONE_KEY) === '1') return true;
+        } catch {}
+        return Number(gfx.cfg.timingOffsetMs || 0) !== 0;
+      }
+      function markTimingConfigured() {
+        try {
+          localStorage.setItem(TIMING_DONE_KEY, '1');
+        } catch {}
+      }
+
       function setTimingOffset(ms) {
         const clamped = Math.max(-150, Math.min(150, Math.round(ms / 5) * 5));
         gfx.update({ timingOffsetMs: clamped });
+        markTimingConfigured();
       }
 
       function syncGfxUI() {
@@ -16514,6 +16607,10 @@
         const tMs = Number(c.timingOffsetMs || 0);
         if (timingOffsetVal) timingOffsetVal.textContent = formatTimingLabel(tMs);
         if (timingOffsetSlider) timingOffsetSlider.value = String(tMs);
+        const ftValEl = document.getElementById('ftTimingVal');
+        const ftSliderEl = document.getElementById('ftTimingSlider');
+        if (ftValEl) ftValEl.textContent = formatTimingLabel(tMs);
+        if (ftSliderEl) ftSliderEl.value = String(tMs);
       }
       gfx.onChange(syncGfxUI);
       syncGfxUI();
@@ -17037,7 +17134,22 @@
         if (tutorialMenuOverlay) tutorialMenuOverlay.classList.add('active');
       });
 
-      // チュートリアル スキップ・完了ボタン
+      // チュートリアル やり直し・もう一度やる・スキップ・完了ボタン
+      document.getElementById('btnTutRetryStep').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (game.tutorial && game.tutorial.active) {
+          game.setupTutorialStep(game.tutorial.step || 1);
+          showToast('↺ このステップをやり直します');
+        }
+      });
+      document.getElementById('btnTutRetryCourse').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (game.tutorial && game.tutorial.active) {
+          const course = game.tutorial.course || 'basic';
+          game.startTutorial(course);
+          showToast('↺ このチュートリアルを最初からやり直します');
+        }
+      });
       document.getElementById('btnTutSkip').addEventListener('click', (e) => {
         e.stopPropagation();
         game.stopToTitle();
@@ -18648,14 +18760,206 @@
         }
       });
 
-      // URLに ?room=XXXX がある場合は自動で参加画面を開く
+      // 初回起動時のタイミング調整オンボーディング（未設定ユーザーのみタイトル画面前に表示）
+      const firstTimingOverlay = document.getElementById('firstTimingOverlay');
+      const ftCalibCanvas = document.getElementById('ftCalibCanvas');
+      const ftCalibStatus = document.getElementById('ftCalibStatus');
+      const btnFtTap = document.getElementById('btnFtTap');
+      const btnFtRestart = document.getElementById('btnFtRestart');
+      const btnFtMinus = document.getElementById('btnFtMinus');
+      const btnFtPlus = document.getElementById('btnFtPlus');
+      const btnFtReset = document.getElementById('btnFtReset');
+      const ftTimingSlider = document.getElementById('ftTimingSlider');
+      const btnFtDone = document.getElementById('btnFtDone');
+      const btnFtSkip = document.getElementById('btnFtSkip');
+
+      let pendingInvitedCode = '';
       try {
         const params = new URLSearchParams(window.location.search);
         const invitedCode = versus.sanitizeRoomCode(params.get('room') || '');
-        if (invitedCode.length === 4) {
-          openVersusMenu(invitedCode);
-        }
+        if (invitedCode.length === 4) pendingInvitedCode = invitedCode;
       } catch {}
+
+      const ftCalib = {
+        running: false,
+        rafId: null,
+        startTime: 0,
+        periodMs: 850,
+        samples: [],
+        lastFeedback: '',
+        lastFeedbackColor: '#00f0ff',
+        flashAlpha: 0
+      };
+
+      function stopFtCalibration() {
+        ftCalib.running = false;
+        if (ftCalib.rafId) {
+          cancelAnimationFrame(ftCalib.rafId);
+          ftCalib.rafId = null;
+        }
+      }
+
+      function resetFtCalibration() {
+        ftCalib.samples = [];
+        ftCalib.lastFeedback = '';
+        ftCalib.flashAlpha = 0;
+        ftCalib.startTime = performance.now();
+        if (ftCalibStatus) ftCalibStatus.textContent = 'ボムが金色リングに重なる瞬間にタップ / Space を5回押そう！(0/5)';
+      }
+
+      function recordFtCalibTap() {
+        if (!ftCalib.running || ftCalib.samples.length >= 5) return;
+        const now = performance.now();
+        const elapsed = now - ftCalib.startTime;
+        const phase = (elapsed % ftCalib.periodMs) / ftCalib.periodMs;
+        const targetPhase = 0.72;
+        let diffPhase = phase - targetPhase;
+        if (diffPhase > 0.5) diffPhase -= 1;
+        if (diffPhase < -0.5) diffPhase += 1;
+        const diffMs = Math.round(diffPhase * ftCalib.periodMs);
+
+        ftCalib.samples.push(diffMs);
+        ftCalib.flashAlpha = 0.85;
+        sfx.unlock();
+        sfx.playParry(180, Math.abs(diffMs) <= 25);
+
+        const dirText = diffMs > 5 ? '遅い' : (diffMs < -5 ? '早い' : 'ジャスト!');
+        ftCalib.lastFeedback = `${diffMs >= 0 ? '+' : ''}${diffMs}ms (${dirText})`;
+        ftCalib.lastFeedbackColor = Math.abs(diffMs) <= 25 ? '#ffea00' : (diffMs > 0 ? '#00f0ff' : '#ff5ca8');
+
+        if (ftCalib.samples.length >= 5) {
+          const avg = ftCalib.samples.reduce((a, b) => a + b, 0) / ftCalib.samples.length;
+          const rounded = Math.max(-150, Math.min(150, Math.round(avg / 5) * 5));
+          setTimingOffset(rounded);
+          if (ftCalibStatus) {
+            ftCalibStatus.textContent = `計測完了！おすすめ設定 ${formatTimingLabel(rounded)} を反映しました！`;
+          }
+          if (btnFtDone) {
+            btnFtDone.textContent = `✓ ${rounded >= 0 ? '+' : ''}${rounded}ms でタイトルへ！`;
+          }
+        } else if (ftCalibStatus) {
+          ftCalibStatus.textContent = `残り ${5 - ftCalib.samples.length} 回！ (${ftCalib.lastFeedback})`;
+        }
+      }
+
+      function renderFtCalibLoop() {
+        if (!ftCalib.running || !ftCalibCanvas) return;
+        const cctx = ftCalibCanvas.getContext('2d');
+        const W = ftCalibCanvas.width;
+        const H = ftCalibCanvas.height;
+        const now = performance.now();
+        const phase = ((now - ftCalib.startTime) % ftCalib.periodMs) / ftCalib.periodMs;
+        const targetX = W * 0.28;
+        const startX = W + 24;
+        const speedPerPhase = (targetX - startX) / 0.72;
+        const bombX = startX + speedPerPhase * phase;
+        const cy = H / 2;
+
+        cctx.fillStyle = '#060a14';
+        cctx.fillRect(0, 0, W, H);
+
+        cctx.strokeStyle = 'rgba(0, 240, 255, 0.22)';
+        cctx.lineWidth = 2;
+        cctx.beginPath();
+        cctx.moveTo(0, cy);
+        cctx.lineTo(W, cy);
+        cctx.stroke();
+
+        cctx.save();
+        cctx.beginPath();
+        cctx.arc(targetX, cy, 22, 0, Math.PI * 2);
+        cctx.fillStyle = ftCalib.flashAlpha > 0.05 ? `rgba(255, 234, 0, ${ftCalib.flashAlpha * 0.4})` : 'rgba(255, 215, 0, 0.08)';
+        cctx.fill();
+        cctx.strokeStyle = '#ffd700';
+        cctx.lineWidth = 2.5;
+        cctx.setLineDash([5, 4]);
+        cctx.stroke();
+        cctx.restore();
+
+        if (bombX >= -24 && bombX <= W + 24) {
+          cctx.beginPath();
+          cctx.arc(bombX, cy, 13, 0, Math.PI * 2);
+          cctx.fillStyle = '#00f0ff';
+          cctx.fill();
+          cctx.beginPath();
+          cctx.arc(bombX, cy, 6, 0, Math.PI * 2);
+          cctx.fillStyle = '#ffffff';
+          cctx.fill();
+        }
+
+        if (ftCalib.lastFeedback) {
+          cctx.font = '900 13px Orbitron, "Noto Sans JP", sans-serif';
+          cctx.fillStyle = ftCalib.lastFeedbackColor;
+          cctx.textAlign = 'right';
+          cctx.fillText(ftCalib.lastFeedback, W - 12, 22);
+        }
+
+        for (let i = 0; i < 5; i++) {
+          cctx.beginPath();
+          cctx.arc(W - 86 + i * 16, H - 14, 4.5, 0, Math.PI * 2);
+          cctx.fillStyle = i < ftCalib.samples.length ? '#00ff88' : 'rgba(255, 255, 255, 0.2)';
+          cctx.fill();
+        }
+
+        ftCalib.flashAlpha = Math.max(0, ftCalib.flashAlpha - 0.06);
+        ftCalib.rafId = requestAnimationFrame(renderFtCalibLoop);
+      }
+
+      function finishFirstTimingSetup(skipped = false) {
+        stopFtCalibration();
+        markTimingConfigured();
+        if (firstTimingOverlay) firstTimingOverlay.classList.remove('active');
+        if (pendingInvitedCode) {
+          openVersusMenu(pendingInvitedCode);
+          pendingInvitedCode = '';
+        } else {
+          titleOverlay.classList.add('active');
+        }
+        if (skipped) {
+          showToast('あとから右上の「⚙ 設定」でいつでも調整できます');
+        } else {
+          showToast(`判定タイミングを ${formatTimingLabel(gfx.cfg.timingOffsetMs)} に設定しました！`);
+        }
+      }
+
+      if (btnFtTap) {
+        btnFtTap.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          recordFtCalibTap();
+        });
+      }
+      if (ftCalibCanvas) {
+        ftCalibCanvas.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          recordFtCalibTap();
+        });
+      }
+      if (btnFtRestart) btnFtRestart.addEventListener('click', resetFtCalibration);
+      if (btnFtMinus) btnFtMinus.addEventListener('click', () => setTimingOffset(Number(gfx.cfg.timingOffsetMs || 0) - 5));
+      if (btnFtPlus) btnFtPlus.addEventListener('click', () => setTimingOffset(Number(gfx.cfg.timingOffsetMs || 0) + 5));
+      if (btnFtReset) btnFtReset.addEventListener('click', () => setTimingOffset(0));
+      if (ftTimingSlider) ftTimingSlider.addEventListener('input', () => setTimingOffset(Number(ftTimingSlider.value)));
+      if (btnFtDone) btnFtDone.addEventListener('click', () => finishFirstTimingSetup(false));
+      if (btnFtSkip) btnFtSkip.addEventListener('click', () => finishFirstTimingSetup(true));
+
+      window.addEventListener('keydown', (e) => {
+        if (ftCalib.running && e.code === 'Space' && firstTimingOverlay && firstTimingOverlay.classList.contains('active')) {
+          e.preventDefault();
+          e.stopPropagation();
+          recordFtCalibTap();
+        }
+      }, true);
+
+      if (!isTimingConfigured() && firstTimingOverlay) {
+        titleOverlay.classList.remove('active');
+        syncGfxUI();
+        firstTimingOverlay.classList.add('active');
+        ftCalib.running = true;
+        resetFtCalibration();
+        renderFtCalibLoop();
+      } else if (pendingInvitedCode) {
+        openVersusMenu(pendingInvitedCode);
+      }
     });
   </script>
 </body>
