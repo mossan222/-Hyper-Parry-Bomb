@@ -2968,7 +2968,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.5</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.6</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -3967,7 +3967,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.5';
+    const APP_VERSION = 'v5.2.6';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -8140,7 +8140,7 @@
         this.initStageGimmicks('standard');
         this.versusShrinkArena = false;
         this.versusOverloadMode = false;
-        this.versusDashEnabled = false;
+        this.versusDashEnabled = true;
         this.physInitSpeed = 1;
         this.physAccel = 1;
         this.physParryRange = 1;
@@ -8168,6 +8168,8 @@
         } else {
           document.getElementById('touchControls').classList.remove('active');
         }
+        const dBtnSolo = document.getElementById('dashTouchBtn');
+        if (dBtnSolo) dBtnSolo.classList.add('active');
 
         this.setupRound();
         this.updateHUD();
@@ -8718,6 +8720,7 @@
           f.lives = f.isBoss ? bossHpTotal : (this.versusSharedStock ? 1 : this.versusStockCount);
           f.maxLives = f.isBoss ? bossHpTotal : (this.versusSharedStock ? 1 : this.versusStockCount);
           f.invulnTimer = 0;
+          f.dodgeInvulnTimer = 0;
           f.reviveCount = 0;
           f.isReviving = false;
           f.lastManAwaken = false;
@@ -9129,7 +9132,7 @@
       }
 
       isDashEnabled() {
-        return (this.mode === 'versus' || this.mode === 'tutorial') && !!this.versusDashEnabled;
+        return (this.mode === 'duel' || this.mode === 'survival') || ((this.mode === 'versus' || this.mode === 'tutorial') && !!this.versusDashEnabled);
       }
 
       isSameTeam(a, b) {
@@ -9216,19 +9219,68 @@
 
       executeFighterDash(f, dirAngle) {
         if (!f || !f.alive || (f.dashCooldown || 0) > 0) return;
-        const dashSpeed = 1050;
+
+        // 敵の弾のギリギリ近くで回避したら「JUST DODGE」発動！一瞬の無敵時間でボムを貫通（すり抜け）する
+        let isJustDodge = false;
+        const justDodgeBase = Math.max(92, this.getFighterParryRadius(f) * 1.05);
+        for (const b of this.getActiveBombs()) {
+          if (!this.canBombDamageFighter(b, f) && b.targetId !== f.id) continue;
+          if (b.isPass && this.isTeamBattle() && b.passTeam === f.team) continue;
+          const d = Math.hypot(b.x - f.x, b.y - f.y);
+          const isPendingThis =
+            (f.isPlayer && this.localPendingKo && this.localPendingKo.bomb === b) ||
+            (this.versusPendingKo && this.versusPendingKo.fighterId === f.id && this.versusPendingKo.bomb === b);
+          if (isPendingThis || d <= justDodgeBase + b.radius) {
+            isJustDodge = true;
+            if (f.isPlayer && this.localPendingKo && this.localPendingKo.bomb === b) {
+              this.localPendingKo = null;
+            }
+            if (this.versusPendingKo && this.versusPendingKo.fighterId === f.id && this.versusPendingKo.bomb === b) {
+              this.versusPendingKo = null;
+            }
+            break;
+          }
+        }
+
+        const dashSpeed = isJustDodge ? 1120 : 1050;
         f.dashTimer = 0.16;
-        f.dashCooldown = 3.0;
+        f.dashCooldown = isJustDodge ? 2.2 : 3.0;
         f.dashVx = Math.cos(dirAngle) * dashSpeed;
         f.dashVy = Math.sin(dirAngle) * dashSpeed;
-        this.sfx.playBlinkWarp();
-        this.spawnParticles(f.x, f.y, 14, f.color || '#00ff88', 260);
-        this.shockwaves.push({ x: f.x, y: f.y, radius: 10, maxRadius: 72, alpha: 0.85, color: f.color || '#00ff88' });
+
+        if (isJustDodge) {
+          f.dodgeInvulnTimer = 0.28; // 一瞬の無敵時間（この間ボムが自分を貫通する）
+          this.sfx.playBlinkWarp();
+          this.sfx.playParry(240, true);
+          this.shakePower = Math.max(this.shakePower, 10);
+          if (this.mode !== 'versus') {
+            this.slowmoTimer = Math.max(this.slowmoTimer, 0.08);
+          }
+          if (f.isPlayer) {
+            this.flashAlpha = Math.max(this.flashAlpha, 0.18);
+            this.flashColor = '#00f0ff';
+            triggerVibrate([15, 20, 25]);
+          }
+          this.spawnParticles(f.x, f.y, 26, '#00f0ff', 380);
+          this.spawnParticles(f.x, f.y, 14, '#ffea00', 300);
+          this.shockwaves.push({ x: f.x, y: f.y, radius: 12, maxRadius: 120, alpha: 1, color: '#00f0ff' });
+          this.shockwaves.push({ x: f.x, y: f.y, radius: 8, maxRadius: 85, alpha: 0.95, color: '#ffea00' });
+          this.addFloatingText(f.x, f.y - 38, '⚡ JUST DODGE!!', '#00f0ff', 21);
+          if (this.mode === 'versus' && this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'just_dodge', actorId: f.id, x: f.x, y: f.y, color: f.color });
+            this.broadcastVersusState(true);
+          }
+        } else {
+          this.sfx.playBlinkWarp();
+          this.spawnParticles(f.x, f.y, 14, f.color || '#00ff88', 260);
+          this.shockwaves.push({ x: f.x, y: f.y, radius: 10, maxRadius: 72, alpha: 0.85, color: f.color || '#00ff88' });
+          if (this.mode === 'versus' && this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'dash', actorId: f.id, x: f.x, y: f.y, color: f.color });
+          }
+        }
+
         if (this.tutorial && this.tutorial.active && this.tutorial.course === 'dash' && f.isPlayer) {
           this.tutorial.dashUsed = true;
-        }
-        if (this.mode === 'versus' && this.versusRole === 'host') {
-          this.emitVersusEvent({ type: 'dash', actorId: f.id, x: f.x, y: f.y, color: f.color });
         }
       }
 
@@ -10393,6 +10445,7 @@
             alive: !!f.alive,
             lives: f.lives || 0,
             inv: Math.round((f.invulnTimer || 0) * 10) / 10,
+            di: Math.round((f.dodgeInvulnTimer || 0) * 100) / 100,
             aw: !!f.lastManAwaken,
             rv: !!f.isReviving,
             bs: !!f.isBoss,
@@ -10501,6 +10554,11 @@
           if (sf.lives !== undefined) f.lives = Number(sf.lives);
           if (this.versusStockMode && !this.versusSharedStock && !f.maxLives) f.maxLives = this.versusStockCount;
           f.invulnTimer = Number(sf.inv || 0);
+          if (!f.isPlayer) {
+            f.dodgeInvulnTimer = Number(sf.di || 0);
+          } else {
+            f.dodgeInvulnTimer = Math.max(f.dodgeInvulnTimer || 0, Number(sf.di || 0));
+          }
           f.lastManAwaken = !!sf.aw;
           f.isReviving = !!sf.rv;
           f.isBoss = !!sf.bs;
@@ -11041,6 +11099,14 @@
         } else if (ev.type === 'potato_boom') {
           this.sfx.playExplosion();
           this.addFloatingText(ev.x, ev.y - 42, '💣 TIME UP!!', '#ff2a55', 26);
+        } else if (ev.type === 'just_dodge') {
+          if (ev.actorId !== myId) {
+            this.sfx.playBlinkWarp();
+            this.sfx.playParry(240, true);
+            this.spawnParticles(ev.x, ev.y, 24, '#00f0ff', 360);
+            this.shockwaves.push({ x: ev.x, y: ev.y, radius: 12, maxRadius: 115, alpha: 1, color: '#00f0ff' });
+            this.addFloatingText(ev.x, ev.y - 38, '⚡ JUST DODGE!!', '#00f0ff', 20);
+          }
         } else if (ev.type === 'dash') {
           if (ev.actorId !== myId) {
             this.sfx.playBlinkWarp();
@@ -11226,7 +11292,7 @@
         this.goBannerTimer = 0;
         this.roundBannerTimer = 0;
 
-        const maxStepsMap = { basic: 4, dash: 2, items: 11, team: 3, boss: 2 };
+        const maxStepsMap = { basic: 4, dash: 3, items: 11, team: 3, boss: 2 };
         this.tutorial = {
           active: true,
           course,
@@ -11416,6 +11482,11 @@
             descEl.textContent = `${kh.ds} で素早く位置調整して、飛んでくるボムを ${kh.pr} で弾き返そう！`;
             this.fighters.push(makeDummy({ id: 'tut_dummy', name: 'PRACTICE', x: oppPos.x, y: oppPos.y, color: '#ff006e', tutAutoParry: true }));
             this.spawnTutorialBomb(220);
+          } else if (step === 3) {
+            titleEl.textContent = 'STEP 3: ジャスト回避（無敵貫通）';
+            descEl.textContent = `ボムがすぐ近くに来た瞬間に ${kh.ds} で回避すると一瞬無敵になり、ボムが自分を貫通するぞ！試してみよう！`;
+            this.fighters.push(makeDummy({ id: 'tut_dummy', name: 'PRACTICE', x: oppPos.x, y: oppPos.y, color: '#00f0ff', tutAutoParry: true }));
+            this.spawnTutorialBomb(210);
           }
         } else if (course === 'items') {
           // 全11アイテムを順番に実戦体験（すべて実際にボムを弾いて効果を確認！）
@@ -11663,6 +11734,7 @@
           lives: 1,
           maxLives: 1,
           invulnTimer: 0,
+          dodgeInvulnTimer: 0,
           cooldown: 0,
           parryFlash: 0,
           heldItem: null,
@@ -12181,7 +12253,7 @@
               }
             }
           } else if (c === 'dash' && st === 2) {
-            this.completeTutorialStep('DASH PARRY!! COMPLETE!', '完璧！緊急ダッシュコースクリア！「完了」で戻ろう！', 1.6, true);
+            this.completeTutorialStep('DASH PARRY!! CLEAR!', 'ナイス連携！最後は弾の近くでダッシュして無敵貫通を決めよう！', 1.5, true);
           } else if (c === 'items' && this.tutorial.itemPicked) {
             const itemClearMsgs = {
               1:  ['FAKE DROP!! CLEAR!',   '敵の直前で急ブレーキ発動！次は OVERDRIVE！'],
@@ -13137,6 +13209,7 @@
             if (f.barrierTimer > 0) f.barrierTimer = Math.max(0, f.barrierTimer - dt);
             if (f.zeroCdTimer > 0) f.zeroCdTimer = Math.max(0, f.zeroCdTimer - dt);
             if (f.invulnTimer > 0) f.invulnTimer = Math.max(0, f.invulnTimer - dt);
+          if (f.dodgeInvulnTimer > 0) f.dodgeInvulnTimer = Math.max(0, f.dodgeInvulnTimer - dt);
             if (f.callTimer > 0) f.callTimer = Math.max(0, f.callTimer - dt);
           }
 
@@ -13304,6 +13377,7 @@
           if (f.barrierTimer > 0) f.barrierTimer = Math.max(0, f.barrierTimer - dt);
           if (f.zeroCdTimer > 0) f.zeroCdTimer = Math.max(0, f.zeroCdTimer - dt);
           if (f.invulnTimer > 0) f.invulnTimer = Math.max(0, f.invulnTimer - dt);
+          if (f.dodgeInvulnTimer > 0) f.dodgeInvulnTimer = Math.max(0, f.dodgeInvulnTimer - dt);
           if (f.callTimer > 0) f.callTimer = Math.max(0, f.callTimer - dt);
           if (f.dashCooldown > 0) f.dashCooldown = Math.max(0, f.dashCooldown - dt);
           if (f.bossSkillCooldown > 0) f.bossSkillCooldown = Math.max(0, f.bossSkillCooldown - dt);
@@ -14241,6 +14315,27 @@
         if (b.hitGraceTimer > 0) {
           b.hitGraceTimer = Math.max(0, b.hitGraceTimer - dt);
         }
+        if (b._phasedTimer > 0) {
+          b._phasedTimer = Math.max(0, b._phasedTimer - dt);
+          if (b._phasedTimer <= 0) b._phasedBy = null;
+        }
+
+        // ジャスト回避の無敵時間中にボムが自分を貫通（すり抜け）した瞬間の爽快フィードバック
+        for (const pf of this.fighters) {
+          if (!pf.alive || !(pf.dodgeInvulnTimer > 0) || b._phasedBy === pf.id) continue;
+          if (!this.canBombDamageFighter(b, pf) && b.targetId !== pf.id) continue;
+          const pDist = Math.hypot(b.x - pf.x, b.y - pf.y);
+          if (pDist <= b.radius + pf.radius + 8) {
+            b._phasedBy = pf.id;
+            b._phasedTimer = 0.35;
+            this.spawnParticles(pf.x, pf.y, 18, '#ffffff', 320);
+            this.shockwaves.push({ x: pf.x, y: pf.y, radius: 10, maxRadius: 92, alpha: 0.95, color: '#00f0ff' });
+            this.addFloatingText(pf.x, pf.y - 58, '✨ PHASE THROUGH!!', '#ffea00', 17);
+            if (pf.isPlayer && this.tutorial && this.tutorial.active && this.tutorial.course === 'dash' && this.tutorial.step === 3 && !this.tutorial.stepCleared) {
+              this.completeTutorialStep('JUST DODGE!! COMPLETE!', '完璧！無敵貫通に成功！緊急ダッシュコースクリア！「完了」で戻ろう！', 1.5, true);
+            }
+          }
+        }
 
         // ローカル自機向け 判定タイミング(+ms)入力遅れ救済猶予
         if (this.localPendingKo && this.localPendingKo.bomb === b) {
@@ -14280,10 +14375,10 @@
           return;
         }
 
-        // 直撃判定（常時当たり判定モードでは狙われていないプレイヤーにも当たり判定を適用）
+        // 直撃判定（無敵時間・ジャスト回避の貫通無敵中はボムがそのまま自分をすり抜ける）
         const hitCandidates = this.isAlwaysHitActive()
-          ? this.fighters.filter(f => f.alive && !(f.invulnTimer > 0) && this.canBombDamageFighter(b, f))
-          : (target && target.alive && !(target.invulnTimer > 0) && this.canBombDamageFighter(b, target) ? [target] : []);
+          ? this.fighters.filter(f => f.alive && !(f.invulnTimer > 0) && !(f.dodgeInvulnTimer > 0) && this.canBombDamageFighter(b, f))
+          : (target && target.alive && !(target.invulnTimer > 0) && !(target.dodgeInvulnTimer > 0) && this.canBombDamageFighter(b, target) ? [target] : []);
 
         for (const victim of hitCandidates) {
           const dist = Math.hypot(b.x - victim.x, b.y - victim.y);
@@ -15835,6 +15930,23 @@
           ctx.restore();
         }
 
+        // ジャスト回避・一瞬の貫通無敵オーラ（すり抜け中リング）
+        if (f.dodgeInvulnTimer > 0) {
+          ctx.save();
+          const pulse = 1 + Math.sin(this.bgTime * 40) * 0.12;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, (f.radius + 11) * pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = '#00f0ff';
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius + 5, this.bgTime * 16, this.bgTime * 16 + Math.PI * 1.4);
+          ctx.strokeStyle = '#ffea00';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
         // リスポーン無敵リング（残機制で被弾直後の1.6秒間）
         if (f.invulnTimer > 0) {
           ctx.save();
@@ -17079,8 +17191,8 @@
           },
           {
             id: 'dash',
-            title: '💨 緊急ダッシュ (2 STEP)',
-            desc: '高速回避ステップで間合いを詰めたりボムをかわす操作を練習。',
+            title: '💨 緊急ダッシュ＆無敵貫通 (3 STEP)',
+            desc: '高速回避ステップと、弾のギリギリ近くで回避して無敵貫通するジャスト回避を練習。',
             keys: `使用キー: [${keybinds.label('dash')}] [${keybinds.label('parry')}]`
           },
           {
