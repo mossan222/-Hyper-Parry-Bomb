@@ -1583,6 +1583,67 @@
       line-height: 1.45;
     }
 
+    /* 音ゲー風 判定タイミング調整・キャリブレーションUI */
+    .timing-val-badge {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--yellow);
+      text-shadow: 0 0 8px rgba(255, 234, 0, 0.45);
+    }
+    .timing-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 6px 0 8px;
+    }
+    .timing-slider {
+      flex: 1;
+      accent-color: var(--yellow);
+      cursor: pointer;
+      height: 6px;
+    }
+    .timing-desc {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .calib-box {
+      display: none;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(4, 8, 18, 0.92);
+      border: 1.5px solid rgba(255, 234, 0, 0.45);
+      text-align: center;
+    }
+    .calib-box.active {
+      display: block;
+    }
+    #calibCanvas {
+      width: 100%;
+      height: 76px;
+      display: block;
+      border-radius: 8px;
+      background: #060a14;
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      margin-bottom: 8px;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .calib-status {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+    .calib-btn-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
     /* =========================================================================
      * スマホ横画面（ランドスケープ低画面高）専用：1画面に美しく収まる最適化ルール
      * （全基本ルールの最後に配置し、確実に上書き適用する）
@@ -1790,7 +1851,7 @@
         <span class="dot"></span>
         <span id="networkBadgeText">CHECKING...</span>
       </div>
-      <button class="icon-btn font-cyber" id="btnOpenGfx" title="グラフィック・軽量化設定">⚙ GFX</button>
+      <button class="icon-btn font-cyber" id="btnOpenGfx" title="判定調整・グラフィック設定">⚙ 設定</button>
       <button class="icon-btn font-cyber" id="btnFullscreen" title="フルスクリーン切替 (Fキー)">⛶ FULL</button>
       <button class="icon-btn font-cyber" id="quitBtn" title="タイトルへ戻る" style="display:none;">MENU</button>
     </div>
@@ -1868,7 +1929,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.5.0</div>
+  <div id="appVersionBadge" class="font-cyber">v2.6.0</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -2230,11 +2291,41 @@
     </div>
   </div>
 
-  <!-- グラフィック・軽量化設定モーダル -->
+  <!-- 判定調整・グラフィック設定モーダル -->
   <div id="gfxOverlay" class="overlay">
-    <div class="panel" style="max-width: 520px;">
-      <div class="mode-badge font-cyber" style="background: rgba(0,240,255,0.2); color: #00f0ff; margin-bottom: 4px;">PERFORMANCE &amp; VISUALS</div>
-      <h2 class="game-title font-cyber" style="font-size: 24px; margin-bottom: 4px;">GRAPHICS SETTINGS</h2>
+    <div class="panel" style="max-width: 540px;">
+      <div class="mode-badge font-cyber" style="background: rgba(0,240,255,0.2); color: #00f0ff; margin-bottom: 4px;">TIMING &amp; GRAPHICS</div>
+      <h2 class="game-title font-cyber" style="font-size: 24px; margin-bottom: 4px;">GAME SETTINGS</h2>
+
+      <!-- 音ゲー風 判定タイミング調整セクション -->
+      <div class="vs-section" style="margin-bottom: 10px; border-color: rgba(255, 234, 0, 0.35);">
+        <div class="vs-section-label font-cyber" style="color: #ffea00;">
+          <span>🎯 判定タイミング調整 (TIMING OFFSET)</span>
+          <span class="timing-val-badge font-cyber" id="timingOffsetVal">0 ms (標準)</span>
+        </div>
+        <div class="timing-slider-row">
+          <button type="button" class="vs-mini-btn font-cyber" id="btnTimingMinus">-5ms</button>
+          <input type="range" id="timingOffsetSlider" class="timing-slider" min="-150" max="150" step="5" value="0" aria-label="判定タイミング調整" />
+          <button type="button" class="vs-mini-btn font-cyber" id="btnTimingPlus">+5ms</button>
+          <button type="button" class="vs-mini-btn" id="btnTimingReset">0に戻す</button>
+        </div>
+        <div class="timing-desc">
+          <strong>＋側 (遅れ補正):</strong> 押してから反応が遅れる・直撃してしまう時に上げる（最大+150ms・直撃救済猶予つき）<br />
+          <strong>−側 (早押し補正):</strong> 早押しで空振りしやすい時に下げる（最大-150ms）
+        </div>
+        <button type="button" class="btn btn-secondary font-cyber" id="btnToggleCalib" style="padding: 7px 12px; font-size: 11.5px; border-color: rgba(255,234,0,0.55); color: #ffea00;">🎯 判定テストで自動計測 (5回タップ)</button>
+
+        <div class="calib-box" id="calibBox">
+          <canvas id="calibCanvas" width="460" height="76"></canvas>
+          <div class="calib-status" id="calibStatus">ボムが金色リングに重なる瞬間にタップ / Space を5回押そう！</div>
+          <div class="calib-btn-row">
+            <button type="button" class="btn btn-gold font-cyber" id="btnCalibTap" style="padding: 8px 14px; font-size: 12px;">⚡ TAP / SPACE</button>
+            <button type="button" class="btn btn-primary font-cyber" id="btnCalibApply" style="display:none; padding: 8px 14px; font-size: 12px;">この値を適用</button>
+            <button type="button" class="btn btn-secondary font-cyber" id="btnCalibRestart" style="width: auto; padding: 8px 12px; font-size: 11px;">やり直し</button>
+          </div>
+        </div>
+      </div>
+
       <div class="gfx-hint">動作が重い場合は <strong>LOW</strong> または <strong>ULTRA LOW</strong> にすると大幅に軽くなります（試合中でも変更可能）</div>
 
       <div class="gfx-preset-grid" id="gfxPresetGrid">
@@ -2333,7 +2424,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.5.0';
+    const APP_VERSION = 'v2.6.0';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -4997,7 +5088,7 @@
         this.listeners = [];
         const isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || Math.min(window.innerWidth, window.innerHeight) <= 540;
         const defaultPreset = isMobile ? 'low' : 'medium';
-        this.cfg = Object.assign({ showFps: false }, GFX_PRESETS[defaultPreset]);
+        this.cfg = Object.assign({ showFps: false, timingOffsetMs: 0 }, GFX_PRESETS[defaultPreset]);
         this.load();
         this.applyBodyClasses();
       }
@@ -5023,7 +5114,8 @@
         const p = GFX_PRESETS[name];
         if (!p) return;
         const keepFps = !!this.cfg.showFps;
-        this.cfg = Object.assign({ showFps: keepFps }, p);
+        const keepTiming = Number(this.cfg.timingOffsetMs || 0);
+        this.cfg = Object.assign({ showFps: keepFps, timingOffsetMs: keepTiming }, p);
         this.save();
         this.applyBodyClasses();
         this.notify();
@@ -5166,6 +5258,7 @@
         this.versusLastEvent = null;
         this.versusEventQueue = [];
         this.versusPendingKo = null;
+        this.localPendingKo = null;
         this.localPredictedParryAt = 0;
         this.versusClientParryHandled = {};
         this.versusElimOrder = [];
@@ -5628,6 +5721,7 @@
         this.versusRole = null;
         this.versusMatchEnded = false;
         this.versusPendingKo = null;
+        this.localPendingKo = null;
         this.versusEventQueue = [];
         this.items = [];
         this.extraBomb = null;
@@ -5655,6 +5749,7 @@
         this.versusLastEvent = null;
         this.versusEventQueue = [];
         this.versusPendingKo = null;
+        this.localPendingKo = null;
         this.localPredictedParryAt = 0;
         this.versusClientParryHandled = {};
         if (this.versusMgr) {
@@ -5822,6 +5917,26 @@
       getFighterJustRadius(f) {
         if (!f) return 48;
         return f.justRadius * (f.wideParryTimer > 0 ? 1.4 : 1.0);
+      }
+
+      getTimingOffsetSec() {
+        const ms = (this.gfx && this.gfx.cfg) ? Number(this.gfx.cfg.timingOffsetMs || 0) : 0;
+        return Math.max(-0.15, Math.min(0.15, ms / 1000));
+      }
+
+      /**
+       * 音ゲー風判定オフセットを適用したボム評価距離を返す
+       * (+ms: 入力遅れ分だけ過去のボム位置で判定 / -ms: 早押し分だけ未来のボム位置で判定)
+       */
+      getEvaluatedBombDist(fighter, b) {
+        const rawDist = Math.hypot(b.x - fighter.x, b.y - fighter.y);
+        if (!fighter || !fighter.isPlayer) return rawDist;
+        const offsetSec = this.getTimingOffsetSec();
+        if (Math.abs(offsetSec) < 0.001) return rawDist;
+        const speedMult = (b.fakeDropTimer > 0) ? 0.1 : 1.0;
+        const evalX = b.x - (b.vx || 0) * speedMult * offsetSec;
+        const evalY = b.y - (b.vy || 0) * speedMult * offsetSec;
+        return Math.hypot(evalX - fighter.x, evalY - fighter.y);
       }
 
       serializeItemsMap() {
@@ -6650,8 +6765,10 @@
           let hitBomb = null;
           let bestDist = Infinity;
           for (const b of bombs) {
-            const d = Math.hypot(b.x - this.player.x, b.y - this.player.y);
-            if (d <= pRad + b.radius + 14 && d < bestDist) {
+            const d = this.getEvaluatedBombDist(this.player, b);
+            const rawD = Math.hypot(b.x - this.player.x, b.y - this.player.y);
+            const effD = Math.min(d, rawD);
+            if (effD <= pRad + b.radius + 14 && effD < bestDist) {
               bestDist = d;
               hitBomb = b;
             }
@@ -6745,7 +6862,8 @@
 
         for (const b of bombs) {
           if (b.targetId !== fighter.id) continue;
-          const dist = Math.hypot(b.x - fighter.x, b.y - fighter.y);
+          const rawDist = Math.hypot(b.x - fighter.x, b.y - fighter.y);
+          const evalDist = fighter.isPlayer ? this.getEvaluatedBombDist(fighter, b) : rawDist;
           const baseRange = pRad + b.radius;
           const sameBombHit = (
             isRemoteHuman &&
@@ -6754,22 +6872,27 @@
             remoteInp.parryHitCount === (b.hitCount || 0)
           );
           const lagGraceRange = isRemoteHuman ? Math.min(360, b.speed * 0.34) : 0;
-          const hitByHost = dist <= baseRange;
+          const hitByLocalGrace = !!(fighter.isPlayer && this.localPendingKo && this.localPendingKo.bomb === b);
+          const hitByHost = (evalDist <= baseRange) || (rawDist <= baseRange);
           const hitByLagComp = isRemoteHuman && (
             sameBombHit ||
-            (remoteInp.parryHit && dist <= baseRange + lagGraceRange) ||
+            (remoteInp.parryHit && rawDist <= baseRange + lagGraceRange) ||
             (this.versusPendingKo && this.versusPendingKo.fighterId === fighter.id && this.versusPendingKo.bomb === b)
           );
-          if ((hitByHost || hitByLagComp) && dist < chosenDist) {
-            chosenDist = dist;
+          if ((hitByHost || hitByLagComp || hitByLocalGrace) && evalDist < chosenDist) {
+            chosenDist = hitByLocalGrace ? Math.min(evalDist, jRad) : evalDist;
             chosenBomb = b;
           }
         }
 
         if (chosenBomb) {
-          const isJust = chosenDist <= jRad + chosenBomb.radius || !!(isRemoteHuman && remoteInp.parryJust);
+          const rescuedLocal = !!(fighter.isPlayer && this.localPendingKo && this.localPendingKo.bomb === chosenBomb);
+          const isJust = rescuedLocal || chosenDist <= jRad + chosenBomb.radius || !!(isRemoteHuman && remoteInp.parryJust);
           if (this.versusPendingKo && this.versusPendingKo.fighterId === fighter.id) {
             this.versusPendingKo = null;
+          }
+          if (rescuedLocal) {
+            this.localPendingKo = null;
           }
           this.executeParry(fighter, isJust, chosenBomb);
         } else {
@@ -6795,6 +6918,7 @@
 
       executeParry(fighter, isJust, targetBomb = null) {
         this.versusPendingKo = null;
+        this.localPendingKo = null;
         const b = targetBomb || this.bomb;
         if (!b) return;
 
@@ -8075,6 +8199,25 @@
         const maxTrail = Math.min(trailCap, Math.max(4, Math.floor(trailCap * 0.5) + Math.floor(b.speed / 65)));
         while (b.trail.length > maxTrail) b.trail.shift();
 
+        // ローカル自機向け 判定タイミング(+ms)入力遅れ救済猶予
+        if (this.localPendingKo && this.localPendingKo.bomb === b) {
+          const lko = this.localPendingKo;
+          const victim = this.player;
+          if (!victim || !victim.alive || b.targetId !== victim.id) {
+            this.localPendingKo = null;
+          } else {
+            lko.timer -= dt;
+            b.x = victim.x;
+            b.y = victim.y;
+            if (lko.timer <= 0) {
+              this.localPendingKo = null;
+              this.killFighter(victim);
+            }
+          }
+          this.updateHUD();
+          return;
+        }
+
         // リモートプレイヤー向け直撃猶予（Grace Window: 260ms以内にパリィ要求が届けば確実に救済）
         if (this.versusPendingKo && this.versusPendingKo.bomb === b) {
           const pko = this.versusPendingKo;
@@ -8115,7 +8258,11 @@
               this.executeParry(target, false, b);
               return;
             }
-            if (this.mode === 'versus' && this.versusRole === 'host' && !target.isPlayer && target.isHuman) {
+            // 自機で＋側オフセット(遅れ補正)が設定されている場合、その秒数分だけ直撃を猶予してパリィ入力を待つ
+            const offsetSec = target.isPlayer ? this.getTimingOffsetSec() : 0;
+            if (target.isPlayer && offsetSec > 0.005 && target.cooldown <= 0 && !(this.tutorial && this.tutorial.active)) {
+              this.localPendingKo = { bomb: b, timer: Math.min(0.18, offsetSec) };
+            } else if (this.mode === 'versus' && this.versusRole === 'host' && !target.isPlayer && target.isHuman) {
               // ジャストパリィ等のギリギリ入力がFirebase経由で届くまで260ms猶予を持つ
               this.versusPendingKo = { fighterId: target.id, bomb: b, timer: 0.26 };
               this.broadcastVersusState(true);
@@ -9359,6 +9506,30 @@
       const gfxCutinLabel = document.getElementById('gfxCutinLabel');
       const gfxShowFpsToggle = document.getElementById('gfxShowFpsToggle');
       const gfxShowFpsLabel = document.getElementById('gfxShowFpsLabel');
+      const timingOffsetVal = document.getElementById('timingOffsetVal');
+      const timingOffsetSlider = document.getElementById('timingOffsetSlider');
+      const btnTimingMinus = document.getElementById('btnTimingMinus');
+      const btnTimingPlus = document.getElementById('btnTimingPlus');
+      const btnTimingReset = document.getElementById('btnTimingReset');
+      const btnToggleCalib = document.getElementById('btnToggleCalib');
+      const calibBox = document.getElementById('calibBox');
+      const calibCanvas = document.getElementById('calibCanvas');
+      const calibStatus = document.getElementById('calibStatus');
+      const btnCalibTap = document.getElementById('btnCalibTap');
+      const btnCalibApply = document.getElementById('btnCalibApply');
+      const btnCalibRestart = document.getElementById('btnCalibRestart');
+
+      function formatTimingLabel(ms) {
+        const v = Math.round(Number(ms || 0));
+        if (v > 0) return `+${v} ms (遅れ補正)`;
+        if (v < 0) return `${v} ms (早押し補正)`;
+        return '0 ms (標準)';
+      }
+
+      function setTimingOffset(ms) {
+        const clamped = Math.max(-150, Math.min(150, Math.round(ms / 5) * 5));
+        gfx.update({ timingOffsetMs: clamped });
+      }
 
       function syncGfxUI() {
         const c = gfx.cfg;
@@ -9377,6 +9548,9 @@
         if (gfxCutinLabel) gfxCutinLabel.textContent = c.cutin ? 'ON' : 'OFF';
         if (gfxShowFpsToggle) gfxShowFpsToggle.checked = !!c.showFps;
         if (gfxShowFpsLabel) gfxShowFpsLabel.textContent = c.showFps ? 'ON' : 'OFF';
+        const tMs = Number(c.timingOffsetMs || 0);
+        if (timingOffsetVal) timingOffsetVal.textContent = formatTimingLabel(tMs);
+        if (timingOffsetSlider) timingOffsetSlider.value = String(tMs);
       }
       gfx.onChange(syncGfxUI);
       syncGfxUI();
@@ -9389,9 +9563,15 @@
         });
       }
       if (btnCloseGfx && gfxOverlay) {
-        btnCloseGfx.addEventListener('click', () => gfxOverlay.classList.remove('active'));
+        btnCloseGfx.addEventListener('click', () => {
+          stopCalibration();
+          gfxOverlay.classList.remove('active');
+        });
         gfxOverlay.addEventListener('click', (e) => {
-          if (e.target === gfxOverlay) gfxOverlay.classList.remove('active');
+          if (e.target === gfxOverlay) {
+            stopCalibration();
+            gfxOverlay.classList.remove('active');
+          }
         });
       }
       gfxPresetBtns.forEach((btn) => {
@@ -9407,6 +9587,192 @@
       if (gfxScreenFxToggle) gfxScreenFxToggle.addEventListener('change', () => gfx.update({ screenEffects: gfxScreenFxToggle.checked }));
       if (gfxCutinToggle) gfxCutinToggle.addEventListener('change', () => gfx.update({ cutin: gfxCutinToggle.checked }));
       if (gfxShowFpsToggle) gfxShowFpsToggle.addEventListener('change', () => gfx.update({ showFps: gfxShowFpsToggle.checked }));
+
+      // 判定タイミング調整スライダー＆微調整ボタン
+      if (timingOffsetSlider) {
+        timingOffsetSlider.addEventListener('input', () => setTimingOffset(parseInt(timingOffsetSlider.value, 10)));
+      }
+      if (btnTimingMinus) btnTimingMinus.addEventListener('click', () => setTimingOffset(Number(gfx.cfg.timingOffsetMs || 0) - 5));
+      if (btnTimingPlus) btnTimingPlus.addEventListener('click', () => setTimingOffset(Number(gfx.cfg.timingOffsetMs || 0) + 5));
+      if (btnTimingReset) btnTimingReset.addEventListener('click', () => setTimingOffset(0));
+
+      // 音ゲー風 判定テスト（5回タップで平均ズレを自動計測）
+      const calib = {
+        running: false,
+        rafId: null,
+        startTime: 0,
+        periodMs: 850,
+        samples: [],
+        recommendedMs: 0,
+        lastFeedback: '',
+        lastFeedbackColor: '#00f0ff',
+        flashAlpha: 0
+      };
+
+      function stopCalibration() {
+        calib.running = false;
+        if (calib.rafId) {
+          cancelAnimationFrame(calib.rafId);
+          calib.rafId = null;
+        }
+        if (calibBox) calibBox.classList.remove('active');
+        if (btnToggleCalib) btnToggleCalib.textContent = '🎯 判定テストで自動計測 (5回タップ)';
+      }
+
+      function resetCalibration() {
+        calib.samples = [];
+        calib.recommendedMs = 0;
+        calib.lastFeedback = '';
+        calib.flashAlpha = 0;
+        calib.startTime = performance.now();
+        if (btnCalibApply) btnCalibApply.style.display = 'none';
+        if (calibStatus) calibStatus.textContent = 'ボムが金色リングに重なる瞬間にタップ / Space を5回押そう！(0/5)';
+      }
+
+      function recordCalibTap() {
+        if (!calib.running || calib.samples.length >= 5) return;
+        const now = performance.now();
+        const elapsed = now - calib.startTime;
+        const phase = (elapsed % calib.periodMs) / calib.periodMs; // 0..1, 目標は 0.72
+        const targetPhase = 0.72;
+        let diffPhase = phase - targetPhase;
+        if (diffPhase > 0.5) diffPhase -= 1;
+        if (diffPhase < -0.5) diffPhase += 1;
+        const diffMs = Math.round(diffPhase * calib.periodMs); // +なら遅い、-なら早い
+
+        calib.samples.push(diffMs);
+        calib.flashAlpha = 0.8;
+        sfx.unlock();
+        sfx.playParry(180, Math.abs(diffMs) <= 25);
+
+        const dirText = diffMs > 5 ? '遅い' : (diffMs < -5 ? '早い' : 'ジャスト!');
+        calib.lastFeedback = `${diffMs >= 0 ? '+' : ''}${diffMs}ms (${dirText})`;
+        calib.lastFeedbackColor = Math.abs(diffMs) <= 25 ? '#ffea00' : (diffMs > 0 ? '#00f0ff' : '#ff5ca8');
+
+        if (calib.samples.length >= 5) {
+          const avg = calib.samples.reduce((a, b) => a + b, 0) / calib.samples.length;
+          const rounded = Math.max(-150, Math.min(150, Math.round(avg / 5) * 5));
+          calib.recommendedMs = rounded;
+          if (calibStatus) {
+            calibStatus.textContent = `計測完了！平均ズレ: ${avg >= 0 ? '+' : ''}${Math.round(avg)}ms → おすすめ設定: ${formatTimingLabel(rounded)}`;
+          }
+          if (btnCalibApply) {
+            btnCalibApply.textContent = `${rounded >= 0 ? '+' : ''}${rounded}ms を適用`;
+            btnCalibApply.style.display = 'inline-flex';
+          }
+        } else if (calibStatus) {
+          calibStatus.textContent = `残り ${5 - calib.samples.length} 回！ (${calib.lastFeedback})`;
+        }
+      }
+
+      function renderCalibLoop() {
+        if (!calib.running || !calibCanvas) return;
+        const cctx = calibCanvas.getContext('2d');
+        const W = calibCanvas.width;
+        const H = calibCanvas.height;
+        const now = performance.now();
+        const phase = ((now - calib.startTime) % calib.periodMs) / calib.periodMs;
+        const targetX = W * 0.28;
+        const startX = W + 24;
+        const endX = -24;
+        // phase === 0.72 のときにちょうど targetX に来る直線移動
+        const speedPerPhase = (targetX - startX) / 0.72;
+        const bombX = startX + speedPerPhase * phase;
+        const cy = H / 2;
+
+        cctx.fillStyle = '#060a14';
+        cctx.fillRect(0, 0, W, H);
+
+        // ガイドライン
+        cctx.strokeStyle = 'rgba(0, 240, 255, 0.22)';
+        cctx.lineWidth = 2;
+        cctx.beginPath();
+        cctx.moveTo(0, cy);
+        cctx.lineTo(W, cy);
+        cctx.stroke();
+
+        // ターゲットリング（金色ジャスト判定枠）
+        cctx.save();
+        cctx.beginPath();
+        cctx.arc(targetX, cy, 22, 0, Math.PI * 2);
+        cctx.fillStyle = calib.flashAlpha > 0.05 ? `rgba(255, 234, 0, ${calib.flashAlpha * 0.45})` : 'rgba(255, 215, 0, 0.1)';
+        cctx.fill();
+        cctx.setLineDash([6, 4]);
+        cctx.strokeStyle = '#ffd700';
+        cctx.lineWidth = 3;
+        cctx.stroke();
+        cctx.setLineDash([]);
+        cctx.restore();
+
+        // 飛んでくるボム
+        if (bombX >= endX && bombX <= startX) {
+          cctx.beginPath();
+          cctx.arc(bombX, cy, 13, 0, Math.PI * 2);
+          cctx.fillStyle = '#00f0ff';
+          cctx.fill();
+          cctx.beginPath();
+          cctx.arc(bombX, cy, 6, 0, Math.PI * 2);
+          cctx.fillStyle = '#ffffff';
+          cctx.fill();
+        }
+
+        // 直近のズレ表示
+        if (calib.lastFeedback) {
+          cctx.font = '900 13px Orbitron, "Noto Sans JP", sans-serif';
+          cctx.textAlign = 'right';
+          cctx.fillStyle = calib.lastFeedbackColor;
+          cctx.fillText(calib.lastFeedback, W - 12, 20);
+        }
+        // カウント表示
+        cctx.font = '800 12px Orbitron, sans-serif';
+        cctx.textAlign = 'left';
+        cctx.fillStyle = '#8ba3c7';
+        cctx.fillText(`${calib.samples.length} / 5`, 12, 20);
+
+        if (calib.flashAlpha > 0) calib.flashAlpha = Math.max(0, calib.flashAlpha - 0.06);
+        calib.rafId = requestAnimationFrame(renderCalibLoop);
+      }
+
+      if (btnToggleCalib && calibBox) {
+        btnToggleCalib.addEventListener('click', () => {
+          if (calib.running) {
+            stopCalibration();
+          } else {
+            calib.running = true;
+            calibBox.classList.add('active');
+            btnToggleCalib.textContent = '✕ 判定テストを閉じる';
+            resetCalibration();
+            renderCalibLoop();
+          }
+        });
+      }
+      if (btnCalibTap) {
+        btnCalibTap.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          recordCalibTap();
+        });
+      }
+      if (calibCanvas) {
+        calibCanvas.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          recordCalibTap();
+        });
+      }
+      if (btnCalibRestart) btnCalibRestart.addEventListener('click', resetCalibration);
+      if (btnCalibApply) {
+        btnCalibApply.addEventListener('click', () => {
+          setTimingOffset(calib.recommendedMs);
+          showToast(`判定タイミングを ${formatTimingLabel(calib.recommendedMs)} に設定しました！`);
+          stopCalibration();
+        });
+      }
+      window.addEventListener('keydown', (e) => {
+        if (calib.running && e.code === 'Space' && gfxOverlay && gfxOverlay.classList.contains('active')) {
+          e.preventDefault();
+          e.stopPropagation();
+          recordCalibTap();
+        }
+      }, true);
 
       const titleOverlay = document.getElementById('titleOverlay');
       const resultOverlay = document.getElementById('resultOverlay');
