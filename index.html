@@ -1670,6 +1670,308 @@
       }
     }
 
+    /* スキン＆エフェクト・マイプリセット・ルーム内リーダーボード */
+    .vs-cosmetic-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+    .vs-cosmetic-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .vs-cosmetic-item .vs-select {
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+    .my-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 480px) {
+      .my-preset-grid { grid-template-columns: 1fr; }
+    }
+    .my-preset-card {
+      background: rgba(10, 18, 36, 0.88);
+      border: 1px solid rgba(255, 215, 0, 0.28);
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .my-preset-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fde047;
+    }
+    .my-preset-desc {
+      font-size: 9.5px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .my-preset-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    #roomStatsOverlay {
+      z-index: 74;
+    }
+
+    /* 公開ルーム一覧・READY・ロビー定型文チャット */
+    #publicRoomsOverlay {
+      z-index: 72;
+    }
+    .pub-room-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 46dvh;
+      overflow-y: auto;
+      margin: 10px 0 12px;
+      text-align: left;
+    }
+    .pub-room-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(12, 20, 42, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+    }
+    .pub-room-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .pub-room-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pub-room-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+    .vs-chip-tag.ready {
+      background: rgba(0, 255, 136, 0.24);
+      color: #00ff88;
+      border: 1px solid rgba(0, 255, 136, 0.5);
+    }
+    .vs-chip-tag.spec {
+      background: rgba(148, 163, 184, 0.22);
+      color: #cbd5e1;
+    }
+    .vs-transfer-btn {
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 9px;
+      font-weight: 900;
+      background: rgba(255, 215, 0, 0.16);
+      border: 1px solid rgba(255, 215, 0, 0.55);
+      color: #fde047;
+      cursor: pointer;
+    }
+    .vs-transfer-btn:hover {
+      background: rgba(255, 215, 0, 0.32);
+      color: #fff;
+    }
+    .lobby-ready-countdown {
+      display: none;
+      margin: 0 0 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(0, 255, 136, 0.22), rgba(0, 240, 255, 0.18));
+      border: 1.5px solid #00ff88;
+      color: #b7ffda;
+      font-size: 12.5px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .lobby-ready-countdown.active {
+      display: block;
+    }
+    .lobby-chat-log {
+      max-height: 78px;
+      overflow-y: auto;
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: rgba(4, 8, 18, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      line-height: 1.45;
+      margin-bottom: 6px;
+      text-align: left;
+    }
+    .lobby-chat-line {
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lobby-chat-name {
+      color: var(--cyan);
+      font-weight: 800;
+      margin-right: 5px;
+    }
+    .lobby-chat-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .lobby-chat-btn {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(15, 25, 48, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: #dbeafe;
+      cursor: pointer;
+    }
+    .lobby-chat-btn:hover {
+      border-color: var(--cyan);
+      color: #fff;
+      background: rgba(0, 240, 255, 0.16);
+    }
+    .btn-ready-on {
+      background: linear-gradient(135deg, #00e676, #00b0ff) !important;
+      color: #050a14 !important;
+      border: none !important;
+      box-shadow: 0 4px 16px rgba(0, 255, 136, 0.38);
+    }
+
+    /* 感染モード・ミューテーター・キルカムリプレイHUD */
+    #mutatorHudBar {
+      position: fixed;
+      top: calc(46px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #mutatorHudBar.active {
+      display: flex;
+    }
+    .mutator-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 900;
+      background: rgba(168, 85, 247, 0.28);
+      border: 1.5px solid #e879f9;
+      color: #f5d0fe;
+      box-shadow: 0 0 12px rgba(232, 121, 249, 0.35);
+      white-space: nowrap;
+    }
+    #infectionHudBar {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 61;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(18, 6, 28, 0.92);
+      border: 1.5px solid #c026d3;
+      box-shadow: 0 0 20px rgba(192, 38, 211, 0.4);
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #infectionHudBar.active {
+      display: inline-flex;
+    }
+    #feintTouchBtn {
+      position: fixed;
+      right: 104px;
+      bottom: 148px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(148, 163, 184, 0.45), rgba(51, 65, 85, 0.25));
+      border: 2px solid #cbd5e1;
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      font-weight: 900;
+      pointer-events: auto;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    #feintTouchBtn.active {
+      display: flex;
+    }
+    #feintTouchBtn.cooldown {
+      opacity: 0.45;
+      border-color: #64748b;
+    }
+    #replayControlsBar {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(20, 6, 14, 0.94);
+      border: 2px solid #ff2a55;
+      box-shadow: 0 0 24px rgba(255, 42, 85, 0.45);
+      pointer-events: auto;
+    }
+    #replayControlsBar.active {
+      display: inline-flex;
+    }
+    @media (max-width: 960px), (max-height: 540px) {
+      #feintTouchBtn {
+        width: 48px;
+        height: 48px;
+        right: calc(86px + env(safe-area-inset-right, 0px));
+        bottom: calc(114px + env(safe-area-inset-bottom, 0px));
+        font-size: 9px;
+      }
+      #mutatorHudBar { top: calc(64px + env(safe-area-inset-top, 0px)); }
+    }
+
     /* BOSS RAID：上部大型 BOSS HP バー */
     #bossHpBar {
       position: fixed;
@@ -2450,6 +2752,22 @@
   <!-- チーム戦 上部スコアバー -->
   <div id="teamScoreBar" class="font-cyber"></div>
 
+  <!-- 感染モード 上部タイマー＆陣営バー -->
+  <div id="infectionHudBar" class="font-cyber">
+    <span style="color:#e879f9;">☣ INFECTION</span>
+    <span id="infectionTimerText" style="color:#ffea00;">60.0s</span>
+    <span id="infectionCountText" style="color:#00f0ff;">生存 3 / 感染 1</span>
+  </div>
+
+  <!-- ミステリー・ミューテーター 適用中バッジ -->
+  <div id="mutatorHudBar" class="font-cyber"></div>
+
+  <!-- ラスト3秒スローリプレイ（KILLCAM）再生バー -->
+  <div id="replayControlsBar" class="font-cyber">
+    <span style="color:#ff2a55; font-weight:900; font-size:12px;">🔴 KILLCAM REPLAY (0.4x)</span>
+    <button type="button" class="icon-btn danger font-cyber" id="btnSkipReplay">⏭ リザルトへ戻る</button>
+  </div>
+
   <!-- BOSS RAID 上部大型 HP バー -->
   <div id="bossHpBar" class="font-cyber">
     <div class="boss-hp-head">
@@ -2470,6 +2788,10 @@
   <!-- スマホ・タッチ端末用UI -->
   <div id="touchControls">
     <div id="touchHint">LEFT SIDE: DRAG TO MOVE</div>
+    <button id="feintTouchBtn" type="button">
+      <span>FEINT</span>
+      <span style="font-size:8px; opacity:0.85;">フェイント</span>
+    </button>
     <button id="dashTouchBtn" type="button">
       <span>DASH</span>
       <span id="dashTouchSub" style="font-size:9px; opacity:0.85;">回避</span>
@@ -2529,7 +2851,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v4.4.0</div>
+  <div id="appVersionBadge" class="font-cyber">v5.0.0</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -2724,7 +3046,11 @@
       </div>
 
       <div class="vs-section">
-        <div class="vs-section-label font-cyber">HOST // 新しくルームを作る</div>
+        <div class="vs-section-label font-cyber">MATCHMAKING // クイック参加・公開ルーム</div>
+        <div class="btn-row" style="margin-bottom: 8px;">
+          <button type="button" class="btn btn-gold font-cyber" id="btnQuickMatch">⚡ クイックマッチ</button>
+          <button type="button" class="btn btn-secondary font-cyber" id="btnOpenPublicRooms" style="border-color: rgba(0,240,255,0.55); color: #7dd3fc;">🌐 公開ルーム一覧</button>
+        </div>
         <button class="btn btn-primary font-cyber" id="btnCreateRoom">＋ ルームを作成 (HOST)</button>
       </div>
 
@@ -2773,6 +3099,33 @@
           <span style="font-size: 11px; font-weight: 800; color: #cbd5e1;">自分のチーム選択:</span>
           <div class="vs-team-btn-group" id="lobbyMyTeamBtns"></div>
         </div>
+        <div class="vs-setting-row" style="padding: 6px 0 0; margin-top: 6px; border-top: 1px dashed rgba(255,255,255,0.12);">
+          <span style="font-size: 11.5px;">👁 観戦専任で参加（試合に出ない）</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="lobbySpectatorOnly" />
+            <span id="lobbySpectatorOnlyLabel" style="font-size: 11px;">OFF</span>
+          </label>
+        </div>
+        <div class="vs-cosmetic-row">
+          <div class="vs-cosmetic-item">
+            <span>🛸 スキン</span>
+            <select id="lobbySkinSelect" class="vs-select font-cyber">
+              <option value="standard">● STANDARD</option>
+              <option value="delta">▲ DELTA</option>
+              <option value="hexa">⬡ HEXA</option>
+              <option value="star">★ STAR</option>
+            </select>
+          </div>
+          <div class="vs-cosmetic-item">
+            <span>✨ パリィFX</span>
+            <select id="lobbyFxSelect" class="vs-select font-cyber">
+              <option value="neon">NEON</option>
+              <option value="ring">DOUBLE RING</option>
+              <option value="slash">SLASH</option>
+              <option value="rainbow">RAINBOW</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <!-- 現在のルール要約＆プリセット（設定変更は専用モーダルへ分離） -->
@@ -2799,17 +3152,40 @@
       <div class="vs-section">
         <div class="vs-section-label font-cyber">
           <span>PLAYERS</span>
-          <span id="lobbyCountText">0 / 4</span>
+          <div style="display:inline-flex; align-items:center; gap:8px;">
+            <button type="button" class="vs-mini-btn font-cyber" id="btnOpenRoomStats" style="border-color: rgba(255,215,0,0.55); color:#fde047;">🏆 ルーム戦績</button>
+            <span id="lobbyCountText">0 / 4</span>
+          </div>
         </div>
         <div class="vs-player-list" id="lobbyPlayerList"></div>
       </div>
 
+      <!-- ロビー内スタンプ・定型文ミニチャット -->
+      <div class="vs-section" style="padding: 8px 10px;">
+        <div class="vs-section-label font-cyber" style="margin-bottom: 5px;">
+          <span>💬 LOBBY CHAT</span>
+          <span style="font-size: 9.5px; color: var(--text-sub);">ワンタップ送信</span>
+        </div>
+        <div class="lobby-chat-log" id="lobbyChatLog">
+          <div style="color: var(--text-sub); font-size: 10.5px;">定型文ボタンで挨拶しよう！</div>
+        </div>
+        <div class="lobby-chat-btns" id="lobbyChatBtns">
+          <button type="button" class="lobby-chat-btn" data-chat="よろしく！👋">よろしく！👋</button>
+          <button type="button" class="lobby-chat-btn" data-chat="準備OK！✅">準備OK！✅</button>
+          <button type="button" class="lobby-chat-btn" data-chat="もう1戦！🔥">もう1戦！🔥</button>
+          <button type="button" class="lobby-chat-btn" data-chat="ボス戦やろう👑">ボス戦やろう👑</button>
+          <button type="button" class="lobby-chat-btn" data-chat="ナイスゲーム！👏">ナイスゲーム！👏</button>
+        </div>
+      </div>
+
+      <div id="lobbyReadyCountdown" class="lobby-ready-countdown font-cyber"></div>
       <div id="lobbyStatus" class="status-msg"></div>
 
-      <div class="btn-row">
-        <button class="btn btn-gold font-cyber" id="btnStartVersusMatch" style="display:none;">⚡ MATCH START [E]</button>
-        <button class="btn btn-secondary font-cyber" id="btnLeaveRoom">ルームを退出</button>
+      <div class="btn-row" style="margin-bottom: 8px;">
+        <button type="button" class="btn btn-secondary font-cyber" id="btnToggleReady">✅ READY (準備完了)</button>
+        <button class="btn btn-gold font-cyber" id="btnStartVersusMatch" style="display:none;">⚡ 今すぐ開始 [E]</button>
       </div>
+      <button class="btn btn-secondary font-cyber" id="btnLeaveRoom">ルームを退出</button>
     </div>
   </div>
 
@@ -2825,6 +3201,8 @@
       </div>
       <div class="vs-mvp-box" id="vsResultMvpBox"></div>
       <div class="vs-titles-box" id="vsResultTitlesBox"></div>
+
+      <button type="button" class="btn btn-secondary font-cyber" id="btnWatchReplay" style="display:none; margin-bottom: 8px; border-color: rgba(255,42,85,0.65); color: #ff8aa4;">🎬 ラスト3秒スローリプレイを見る (KILLCAM)</button>
 
       <div class="share-bar">
         <button type="button" class="btn btn-share-x font-cyber" id="btnShareXVersus">𝕏 Xで共有</button>
@@ -2855,6 +3233,50 @@
     </div>
   </div>
 
+  <!-- ONLINE VERSUS ルーム内リーダーボードモーダル -->
+  <div id="roomStatsOverlay" class="overlay">
+    <div class="panel" style="max-width: 620px;">
+      <div class="mode-badge font-cyber" style="background: rgba(255,215,0,0.2); color: #ffd700; margin-bottom: 4px;">ROOM LEADERBOARD</div>
+      <h2 class="game-title font-cyber" style="font-size: 24px; margin-bottom: 4px;">🏆 ルーム内通算戦績</h2>
+      <div class="game-subtitle" id="roomStatsSubtitle" style="margin-bottom: 8px;">このルームでの累計成績</div>
+      <div class="ranking-table-wrap" style="max-height: 300px;">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th style="text-align:left;">PLAYER</th>
+              <th>勝数</th>
+              <th>連勝(最大)</th>
+              <th>K.O.</th>
+              <th>最高速度</th>
+              <th>JUST</th>
+            </tr>
+          </thead>
+          <tbody id="roomStatsTbody">
+            <tr><td colspan="7" class="ranking-empty">まだ試合記録がありません</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <button type="button" class="btn btn-primary font-cyber" id="btnCloseRoomStats">閉じる</button>
+    </div>
+  </div>
+
+  <!-- ONLINE VERSUS 公開ルーム一覧モーダル -->
+  <div id="publicRoomsOverlay" class="overlay">
+    <div class="panel" style="max-width: 560px;">
+      <div class="mode-badge font-cyber" style="background: rgba(0,240,255,0.2); color: #00f0ff; margin-bottom: 4px;">PUBLIC ROOMS</div>
+      <h2 class="game-title font-cyber" style="font-size: 24px; margin-bottom: 4px;">公開ルーム一覧</h2>
+      <div class="game-subtitle" style="margin-bottom: 8px;">参加可能な公開ルームから1タップで参加</div>
+      <div class="pub-room-list" id="publicRoomList">
+        <div class="ranking-empty">読み込み中...</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary font-cyber" id="btnRefreshPublicRooms">🔄 更新</button>
+        <button type="button" class="btn btn-secondary font-cyber" id="btnClosePublicRooms">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ONLINE VERSUS ルール設定専用モーダル（タブ分け＋プリセット） -->
   <div id="versusRulesOverlay" class="overlay">
     <div class="panel" style="max-width: 600px;">
@@ -2869,6 +3291,35 @@
         <button type="button" class="vs-preset-btn" data-rule-preset="highspeed"><span>⚡ ハイスピード</span><span class="sub">1.5x超加速</span></button>
       </div>
 
+      <!-- マイプリセット（3枠・ローカル保存） -->
+      <div style="font-size: 10px; font-weight: 800; color: #fde047; text-align:left; margin: 2px 0 4px; letter-spacing:0.06em;">⭐ マイプリセット（3枠保存）</div>
+      <div class="my-preset-grid" id="myPresetGrid">
+        <div class="my-preset-card" data-slot="0">
+          <div class="my-preset-head font-cyber"><span>SLOT 1</span></div>
+          <div class="my-preset-desc" id="myPresetDesc0">未保存</div>
+          <div class="my-preset-btns">
+            <button type="button" class="vs-mini-btn font-cyber" data-mp-save="0">保存</button>
+            <button type="button" class="vs-mini-btn font-cyber" data-mp-load="0">読込</button>
+          </div>
+        </div>
+        <div class="my-preset-card" data-slot="1">
+          <div class="my-preset-head font-cyber"><span>SLOT 2</span></div>
+          <div class="my-preset-desc" id="myPresetDesc1">未保存</div>
+          <div class="my-preset-btns">
+            <button type="button" class="vs-mini-btn font-cyber" data-mp-save="1">保存</button>
+            <button type="button" class="vs-mini-btn font-cyber" data-mp-load="1">読込</button>
+          </div>
+        </div>
+        <div class="my-preset-card" data-slot="2">
+          <div class="my-preset-head font-cyber"><span>SLOT 3</span></div>
+          <div class="my-preset-desc" id="myPresetDesc2">未保存</div>
+          <div class="my-preset-btns">
+            <button type="button" class="vs-mini-btn font-cyber" data-mp-save="2">保存</button>
+            <button type="button" class="vs-mini-btn font-cyber" data-mp-load="2">読込</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 4カテゴリタブ -->
       <div class="rules-tab-row" id="rulesTabRow">
         <button type="button" class="rules-tab-btn font-cyber active" data-rtab="basic">基本・モード</button>
@@ -2879,6 +3330,13 @@
 
       <!-- TAB 1: 基本・モード -->
       <div class="rules-tab-pane active" data-rtab-pane="basic">
+        <div class="vs-setting-row">
+          <span>🌐 公開ルーム (PUBLIC)</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="lobbyIsPublic" />
+            <span id="lobbyIsPublicLabel">OFF（非公開）</span>
+          </label>
+        </div>
         <div class="vs-setting-row">
           <span>最大人数 (2〜10人)</span>
           <select id="lobbyMaxPlayers" class="vs-select font-cyber">
@@ -2899,6 +3357,15 @@
             <input type="checkbox" id="lobbyFillBots" checked />
             <span id="lobbyFillBotsLabel">ON</span>
           </label>
+        </div>
+        <div class="vs-setting-row" id="lobbyBotDiffRow">
+          <span>🤖 BOT難易度 (BOT LEVEL)</span>
+          <select id="lobbyBotDifficulty" class="vs-select font-cyber">
+            <option value="easy">EASY (やさしい)</option>
+            <option value="normal" selected>NORMAL (標準)</option>
+            <option value="hard">HARD (つよい)</option>
+            <option value="extreme">EXTREME (極限)</option>
+          </select>
         </div>
         <div class="vs-setting-row">
           <span>🏆 対戦形式 (MATCH FORMAT)</span>
@@ -2976,6 +3443,34 @@
               <span id="lobbyReviveLabel">ON（4秒・鈍足＆狙われやすい）</span>
             </label>
           </div>
+          <div class="vs-setting-row">
+            <span>👑 VIP（王様）防衛戦</span>
+            <label class="vs-toggle">
+              <input type="checkbox" id="lobbyVipMode" />
+              <span id="lobbyVipModeLabel">OFF</span>
+            </label>
+          </div>
+        </div>
+        <div class="vs-setting-row">
+          <span>☣ 感染モード (INFECTION)</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="lobbyInfectionMode" />
+            <span id="lobbyInfectionModeLabel">OFF</span>
+          </label>
+        </div>
+        <div class="vs-setting-row">
+          <span>💣 ホットポテト (時限爆弾)</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="lobbyHotPotato" />
+            <span id="lobbyHotPotatoLabel">OFF</span>
+          </label>
+        </div>
+        <div class="vs-setting-row">
+          <span>🎰 ミステリー・ミューテーター</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="lobbyMysteryMutator" />
+            <span id="lobbyMysteryMutatorLabel">OFF</span>
+          </label>
         </div>
         <div class="vs-setting-row">
           <span>残機制 (ストック制)</span>
@@ -3009,13 +3504,25 @@
           <span>🏟 ステージ (ARENA STAGE)</span>
           <select id="lobbyArenaStage" class="vs-select font-cyber">
             <option value="standard" selected>STANDARD（通常）</option>
-            <option value="random">🎲 RANDOM（ランダム）</option>
+            <option value="random">🎲 RANDOM（全20種ランダム）</option>
             <option value="bumper">BUMPER（バンパー）</option>
             <option value="warp">WARP GATE（ワープ）</option>
             <option value="boost_gravity">BOOST &amp; GRAVITY（加速＆重力）</option>
             <option value="ice">ICE RINK（氷リンク）</option>
             <option value="pillars">PILLARS（障壁ピラー）</option>
             <option value="wind">CYCLONE WIND（強風）</option>
+            <option value="speed_ring">SPEED RING（加速リング）</option>
+            <option value="rotating_bar">ROTATING BAR（回転バー）</option>
+            <option value="magnet_core">MAGNET CORE（引力⇔斥力）</option>
+            <option value="hyper_wall">HYPER WALL（超反射ウォール）</option>
+            <option value="conveyor">CONVEYOR BELT（ベルトコンベア）</option>
+            <option value="split_laser">SPLIT LASER（中央分断）</option>
+            <option value="tiny_arena">TINY ARENA（超狭小リング）</option>
+            <option value="time_zone">TIME ZONE（減速＆加速エリア）</option>
+            <option value="darkness">NEON DARKNESS（暗闇ステージ）</option>
+            <option value="phase_pillars">PHASE PILLARS（点滅ピラー）</option>
+            <option value="laser_sweep">LASER SWEEP（予告レーザー）</option>
+            <option value="item_factory">ITEM FACTORY（アイテム工場）</option>
             <option value="chaos">CHAOS MIX（全部盛り）</option>
           </select>
         </div>
@@ -3285,7 +3792,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v4.4.0';
+    const APP_VERSION = 'v5.0.0';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -3697,9 +4204,59 @@
       ice: { id: 'ice', label: 'ICE RINK', short: '氷リンク' },
       pillars: { id: 'pillars', label: 'PILLAR LABYRINTH', short: '障壁ピラー' },
       wind: { id: 'wind', label: 'CYCLONE WIND', short: '強風' },
+      speed_ring: { id: 'speed_ring', label: 'SPEED RING', short: '加速リング' },
+      rotating_bar: { id: 'rotating_bar', label: 'ROTATING BAR', short: '回転バー' },
+      magnet_core: { id: 'magnet_core', label: 'MAGNET CORE', short: '引力⇔斥力' },
+      hyper_wall: { id: 'hyper_wall', label: 'HYPER WALL', short: '超反射壁' },
+      conveyor: { id: 'conveyor', label: 'CONVEYOR BELT', short: 'コンベア' },
+      split_laser: { id: 'split_laser', label: 'SPLIT LASER', short: '中央分断' },
+      tiny_arena: { id: 'tiny_arena', label: 'TINY ARENA', short: '超狭小' },
+      time_zone: { id: 'time_zone', label: 'TIME ZONE', short: '減速＆加速' },
+      darkness: { id: 'darkness', label: 'NEON DARKNESS', short: '暗闇' },
+      phase_pillars: { id: 'phase_pillars', label: 'PHASE PILLARS', short: '点滅ピラー' },
+      laser_sweep: { id: 'laser_sweep', label: 'LASER SWEEP', short: '予告レーザー' },
+      item_factory: { id: 'item_factory', label: 'ITEM FACTORY', short: 'アイテム工場' },
       chaos: { id: 'chaos', label: 'CHAOS MIX', short: 'カオス全部盛り' }
     };
     const PLAYABLE_STAGE_KEYS = Object.keys(ARENA_STAGES).filter(k => k !== 'random');
+
+    const MYSTERY_MUTATORS = {
+      just_only:   { id: 'just_only',   label: 'JUST ONLY',     short: '🎯ジャスト限定', desc: 'ジャストパリィのみ有効！' },
+      zero_cd:     { id: 'zero_cd',     label: 'ZERO COOLDOWN', short: '∞空振りCDゼロ',  desc: '全員空振り硬直ゼロ！' },
+      turbo_move:  { id: 'turbo_move',  label: 'TURBO MOVE',    short: '💨超高速移動',   desc: '全員の移動速度が1.5倍！' },
+      giant_bomb:  { id: 'giant_bomb',  label: 'GIANT BOMB',    short: '💣巨大ボム',     desc: 'ボムサイズが1.6倍に巨大化！' },
+      tiny_parry:  { id: 'tiny_parry',  label: 'TINY PARRY',    short: '🔍極小パリィ',   desc: 'パリィ範囲が0.75倍に縮小！' },
+      hyper_speed: { id: 'hyper_speed', label: 'HYPER SPEED',   short: '⚡超加速1.4x',   desc: 'ボム初速＆加速が1.4倍！' }
+    };
+    const MYSTERY_MUTATOR_KEYS = Object.keys(MYSTERY_MUTATORS);
+
+    const PLAYER_SKINS = ['standard', 'delta', 'hexa', 'star'];
+    const PARRY_FX_STYLES = ['neon', 'ring', 'slash', 'rainbow'];
+    function getSavedCosmetics() {
+      try {
+        const s = localStorage.getItem('hyper_parry_bomb_skin') || 'standard';
+        const f = localStorage.getItem('hyper_parry_bomb_fx') || 'neon';
+        return {
+          skin: PLAYER_SKINS.includes(s) ? s : 'standard',
+          fx: PARRY_FX_STYLES.includes(f) ? f : 'neon'
+        };
+      } catch {
+        return { skin: 'standard', fx: 'neon' };
+      }
+    }
+    function saveCosmetics(skin, fx) {
+      try {
+        if (PLAYER_SKINS.includes(skin)) localStorage.setItem('hyper_parry_bomb_skin', skin);
+        if (PARRY_FX_STYLES.includes(fx)) localStorage.setItem('hyper_parry_bomb_fx', fx);
+      } catch {}
+    }
+
+    const BOT_DIFFICULTY_CFG = {
+      easy:    { id: 'easy',    label: 'EASY',    skill: 0.36, reactRate: 11, justChance: 0.08, itemChase: 0.15 },
+      normal:  { id: 'normal',  label: 'NORMAL',  skill: 0.56, reactRate: 19, justChance: 0.24, itemChase: 0.45 },
+      hard:    { id: 'hard',    label: 'HARD',    skill: 0.76, reactRate: 28, justChance: 0.42, itemChase: 0.78 },
+      extreme: { id: 'extreme', label: 'EXTREME', skill: 0.92, reactRate: 38, justChance: 0.65, itemChase: 1.00 }
+    };
 
     const QUICK_CALLS = {
       nice:  { id: 'nice',  text: 'ナイス！👍',   color: '#00ff88' },
@@ -3796,6 +4353,8 @@
         this.latestItems = null;
         this.latestResults = null;
         this.roomStats = {};
+        this.lobbyChat = [];
+        this.lastChatKey = '';
         this.lastSpecActionKey = '';
 
         this.refs = [];
@@ -3816,6 +4375,7 @@
         this.lastCallId = '';
         this.localDashSeq = 0;
         this.localBossSkillSeq = 0;
+        this.localFeintSeq = 0;
         this.lastWinnerId = '';
 
         // UI / Engine へのコールバック
@@ -3829,6 +4389,7 @@
         this.onStatsUpdate = null;
         this.onSpectatorAction = null;
         this.onIntermission = null;
+        this.onLobbyChatUpdate = null;
       }
 
       loadOrCreatePlayerId() {
@@ -3889,7 +4450,7 @@
         } catch {}
       }
 
-      async createRoom(playerName) {
+      async createRoom(playerName, opts = {}) {
         if (!this.net.isOnline || !this.net.db) {
           return { ok: false, error: 'Firebaseに接続されていません（ONLINE表示を確認してください）' };
         }
@@ -3912,8 +4473,10 @@
 
         const meta = {
           hostId: this.myId,
+          isPublic: !!(opts && opts.isPublic),
           maxPlayers: 4,
           fillBots: true,
+          botDifficulty: 'normal',
           matchFormat: 'normal',
           gpRounds: 3,
           specDropEnabled: true,
@@ -3921,6 +4484,13 @@
           bossRaid: false,
           bossSelect: 'random',
           bossId: '',
+          hotPotato: false,
+          vipMode: false,
+          infectionMode: false,
+          mysteryMutator: false,
+          activeMutators: [],
+          vipIds: [],
+          initialInfectedId: '',
           teamMode: false,
           teamCount: 2,
           teamAssign: 'manual',
@@ -3945,10 +4515,15 @@
           matchId: 0,
           createdAt: now
         };
+        const myCos = getSavedCosmetics();
         const playerObj = {
           id: this.myId,
           name: cleanName,
           team: 0,
+          skin: myCos.skin,
+          fx: myCos.fx,
+          ready: false,
+          spectatorOnly: false,
           joinedAt: now,
           connected: true
         };
@@ -4011,10 +4586,15 @@
           for (let ti = 1; ti < tc; ti++) {
             if (counts[ti] < counts[bestTeam]) bestTeam = ti;
           }
+          const myCos = getSavedCosmetics();
           const playerObj = {
             id: this.myId,
             name: cleanName,
             team: bestTeam,
+            skin: myCos.skin,
+            fx: myCos.fx,
+            ready: false,
+            spectatorOnly: false,
             joinedAt: Date.now(),
             connected: true
           };
@@ -4061,8 +4641,15 @@
           }
           const prevStatus = this.meta ? this.meta.status : 'lobby';
           const prevMatchId = this.meta ? this.meta.matchId : 0;
+          const wasHost = this.isHost;
           this.meta = val;
           this.isHost = val.hostId === this.myId;
+          if (!wasHost && this.isHost) {
+            roomRef.child('meta/status').onDisconnect().set('closed');
+            showToast('👑 ホスト権限を引き継ぎました！');
+          } else if (wasHost && !this.isHost) {
+            roomRef.child('meta/status').onDisconnect().cancel();
+          }
 
           if (typeof this.onLobbyUpdate === 'function') {
             this.onLobbyUpdate(this.meta, this.players);
@@ -4163,6 +4750,22 @@
         statsRef.on('value', onStats);
         this.refs.push({ ref: statsRef, event: 'value', fn: onStats });
 
+        const chatRef = roomRef.child('lobbyChat');
+        const onChat = (snap) => {
+          const val = snap.val();
+          const list = Array.isArray(val) ? val : (val && typeof val === 'object' ? Object.values(val) : []);
+          const sorted = list.filter(Boolean).sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0)).slice(-5);
+          const last = sorted[sorted.length - 1];
+          const isNew = !!(last && last.id && last.id !== this.lastChatKey);
+          if (isNew) this.lastChatKey = last.id;
+          this.lobbyChat = sorted;
+          if (typeof this.onLobbyChatUpdate === 'function') {
+            this.onLobbyChatUpdate(sorted, isNew && last && last.actorId !== this.myId);
+          }
+        };
+        chatRef.on('value', onChat);
+        this.refs.push({ ref: chatRef, event: 'value', fn: onChat });
+
         const specRef = roomRef.child('specAction');
         const onSpec = (snap) => {
           const act = snap.val();
@@ -4181,6 +4784,105 @@
           try { item.ref.off(item.event, item.fn); } catch {}
         }
         this.refs = [];
+      }
+
+      setMyCosmetics(skin, fx) {
+        const cur = getSavedCosmetics();
+        const nextSkin = PLAYER_SKINS.includes(skin) ? skin : cur.skin;
+        const nextFx = PARRY_FX_STYLES.includes(fx) ? fx : cur.fx;
+        saveCosmetics(nextSkin, nextFx);
+        if (this.roomId && this.net.db) {
+          this.net.db.ref(`rooms/${this.roomId}/players/${this.myId}`).update({ skin: nextSkin, fx: nextFx }).catch(() => {});
+        }
+      }
+
+      setMyReady(isReady) {
+        if (!this.roomId || !this.net.db) return;
+        this.net.db.ref(`rooms/${this.roomId}/players/${this.myId}/ready`).set(!!isReady).catch(() => {});
+      }
+
+      setMySpectatorOnly(isSpec) {
+        if (!this.roomId || !this.net.db) return;
+        const patch = { spectatorOnly: !!isSpec };
+        if (isSpec) patch.ready = false;
+        this.net.db.ref(`rooms/${this.roomId}/players/${this.myId}`).update(patch).catch(() => {});
+      }
+
+      async transferHost(targetId) {
+        if (!this.isHost || !this.roomId || !this.net.db || !targetId || targetId === this.myId) return;
+        if (!this.players || !this.players[targetId]) return;
+        const roomRef = this.net.db.ref(`rooms/${this.roomId}`);
+        try {
+          roomRef.child('meta/status').onDisconnect().cancel();
+          await roomRef.child('meta/hostId').set(targetId);
+          showToast(`👑 ${this.players[targetId].name || 'PLAYER'} にホストを委譲しました`);
+        } catch (err) {
+          console.warn('transferHost failed:', err);
+        }
+      }
+
+      sendLobbyChat(text) {
+        if (!this.roomId || !this.net.db) return;
+        const msg = {
+          id: `${this.myId}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          actorId: this.myId,
+          name: this.getPlayerName(),
+          text: String(text || '').slice(0, 40),
+          ts: this.net.getServerTime()
+        };
+        const nextList = (this.lobbyChat || []).slice(-4);
+        nextList.push(msg);
+        this.net.db.ref(`rooms/${this.roomId}/lobbyChat`).set(nextList).catch(() => {});
+      }
+
+      async fetchPublicRooms() {
+        if (!this.net.isOnline || !this.net.db) return [];
+        try {
+          const snap = await this.net.db.ref('rooms').once('value');
+          const all = snap.val() || {};
+          const now = Date.now();
+          const result = [];
+          for (const [code, r] of Object.entries(all)) {
+            if (!r || !r.meta) continue;
+            const m = r.meta;
+            if (m.status !== 'lobby' || !m.isPublic) continue;
+            if (m.createdAt && (now - Number(m.createdAt)) > 1000 * 60 * 180) continue;
+            const pMap = r.players || {};
+            const pList = Object.values(pMap);
+            if (pList.length === 0) continue;
+            const maxP = Math.max(2, Math.min(10, Number(m.maxPlayers || 4)));
+            if (pList.length >= maxP) continue;
+            const hostObj = pMap[m.hostId] || pList[0];
+            result.push({
+              code,
+              hostName: (hostObj && hostObj.name) || 'HOST',
+              playerCount: pList.length,
+              maxPlayers: maxP,
+              arenaStage: m.arenaStage || 'standard',
+              modeLabel: m.infectionMode ? '感染モード' : (m.bossRaid ? 'ボス戦' : (m.teamMode ? 'チーム戦' : '個人戦')),
+              createdAt: Number(m.createdAt || 0)
+            });
+          }
+          result.sort((a, b) => b.createdAt - a.createdAt);
+          return result;
+        } catch (err) {
+          console.warn('fetchPublicRooms failed:', err);
+          return [];
+        }
+      }
+
+      async quickMatch(playerName) {
+        if (!this.net.isOnline || !this.net.db) {
+          return { ok: false, error: 'Firebaseに接続されていません（ONLINE表示を確認してください）' };
+        }
+        const list = await this.fetchPublicRooms();
+        for (const room of list) {
+          const joined = await this.joinRoom(room.code, playerName);
+          if (joined.ok) return { ok: true, roomId: room.code, created: false };
+        }
+        const created = await this.createRoom(playerName, { isPublic: true });
+        if (created.ok) return { ok: true, roomId: created.roomId, created: true };
+        return created;
       }
 
       setMyTeam(teamId) {
@@ -4207,9 +4909,15 @@
         }
       }
 
-      updateHostSettings({ maxPlayers, fillBots, matchFormat, gpRounds, specDropEnabled, bossRaid, bossSelect, teamMode, teamCount, teamAssign, sharedStock, friendlyFire, reviveEnabled, stockMode, stockCount, alwaysHit, arenaStage, shrinkArena, overloadMode, dashEnabled, physInitSpeed, physAccel, physParryRange, physCooldown, itemsEnabled, itemSpawnRate, enabledItems }) {
+      updateHostSettings({ isPublic, botDifficulty, maxPlayers, fillBots, matchFormat, gpRounds, specDropEnabled, bossRaid, bossSelect, hotPotato, vipMode, infectionMode, mysteryMutator, teamMode, teamCount, teamAssign, sharedStock, friendlyFire, reviveEnabled, stockMode, stockCount, alwaysHit, arenaStage, shrinkArena, overloadMode, dashEnabled, physInitSpeed, physAccel, physParryRange, physCooldown, itemsEnabled, itemSpawnRate, enabledItems }) {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const patch = {};
+        if (typeof isPublic === 'boolean') {
+          patch.isPublic = isPublic;
+        }
+        if (botDifficulty && BOT_DIFFICULTY_CFG[botDifficulty]) {
+          patch.botDifficulty = botDifficulty;
+        }
         if (typeof maxPlayers === 'number') {
           patch.maxPlayers = Math.max(2, Math.min(10, Math.floor(maxPlayers)));
         }
@@ -4221,6 +4929,8 @@
           if (matchFormat === 'tournament') {
             patch.bossRaid = false;
             patch.teamMode = false;
+            patch.infectionMode = false;
+            patch.vipMode = false;
           }
         }
         if (typeof gpRounds === 'number') {
@@ -4233,15 +4943,40 @@
           patch.bossRaid = bossRaid;
           if (bossRaid) {
             patch.teamMode = false;
+            patch.infectionMode = false;
+            patch.vipMode = false;
             if (this.meta && this.meta.matchFormat === 'tournament') patch.matchFormat = 'normal';
           }
         }
         if (bossSelect === 'random' || bossSelect === 'host' || bossSelect === 'prevWinner') {
           patch.bossSelect = bossSelect;
         }
+        if (typeof hotPotato === 'boolean') {
+          patch.hotPotato = hotPotato;
+        }
+        if (typeof vipMode === 'boolean') {
+          patch.vipMode = vipMode;
+        }
+        if (typeof mysteryMutator === 'boolean') {
+          patch.mysteryMutator = mysteryMutator;
+        }
+        if (typeof infectionMode === 'boolean') {
+          patch.infectionMode = infectionMode;
+          if (infectionMode) {
+            patch.bossRaid = false;
+            patch.teamMode = false;
+            patch.vipMode = false;
+            if (this.meta && this.meta.matchFormat === 'tournament') patch.matchFormat = 'normal';
+          }
+        }
         if (typeof teamMode === 'boolean') {
           patch.teamMode = teamMode;
-          if (teamMode) patch.bossRaid = false;
+          if (teamMode) {
+            patch.bossRaid = false;
+            patch.infectionMode = false;
+          } else {
+            patch.vipMode = false;
+          }
         }
         if (arenaStage && ARENA_STAGES[arenaStage]) {
           patch.arenaStage = arenaStage;
@@ -4307,7 +5042,7 @@
 
       buildSeriesRoster() {
         const maxP = Math.max(2, Math.min(10, Number((this.meta && this.meta.maxPlayers) || 4)));
-        const real = Object.values(this.players || {}).sort((a, b) => Number(a.joinedAt || 0) - Number(b.joinedAt || 0));
+        const real = Object.values(this.players || {}).filter(p => p && !p.spectatorOnly).sort((a, b) => Number(a.joinedAt || 0) - Number(b.joinedAt || 0));
         const list = real.slice(0, maxP).map((p, idx) => ({
           id: p.id,
           name: String(p.name || `P${idx + 1}`).slice(0, 12),
@@ -4474,12 +5209,16 @@
           const cur = Object.assign({}, this.roomStats || {});
           for (const item of standings) {
             if (!item || !item.id || item.isBot) continue;
-            const prev = cur[item.id] || { name: item.name, wins: 0, kills: 0, justParries: 0 };
+            const prev = cur[item.id] || { name: item.name, wins: 0, streak: 0, maxStreak: 0, kills: 0, maxSpeed: 0, justParries: 0 };
             const won = !!(item.isWinner || item.id === winnerId);
+            const nextStreak = won ? Number(prev.streak || 0) + 1 : 0;
             cur[item.id] = {
               name: item.name || prev.name || 'PLAYER',
               wins: Number(prev.wins || 0) + (won ? 1 : 0),
+              streak: nextStreak,
+              maxStreak: Math.max(Number(prev.maxStreak || 0), nextStreak),
               kills: Number(prev.kills || 0) + Number(item.kills || 0),
+              maxSpeed: Math.max(Number(prev.maxSpeed || 0), Number(item.maxSpeed || 0)),
               justParries: Number(prev.justParries || 0) + Number(item.justParries || 0)
             };
           }
@@ -4492,10 +5231,11 @@
 
       async hostStartMatch() {
         if (!this.isHost || !this.roomId || !this.net.db) return { ok: false, error: 'ホストのみ開始できます' };
-        const realCount = Object.keys(this.players || {}).length;
+        const activeReal = Object.values(this.players || {}).filter(p => p && !p.spectatorOnly);
+        const realCount = activeReal.length;
         const fillBots = !!(this.meta && this.meta.fillBots);
         if (!fillBots && realCount < 2) {
-          return { ok: false, error: '2人以上必要です（1人で始める場合は「残りをBOTで埋める」をONにしてください）' };
+          return { ok: false, error: '対戦参加者が2人以上必要です（観戦専任を除く／1人ならBOT埋めON）' };
         }
         const roomRef = this.net.db.ref(`rooms/${this.roomId}`);
         const nextMatchId = (this.meta ? Number(this.meta.matchId || 0) : 0) + 1;
@@ -4546,6 +5286,56 @@
               lastDelta: {}
             };
           }
+          // ミステリー・ミューテーター選出（1〜2個）
+          if (this.meta && this.meta.mysteryMutator) {
+            const shuffledM = MYSTERY_MUTATOR_KEYS.slice().sort(() => Math.random() - 0.5);
+            const pickCount = Math.random() < 0.55 ? 2 : 1;
+            const chosen = [];
+            for (const mk of shuffledM) {
+              if (chosen.length >= pickCount) break;
+              chosen.push(mk);
+            }
+            startPatch.activeMutators = chosen;
+          } else {
+            startPatch.activeMutators = [];
+          }
+          // 感染モード：初期感染者1名をランダム選出
+          if (this.meta && this.meta.infectionMode) {
+            const infRoster = this.buildSeriesRoster();
+            const picked = infRoster[Math.floor(Math.random() * infRoster.length)];
+            startPatch.initialInfectedId = picked ? picked.id : this.myId;
+          } else {
+            startPatch.initialInfectedId = '';
+          }
+          // VIP防衛戦：各チームからランダムで1名選出（実プレイヤー優先、不足分はBOT ID）
+          if (this.meta && this.meta.teamMode && this.meta.vipMode && !this.meta.bossRaid) {
+            const tc = Math.max(2, Math.min(4, Number(this.meta.teamCount || 2)));
+            const maxP = Math.max(2, Math.min(10, Number(this.meta.maxPlayers || 4)));
+            const realP = Object.values(this.players || {}).sort((a, b) => Number(a.joinedAt || 0) - Number(b.joinedAt || 0)).slice(0, maxP);
+            const buckets = Array.from({ length: tc }, () => []);
+            realP.forEach((p, idx) => {
+              const t = Math.max(0, Math.min(tc - 1, Math.floor(Number(p.team != null ? p.team : (idx % tc)))));
+              buckets[t].push(p.id);
+            });
+            if (this.meta.fillBots) {
+              let bn = 1;
+              let total = realP.length;
+              while (total < maxP) {
+                let bestT = 0;
+                for (let ti = 1; ti < tc; ti++) if (buckets[ti].length < buckets[bestT].length) bestT = ti;
+                buckets[bestT].push(`bot_${bn}`);
+                bn++; total++;
+              }
+            }
+            const vips = [];
+            buckets.forEach((arr) => {
+              if (arr.length > 0) vips.push(arr[Math.floor(Math.random() * arr.length)]);
+            });
+            startPatch.vipIds = vips;
+          } else {
+            startPatch.vipIds = [];
+          }
+
           if (this.meta && this.meta.bossRaid) {
             const maxP = Math.max(2, Math.min(10, Number(this.meta.maxPlayers || 4)));
             const realIds = Object.keys(this.players || {}).slice(0, maxP);
@@ -4571,6 +5361,9 @@
           } else {
             startPatch.bossId = '';
           }
+          const resetReady = {};
+          Object.keys(this.players || {}).forEach(pid => { resetReady[`players/${pid}/ready`] = false; });
+          if (Object.keys(resetReady).length > 0) await roomRef.update(resetReady);
           await roomRef.child('meta').update(startPatch);
           return { ok: true };
         } catch (err) {
@@ -4586,6 +5379,9 @@
           await roomRef.child('state').remove();
           await roomRef.child('items').remove();
           await roomRef.child('inputs').remove();
+          const resetReady = {};
+          Object.keys(this.players || {}).forEach(pid => { resetReady[`players/${pid}/ready`] = false; });
+          if (Object.keys(resetReady).length > 0) await roomRef.update(resetReady);
           await roomRef.child('meta').update({ status: 'lobby', seriesInfo: null });
         } catch {}
       }
@@ -4616,6 +5412,7 @@
         const hasCall = !!(extra && extra.callId);
         const hasDash = !!(extra && extra.dash);
         const hasBossSkill = !!(extra && extra.bossSkill);
+        const hasFeint = !!(extra && extra.feint);
         if (forceParry) {
           this.localParrySeq++;
           this.lastParryHit = !!(extra && extra.parryHit);
@@ -4626,6 +5423,8 @@
           this.localDashSeq++;
         } else if (hasBossSkill) {
           this.localBossSkillSeq++;
+        } else if (hasFeint) {
+          this.localFeintSeq++;
         } else if (hasCall) {
           this.localCallSeq++;
           this.lastCallId = String(extra.callId);
@@ -4658,6 +5457,7 @@
           callId: this.lastCallId || '',
           dashSeq: this.localDashSeq,
           bossSkillSeq: this.localBossSkillSeq,
+          feintSeq: this.localFeintSeq,
           ts: this.net.getServerTime()
         };
         if (rX !== null) {
@@ -4665,7 +5465,7 @@
           payload.y = rY;
         }
 
-        if (this.inputInFlight && (forceParry || hasCall || hasDash || hasBossSkill)) {
+        if (this.inputInFlight && (forceParry || hasCall || hasDash || hasBossSkill || hasFeint)) {
           // 進行中パケットがあってもパリィ入力は最新を予約して完了直後に即送出
           this.pendingInput = payload;
           return;
@@ -6632,6 +7432,16 @@
         this.versusClientCallHandled = {};
         this.versusClientDashHandled = {};
         this.versusClientBossSkillHandled = {};
+        this.versusClientFeintHandled = {};
+        this.versusHotPotato = false;
+        this.versusVipMode = false;
+        this.versusVipIds = [];
+        this.versusInfectionMode = false;
+        this.infectionTimeLeft = 60;
+        this.versusMutators = [];
+        this.replayFrames = [];
+        this.replaySampleAccum = 0;
+        this.replay = { active: false, index: 0, accum: 0, onEnd: null };
         this.versusMatchFormat = 'normal';
         this.versusSeriesInfo = null;
         this.versusSpecDropEnabled = true;
@@ -6639,9 +7449,13 @@
         this.versusBossId = '';
         this.bossEnraged = false;
         this.versusArenaStage = 'standard';
-        this.stageGimmicks = { bumpers: [], portals: [], boostPads: [], gravityWells: [], pillars: [], isIce: false, hasWind: false };
+        this.stageGimmicks = { bumpers: [], portals: [], boostPads: [], gravityWells: [], pillars: [], speedRings: [], conveyors: [], splitLaser: null, rotatingBar: null, magnetCore: null, arenaBounds: null, isIce: false, hasWind: false, hyperWall: false, hasTimeZone: false, isDarkness: false, phasePillars: false, hasLaserSweep: false, itemFactory: false };
         this.windDir = 0;
         this.windTimer = 8.0;
+        this.stageTime = 0;
+        this.hyperWallFlash = 0;
+        this.laserSweep = { phase: 'idle', axis: 'h', pos: 360, timer: 6.5 };
+        this.darknessCanvas = document.createElement('canvas');
         this.versusShrinkArena = false;
         this.safeZone = { x: 0, y: 0, w: 1280, h: 720 };
         this.matchElapsed = 0;
@@ -6727,6 +7541,10 @@
               e.preventDefault();
               this.bgm.ensureStarted();
               this.triggerPlayerDash();
+            } else if ((e.code === 'KeyX' || e.code === 'ControlLeft' || e.code === 'ControlRight' || (e.code === 'KeyQ' && !this.isTeamBattle())) && !e.repeat && this.mode === 'versus') {
+              e.preventDefault();
+              this.bgm.ensureStarted();
+              this.triggerPlayerFeint();
             } else if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && this.isTeamBattle()) {
               e.preventDefault();
               this.bgm.ensureStarted();
@@ -6868,6 +7686,21 @@
             e.stopPropagation();
             this.bgm.ensureStarted();
             onPassOrSkill();
+          });
+        }
+
+        const feintBtn = document.getElementById('feintTouchBtn');
+        if (feintBtn) {
+          feintBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            this.bgm.ensureStarted();
+            if (this.state === 'playing' && this.mode === 'versus') this.triggerPlayerFeint();
+          }, { passive: false });
+          feintBtn.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+            this.bgm.ensureStarted();
+            if (this.state === 'playing' && this.mode === 'versus') this.triggerPlayerFeint();
           });
         }
 
@@ -7288,6 +8121,13 @@
         if (dBtn) dBtn.classList.remove('active');
         const bBar = document.getElementById('bossHpBar');
         if (bBar) bBar.classList.remove('active', 'enraged');
+        const iBar = document.getElementById('infectionHudBar');
+        if (iBar) iBar.classList.remove('active');
+        const mBar = document.getElementById('mutatorHudBar');
+        if (mBar) mBar.classList.remove('active');
+        const fBtn = document.getElementById('feintTouchBtn');
+        if (fBtn) fBtn.classList.remove('active');
+        this.stopKillcamReplay(false);
         const sBar = document.getElementById('spectatorBar');
         if (sBar) sBar.classList.remove('active');
         this.spectatorReactions = [];
@@ -7313,6 +8153,10 @@
         this.versusClientCallHandled = {};
         this.versusClientDashHandled = {};
         this.versusClientBossSkillHandled = {};
+        this.versusClientFeintHandled = {};
+        this.replayFrames = [];
+        this.replaySampleAccum = 0;
+        this.stopKillcamReplay(false);
         if (this.versusMgr) {
           this.versusMgr.localParrySeq = 0;
           this.versusMgr.lastParryHit = false;
@@ -7323,6 +8167,7 @@
           this.versusMgr.lastCallId = '';
           this.versusMgr.localDashSeq = 0;
           this.versusMgr.localBossSkillSeq = 0;
+          this.versusMgr.localFeintSeq = 0;
         }
         this.versusElimOrder = [];
         this.versusMatchEnded = false;
@@ -7331,10 +8176,16 @@
         this.versusSeriesInfo = (meta && meta.seriesInfo) ? JSON.parse(JSON.stringify(meta.seriesInfo)) : null;
         this.versusSpecDropEnabled = meta ? (meta.specDropEnabled !== false) : true;
         this.spectatorReactions = [];
-        this.versusBossRaid = (this.versusMatchFormat === 'tournament') ? false : !!(meta && meta.bossRaid);
+        this.versusHotPotato = !!(meta && meta.hotPotato);
+        this.versusInfectionMode = (this.versusMatchFormat === 'tournament') ? false : !!(meta && meta.infectionMode);
+        this.infectionTimeLeft = 60.0;
+        this.versusBossRaid = (this.versusMatchFormat === 'tournament' || this.versusInfectionMode) ? false : !!(meta && meta.bossRaid);
         this.versusBossId = (meta && meta.bossId) ? String(meta.bossId) : '';
         this.bossEnraged = false;
-        this.versusTeamMode = this.versusBossRaid ? false : !!(meta && meta.teamMode);
+        this.versusTeamMode = (this.versusBossRaid || this.versusInfectionMode) ? false : !!(meta && meta.teamMode);
+        this.versusVipMode = !!(this.versusTeamMode && meta && meta.vipMode);
+        this.versusVipIds = Array.isArray(meta && meta.vipIds) ? meta.vipIds.slice() : (meta && meta.vipIds ? Object.values(meta.vipIds) : []);
+        this.versusMutators = Array.isArray(meta && meta.activeMutators) ? meta.activeMutators.slice() : (meta && meta.activeMutators ? Object.values(meta.activeMutators) : []);
         this.versusTeamCount = this.versusBossRaid ? 2 : Math.max(2, Math.min(4, Math.floor(Number((meta && meta.teamCount) || 2))));
         this.versusStockMode = !!(meta && meta.stockMode);
         this.versusStockCount = this.versusStockMode
@@ -7350,6 +8201,9 @@
         this.versusArenaStage = rawStage;
         this.windDir = 0;
         this.windTimer = 8.0;
+        this.stageTime = 0;
+        this.hyperWallFlash = 0;
+        this.laserSweep = { phase: 'idle', axis: 'h', pos: 360, timer: 6.5 };
         this.initStageGimmicks(this.versusArenaStage);
         this.versusShrinkArena = !!(meta && meta.shrinkArena);
         this.safeZone = { x: 0, y: 0, w: 1280, h: 720 };
@@ -7424,7 +8278,10 @@
         // 参加者リスト構築（最大10人・残りBOT埋め）
         const maxPlayers = Math.max(2, Math.min(10, Number((meta && meta.maxPlayers) || 4)));
         const fillBots = !!(meta && meta.fillBots);
-        const realPlayers = Object.values(playersMap || {}).sort((a, b) =>
+        const botDiffKey = (meta && meta.botDifficulty && BOT_DIFFICULTY_CFG[meta.botDifficulty]) ? meta.botDifficulty : 'normal';
+        this.versusBotDifficulty = botDiffKey;
+        const botCfg = BOT_DIFFICULTY_CFG[botDiffKey];
+        const realPlayers = Object.values(playersMap || {}).filter(p => p && !p.spectatorOnly).sort((a, b) =>
           Number(a.joinedAt || 0) - Number(b.joinedAt || 0)
         );
 
@@ -7441,6 +8298,8 @@
             name: String(p.name || `P${idx + 1}`).slice(0, 12),
             isBot: false,
             isMe: p.id === versusMgr.myId,
+            skin: PLAYER_SKINS.includes(p.skin) ? p.skin : 'standard',
+            fx: PARRY_FX_STYLES.includes(p.fx) ? p.fx : 'neon',
             team: assignedTeam,
             color: assignedTeam >= 0 ? TEAM_DEFS[assignedTeam].color : VERSUS_COLORS[idx % VERSUS_COLORS.length]
           });
@@ -7518,8 +8377,9 @@
         this.fighters = [];
         const cx = this.arenaW / 2;
         const cy = this.arenaH / 2;
-        const ringRx = Math.min(430, this.arenaW * 0.35);
-        const ringRy = Math.min(245, this.arenaH * 0.35);
+        const isTiny = this.versusArenaStage === 'tiny_arena';
+        const ringRx = isTiny ? 280 : Math.min(430, this.arenaW * 0.35);
+        const ringRy = isTiny ? 155 : Math.min(245, this.arenaH * 0.35);
         const challengersOnly = this.versusBossRaid ? roster.filter(r => !r.isBoss) : [];
         const bossHpTotal = this.versusBossRaid ? Math.max(3, Math.ceil(challengersOnly.length * 1.4)) : 1;
 
@@ -7546,13 +8406,26 @@
             y: fy,
             color: r.color,
             isPlayer: r.isMe,
-            skill: r.isBot ? (r.isBoss ? 0.68 : (0.54 + (idx % 4) * 0.03)) : 0.6
+            skill: r.isBot ? (r.isBoss ? Math.min(0.96, botCfg.skill + 0.12) : Math.min(0.95, botCfg.skill + (idx % 3) * 0.02)) : 0.6
           });
           f.isBot = r.isBot;
           f.isHuman = !r.isBot;
           f.team = r.team;
           f.isBoss = !!r.isBoss;
           f.enraged = false;
+          f.isVip = !!(this.versusVipMode && this.versusVipIds.includes(r.id));
+          f.isInfected = !!(this.versusInfectionMode && r.id === ((meta && meta.initialInfectedId) || (matchRoster[0] && matchRoster[0].id)));
+          if (this.versusInfectionMode) {
+            f.team = f.isInfected ? 0 : 1;
+            f.color = f.isInfected ? '#c026d3' : '#00f0ff';
+          }
+          const stObj = (this.versusMgr && this.versusMgr.roomStats && this.versusMgr.roomStats[r.id]) || null;
+          f.isBounty = !!(stObj && Number(stObj.streak || 0) >= 2);
+          f.bountyBonus = 0;
+          f.feintCooldown = 0;
+          f.feintFlash = 0;
+          f.skin = r.skin || 'standard';
+          f.parryFx = r.fx || 'neon';
           if (f.isBoss) {
             f.radius = 29;
           }
@@ -7616,8 +8489,18 @@
           }
         }
         if (dBtn) dBtn.classList.toggle('active', this.isDashEnabled());
+        const fBtn = document.getElementById('feintTouchBtn');
+        if (fBtn) fBtn.classList.toggle('active', this.mode === 'versus');
+        const iBar = document.getElementById('infectionHudBar');
+        if (iBar) iBar.classList.toggle('active', this.versusInfectionMode);
+        this.updateInfectionHud();
+        this.updateMutatorHud();
         this.updateTeamScoreBar();
         this.updateBossHpBar();
+        if (this.versusMutators.length > 0) {
+          const mTxt = this.versusMutators.map(k => MYSTERY_MUTATORS[k] ? MYSTERY_MUTATORS[k].short : k).join(' + ');
+          this.triggerCustomCutin('🎰 MUTATOR ACTIVE!!', 'MYSTERY RULE', mTxt, '#e879f9', '🎰', 'ARENA');
+        }
 
         this.bombs = [];
         this.updateSpectatorUI();
@@ -7669,7 +8552,193 @@
       }
 
       isTeamBattle() {
-        return this.mode === 'versus' && (!!this.versusTeamMode || !!this.versusBossRaid);
+        return this.mode === 'versus' && (!!this.versusTeamMode || !!this.versusBossRaid || !!this.versusInfectionMode);
+      }
+
+      hasMutator(id) {
+        return this.mode === 'versus' && Array.isArray(this.versusMutators) && this.versusMutators.includes(id);
+      }
+
+      updateMutatorHud() {
+        const bar = document.getElementById('mutatorHudBar');
+        if (!bar) return;
+        if (this.mode === 'versus' && this.versusMutators && this.versusMutators.length > 0) {
+          bar.innerHTML = this.versusMutators.map(k => {
+            const def = MYSTERY_MUTATORS[k];
+            return def ? `<span class="mutator-pill">🎰 ${def.short}</span>` : '';
+          }).join('');
+          bar.classList.add('active');
+        } else {
+          bar.classList.remove('active');
+        }
+      }
+
+      updateInfectionHud() {
+        if (!this.versusInfectionMode) return;
+        const tEl = document.getElementById('infectionTimerText');
+        const cEl = document.getElementById('infectionCountText');
+        if (tEl) {
+          const sec = Math.max(0, Number(this.infectionTimeLeft || 0));
+          tEl.textContent = `${sec.toFixed(1)}s`;
+          tEl.style.color = sec <= 10 ? '#ff2a55' : '#ffea00';
+        }
+        if (cEl) {
+          const surv = this.fighters.filter(f => f.alive && !f.isInfected).length;
+          const inf = this.fighters.filter(f => f.alive && f.isInfected).length;
+          cEl.textContent = `生存 ${surv} / 感染 ${inf}`;
+        }
+      }
+
+      triggerPlayerFeint() {
+        if (this.orientationPaused || this.countdownRemaining > 0 || this.wipeout.active) return;
+        if (this.mode !== 'versus' || !this.player || !this.player.alive) return;
+        if ((this.player.feintCooldown || 0) > 0 || this.player.cooldown > 0) return;
+
+        this.executeFighterFeint(this.player);
+        if (this.versusRole === 'client' && this.versusMgr) {
+          this.versusMgr.pushClientInput(
+            this.player._lastMx || 0, this.player._lastMy || 0, this.getPlayerAimDir(), false,
+            { x: this.player.x, y: this.player.y, vx: this.player.vx, vy: this.player.vy, feint: true }
+          );
+        }
+      }
+
+      executeFighterFeint(f) {
+        if (!f || !f.alive || (f.feintCooldown || 0) > 0) return;
+        f.feintCooldown = 1.5;
+        f.feintFlash = 0.26;
+        this.sfx.playTargetSwitch();
+        this.shockwaves.push({ x: f.x, y: f.y, radius: 14, maxRadius: this.getFighterParryRadius(f) * 0.85, alpha: 0.72, color: '#e2e8f0' });
+        this.addFloatingText(f.x, f.y - 38, 'FEINT!', '#cbd5e1', 15);
+        if (this.mode === 'versus' && this.versusRole === 'host') {
+          this.emitVersusEvent({ type: 'feint', actorId: f.id, x: f.x, y: f.y });
+        }
+      }
+
+      recordReplayFrame(dt) {
+        if (this.mode !== 'versus' || this.state !== 'playing' || this.wipeout.active || this.countdownRemaining > 0) return;
+        this.replaySampleAccum += dt;
+        if (this.replaySampleAccum < 0.033) return;
+        this.replaySampleAccum = 0;
+        this.replayFrames.push({
+          fighters: this.fighters.map(f => ({
+            x: f.x, y: f.y, r: f.radius, color: f.color, alive: f.alive,
+            name: f.isPlayer ? 'YOU' : f.name, isBoss: !!f.isBoss, isVip: !!f.isVip, isBounty: !!f.isBounty,
+            parryFlash: f.parryFlash || 0, feintFlash: f.feintFlash || 0, pRad: this.getFighterParryRadius(f)
+          })),
+          bombs: this.getActiveBombs().map(b => ({
+            x: b.x, y: b.y, r: b.radius, kmh: this.getSpeedKmh(b),
+            potatoTimer: b.potatoTimer || 0, trail: b.trail ? b.trail.slice(-8) : []
+          })),
+          shockwaves: this.shockwaves.slice(-6).map(sw => ({
+            x: sw.x, y: sw.y, radius: sw.radius, alpha: sw.alpha, color: sw.color
+          }))
+        });
+        if (this.replayFrames.length > 96) this.replayFrames.shift();
+      }
+
+      startKillcamReplay(onEnd = null) {
+        if (!this.replayFrames || this.replayFrames.length < 5) {
+          showToast('リプレイデータがありません');
+          if (typeof onEnd === 'function') onEnd();
+          return;
+        }
+        this.replay.active = true;
+        this.replay.index = 0;
+        this.replay.accum = 0;
+        this.replay.onEnd = onEnd;
+        const bar = document.getElementById('replayControlsBar');
+        if (bar) bar.classList.add('active');
+      }
+
+      stopKillcamReplay(invokeCb = true) {
+        const wasActive = this.replay && this.replay.active;
+        const cb = this.replay ? this.replay.onEnd : null;
+        if (this.replay) {
+          this.replay.active = false;
+          this.replay.onEnd = null;
+        }
+        const bar = document.getElementById('replayControlsBar');
+        if (bar) bar.classList.remove('active');
+        if (wasActive && invokeCb && typeof cb === 'function') cb();
+      }
+
+      renderKillcamFrame(ctx, w, h) {
+        const idx = Math.min(this.replayFrames.length - 1, Math.floor(this.replay.index));
+        const frame = this.replayFrames[idx];
+        if (!frame) return;
+
+        ctx.save();
+        ctx.translate(this.offsetX, this.offsetY);
+        ctx.scale(this.scale, this.scale);
+        this.drawArena(ctx);
+        if (this.mode === 'versus') this.drawStageGimmicks(ctx);
+
+        for (const sw of frame.shockwaves) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        for (const f of frame.fighters) {
+          if (!f.alive) continue;
+          ctx.save();
+          ctx.strokeStyle = f.color;
+          ctx.globalAlpha = 0.25 + (f.parryFlash > 0 ? 0.55 : 0);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.pRad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = '800 11px Orbitron, "Noto Sans JP", sans-serif';
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          ctx.fillText(f.name, f.x, f.y - f.r - 8);
+          ctx.restore();
+        }
+        for (const b of frame.bombs) {
+          const col = this.getBombColor(b.kmh);
+          ctx.save();
+          if (b.trail && b.trail.length > 1) {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 6;
+            ctx.globalAlpha = 0.45;
+            ctx.beginPath();
+            ctx.moveTo(b.trail[0].x, b.trail[0].y);
+            for (let i = 1; i < b.trail.length; i++) ctx.lineTo(b.trail[i].x, b.trail[i].y);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 42, 85, 0.78)';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+        const prog = this.replayFrames.length > 1 ? idx / (this.replayFrames.length - 1) : 1;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fillRect(0, h - 8, w, 8);
+        ctx.fillStyle = '#ff2a55';
+        ctx.fillRect(0, h - 8, w * prog, 8);
+        ctx.restore();
       }
 
       isDashEnabled() {
@@ -7686,6 +8755,7 @@
         let mult = f.wideParryTimer > 0 ? 1.4 : 1.0;
         if (f.lastManAwaken) mult *= 1.2;
         if (f.isBoss) mult *= (f.enraged ? 1.18 : 1.12);
+        if (this.hasMutator('tiny_parry')) mult *= 0.75;
         if (this.mode === 'versus') mult *= (this.physParryRange || 1);
         return f.parryRadius * mult;
       }
@@ -7695,6 +8765,7 @@
         let mult = f.wideParryTimer > 0 ? 1.4 : 1.0;
         if (f.lastManAwaken) mult *= 1.2;
         if (f.isBoss) mult *= (f.enraged ? 1.12 : 1.08);
+        if (this.hasMutator('tiny_parry')) mult *= 0.75;
         if (this.mode === 'versus') mult *= (this.physParryRange || 1);
         return f.justRadius * mult;
       }
@@ -7861,7 +8932,12 @@
       }
 
       initStageGimmicks(stageId) {
-        const g = { bumpers: [], portals: [], boostPads: [], gravityWells: [], pillars: [], isIce: false, hasWind: false };
+        const g = {
+          bumpers: [], portals: [], boostPads: [], gravityWells: [], pillars: [],
+          speedRings: [], conveyors: [], splitLaser: null, rotatingBar: null, magnetCore: null,
+          arenaBounds: null, isIce: false, hasWind: false, hyperWall: false,
+          hasTimeZone: false, isDarkness: false, phasePillars: false, hasLaserSweep: false, itemFactory: false
+        };
         if (stageId === 'bumper') {
           g.bumpers = [
             { id: 0, x: 460, y: 235, r: 34, color: '#00f0ff', flash: 0 },
@@ -7895,6 +8971,45 @@
           ];
         } else if (stageId === 'wind') {
           g.hasWind = true;
+        } else if (stageId === 'speed_ring') {
+          g.speedRings = [
+            { id: 0, x: 640, y: 215, r: 52, color: '#ffea00', flash: 0 },
+            { id: 1, x: 640, y: 505, r: 52, color: '#00ff88', flash: 0 },
+            { id: 2, x: 370, y: 360, r: 46, color: '#00f0ff', flash: 0 },
+            { id: 3, x: 910, y: 360, r: 46, color: '#ff006e', flash: 0 }
+          ];
+        } else if (stageId === 'rotating_bar') {
+          g.rotatingBar = { cx: 640, cy: 360, halfLen: 185, halfThick: 12, speed: 0.9, flash: 0 };
+        } else if (stageId === 'magnet_core') {
+          g.magnetCore = { x: 640, y: 360, r: 210, strength: 1050, period: 6.0 };
+        } else if (stageId === 'hyper_wall') {
+          g.hyperWall = true;
+        } else if (stageId === 'conveyor') {
+          g.conveyors = [
+            { x: 140, y: 120, w: 1000, h: 110, vx: 195, vy: 0, color: '#00f0ff' },
+            { x: 140, y: 305, w: 1000, h: 110, vx: -195, vy: 0, color: '#ff006e' },
+            { x: 140, y: 490, w: 1000, h: 110, vx: 195, vy: 0, color: '#00f0ff' }
+          ];
+        } else if (stageId === 'split_laser') {
+          g.splitLaser = { x: 628, y: 155, w: 24, h: 410, color: '#ff2a55' };
+        } else if (stageId === 'tiny_arena') {
+          g.arenaBounds = { x: 224, y: 126, w: 832, h: 468 };
+        } else if (stageId === 'time_zone') {
+          g.hasTimeZone = true;
+        } else if (stageId === 'darkness') {
+          g.isDarkness = true;
+        } else if (stageId === 'phase_pillars') {
+          g.phasePillars = true;
+          g.pillars = [
+            { id: 0, x: 340, y: 165, w: 125, h: 36, color: '#a855f7', flash: 0 },
+            { id: 1, x: 815, y: 165, w: 125, h: 36, color: '#00f0ff', flash: 0 },
+            { id: 2, x: 340, y: 519, w: 125, h: 36, color: '#00f0ff', flash: 0 },
+            { id: 3, x: 815, y: 519, w: 125, h: 36, color: '#a855f7', flash: 0 }
+          ];
+        } else if (stageId === 'laser_sweep') {
+          g.hasLaserSweep = true;
+        } else if (stageId === 'item_factory') {
+          g.itemFactory = true;
         } else if (stageId === 'chaos') {
           g.bumpers = [
             { id: 0, x: 640, y: 165, r: 30, color: '#00f0ff', flash: 0 },
@@ -7915,6 +9030,53 @@
         this.stageGimmicks = g;
       }
 
+      getEffectiveArenaBounds() {
+        let x1 = 0, y1 = 0, x2 = this.arenaW, y2 = this.arenaH;
+        if (this.mode === 'versus' && this.stageGimmicks && this.stageGimmicks.arenaBounds) {
+          const ab = this.stageGimmicks.arenaBounds;
+          x1 = Math.max(x1, ab.x);
+          y1 = Math.max(y1, ab.y);
+          x2 = Math.min(x2, ab.x + ab.w);
+          y2 = Math.min(y2, ab.y + ab.h);
+        }
+        if (this.versusShrinkArena && this.safeZone) {
+          const sz = this.safeZone;
+          x1 = Math.max(x1, sz.x);
+          y1 = Math.max(y1, sz.y);
+          x2 = Math.min(x2, sz.x + sz.w);
+          y2 = Math.min(y2, sz.y + sz.h);
+        }
+        return { x: x1, y: y1, w: Math.max(200, x2 - x1), h: Math.max(160, y2 - y1) };
+      }
+
+      isPhasePillarsSolid() {
+        if (!this.stageGimmicks || !this.stageGimmicks.phasePillars) return true;
+        return (Math.floor((this.stageTime || 0) / 5.0) % 2) === 0;
+      }
+
+      getMagnetPolarity() {
+        if (!this.stageGimmicks || !this.stageGimmicks.magnetCore) return 1;
+        const period = this.stageGimmicks.magnetCore.period || 6.0;
+        return (Math.floor((this.stageTime || 0) / period) % 2) === 0 ? 1 : -1;
+      }
+
+      getTimeZoneSpeedMult(b) {
+        if (this.mode !== 'versus' || !this.stageGimmicks || !this.stageGimmicks.hasTimeZone || !b) return 1.0;
+        return b.x < this.arenaW * 0.5 ? 0.65 : 1.45;
+      }
+
+      getConveyorVelocityAt(x, y) {
+        if (this.mode !== 'versus' || !this.stageGimmicks || !this.stageGimmicks.conveyors || this.stageGimmicks.conveyors.length === 0) {
+          return { x: 0, y: 0 };
+        }
+        for (const cv of this.stageGimmicks.conveyors) {
+          if (x >= cv.x && x <= cv.x + cv.w && y >= cv.y && y <= cv.y + cv.h) {
+            return { x: cv.vx, y: cv.vy };
+          }
+        }
+        return { x: 0, y: 0 };
+      }
+
       getWindVector() {
         if (this.mode !== 'versus' || !this.stageGimmicks || !this.stageGimmicks.hasWind) return { x: 0, y: 0 };
         const dirs = [
@@ -7933,6 +9095,9 @@
         if (f.isBoss) {
           mult *= f.enraged ? 0.93 : 0.88;
         }
+        if (this.hasMutator('turbo_move')) {
+          mult *= 1.5;
+        }
         if (this.mode === 'versus' && this.stageGimmicks && this.stageGimmicks.boostPads && this.stageGimmicks.boostPads.length > 0) {
           for (const pad of this.stageGimmicks.boostPads) {
             if (f.x >= pad.x && f.x <= pad.x + pad.w && f.y >= pad.y && f.y <= pad.y + pad.h) {
@@ -7942,6 +9107,30 @@
           }
         }
         return mult;
+      }
+
+      resolveRectPush(obj, rect, pad) {
+        const cx = Math.max(rect.x, Math.min(obj.x, rect.x + rect.w));
+        const cy = Math.max(rect.y, Math.min(obj.y, rect.y + rect.h));
+        const dx = obj.x - cx;
+        const dy = obj.y - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < pad) {
+          if (dist > 0.001) {
+            obj.x = cx + (dx / dist) * pad;
+            obj.y = cy + (dy / dist) * pad;
+          } else {
+            const leftD = Math.abs(obj.x - rect.x);
+            const rightD = Math.abs(rect.x + rect.w - obj.x);
+            const topD = Math.abs(obj.y - rect.y);
+            const botD = Math.abs(rect.y + rect.h - obj.y);
+            const m = Math.min(leftD, rightD, topD, botD);
+            if (m === topD) obj.y = rect.y - pad;
+            else if (m === botD) obj.y = rect.y + rect.h + pad;
+            else if (m === leftD) obj.x = rect.x - pad;
+            else obj.x = rect.x + rect.w + pad;
+          }
+        }
       }
 
       resolveFighterBumpers(f) {
@@ -7959,36 +9148,45 @@
             f.y = bp.y + ny * minDist;
           }
         }
-        const pillars = this.stageGimmicks.pillars || [];
-        for (const pl of pillars) {
-          const cx = Math.max(pl.x, Math.min(f.x, pl.x + pl.w));
-          const cy = Math.max(pl.y, Math.min(f.y, pl.y + pl.h));
-          const dx = f.x - cx;
-          const dy = f.y - cy;
+        if (this.isPhasePillarsSolid()) {
+          const pillars = this.stageGimmicks.pillars || [];
+          for (const pl of pillars) {
+            this.resolveRectPush(f, pl, f.radius + 4);
+          }
+        }
+        // 中央分断レーザー（ファイターのみ通行不可）
+        if (this.stageGimmicks.splitLaser) {
+          this.resolveRectPush(f, this.stageGimmicks.splitLaser, f.radius + 4);
+        }
+        // 回転バー（ファイター押し出し）
+        if (this.stageGimmicks.rotatingBar) {
+          const rb = this.stageGimmicks.rotatingBar;
+          const ang = (this.stageTime || 0) * rb.speed;
+          const cosA = Math.cos(ang), sinA = Math.sin(ang);
+          const ax = rb.cx - cosA * rb.halfLen, ay = rb.cy - sinA * rb.halfLen;
+          const bx = rb.cx + cosA * rb.halfLen, by = rb.cy + sinA * rb.halfLen;
+          const abx = bx - ax, aby = by - ay;
+          const abLenSq = abx * abx + aby * aby || 1;
+          const proj = Math.max(0, Math.min(1, ((f.x - ax) * abx + (f.y - ay) * aby) / abLenSq));
+          const cx = ax + abx * proj, cy = ay + aby * proj;
+          const dx = f.x - cx, dy = f.y - cy;
           const dist = Math.hypot(dx, dy);
-          const minDist = f.radius + 4;
+          const minDist = rb.halfThick + f.radius + 3;
           if (dist < minDist) {
-            if (dist > 0.001) {
-              f.x = cx + (dx / dist) * minDist;
-              f.y = cy + (dy / dist) * minDist;
-            } else {
-              // 中心に入り込んだ場合は近い辺へ押し出し
-              const leftD = Math.abs(f.x - pl.x);
-              const rightD = Math.abs(pl.x + pl.w - f.x);
-              const topD = Math.abs(f.y - pl.y);
-              const botD = Math.abs(pl.y + pl.h - f.y);
-              const m = Math.min(leftD, rightD, topD, botD);
-              if (m === topD) f.y = pl.y - minDist;
-              else if (m === botD) f.y = pl.y + pl.h + minDist;
-              else if (m === leftD) f.x = pl.x - minDist;
-              else f.x = pl.x + pl.w + minDist;
-            }
+            const nx = dist > 0.001 ? dx / dist : -sinA;
+            const ny = dist > 0.001 ? dy / dist : cosA;
+            f.x = cx + nx * minDist;
+            f.y = cy + ny * minDist;
           }
         }
       }
 
       updateStageGimmicksTimers(dt) {
         if (!this.stageGimmicks) return;
+        if (this.mode === 'versus' && this.countdownRemaining <= 0 && !this.wipeout.active) {
+          this.stageTime = (this.stageTime || 0) + dt;
+        }
+        if (this.hyperWallFlash > 0) this.hyperWallFlash = Math.max(0, this.hyperWallFlash - dt);
         for (const bp of this.stageGimmicks.bumpers) {
           if (bp.flash > 0) bp.flash = Math.max(0, bp.flash - dt);
         }
@@ -8000,6 +9198,15 @@
             if (pl.flash > 0) pl.flash = Math.max(0, pl.flash - dt);
           }
         }
+        if (this.stageGimmicks.speedRings) {
+          for (const sr of this.stageGimmicks.speedRings) {
+            if (sr.flash > 0) sr.flash = Math.max(0, sr.flash - dt);
+          }
+        }
+        if (this.stageGimmicks.rotatingBar && this.stageGimmicks.rotatingBar.flash > 0) {
+          this.stageGimmicks.rotatingBar.flash = Math.max(0, this.stageGimmicks.rotatingBar.flash - dt);
+        }
+        // 強風シフト
         if (this.mode === 'versus' && this.versusRole === 'host' && this.stageGimmicks.hasWind && this.countdownRemaining <= 0 && !this.wipeout.active) {
           this.windTimer -= dt;
           if (this.windTimer <= 0) {
@@ -8011,11 +9218,79 @@
             this.broadcastVersusState(true);
           }
         }
+        // 予告レーザー（LASER SWEEP）進行
+        if (this.mode === 'versus' && this.versusRole === 'host' && this.stageGimmicks.hasLaserSweep && this.countdownRemaining <= 0 && !this.wipeout.active) {
+          const ls = this.laserSweep;
+          ls.timer -= dt;
+          if (ls.phase === 'idle' && ls.timer <= 0) {
+            ls.phase = 'warn';
+            ls.axis = Math.random() < 0.5 ? 'h' : 'v';
+            ls.pos = ls.axis === 'h'
+              ? Math.round(130 + Math.random() * (this.arenaH - 260))
+              : Math.round(200 + Math.random() * (this.arenaW - 400));
+            ls.timer = 2.0;
+            this.sfx.playTargetSwitch();
+            this.broadcastVersusState(true);
+          } else if (ls.phase === 'warn' && ls.timer <= 0) {
+            ls.phase = 'fire';
+            ls.timer = 0.85;
+            this.sfx.playOverdrive();
+            this.shakePower = Math.max(this.shakePower, 15);
+            this.flashAlpha = Math.max(this.flashAlpha, 0.20);
+            this.flashColor = '#ff2a55';
+            this.broadcastVersusState(true);
+          } else if (ls.phase === 'fire') {
+            // 発射中の当たり判定（パリィ不可1.0秒＋ノックバック）
+            for (const f of this.fighters) {
+              if (!f.alive || (f.laserHitGrace || 0) > 0) continue;
+              const dist = ls.axis === 'h' ? Math.abs(f.y - ls.pos) : Math.abs(f.x - ls.pos);
+              if (dist < f.radius + 26) {
+                f.laserHitGrace = 1.1;
+                f.cooldown = Math.max(f.cooldown, 1.0);
+                const pushDir = ls.axis === 'h' ? (f.y >= ls.pos ? 1 : -1) : (f.x >= ls.pos ? 1 : -1);
+                if (ls.axis === 'h') f.y += pushDir * 44;
+                else f.x += pushDir * 44;
+                this.sfx.playWhiff();
+                this.spawnParticles(f.x, f.y, 18, '#ff2a55', 340);
+                this.addFloatingText(f.x, f.y - 38, '⚡ LASER STUN!!', '#ff2a55', 18);
+                this.emitVersusEvent({ type: 'laser_stun', actorId: f.id, x: f.x, y: f.y });
+              }
+            }
+            if (ls.timer <= 0) {
+              ls.phase = 'idle';
+              ls.timer = 7.2;
+              this.broadcastVersusState(true);
+            }
+          }
+          for (const f of this.fighters) {
+            if (f.laserHitGrace > 0) f.laserHitGrace = Math.max(0, f.laserHitGrace - dt);
+          }
+        }
+      }
+
+      handleHyperWallBounce(b, isHostAuth = true) {
+        if (!b || this.mode !== 'versus' || !this.stageGimmicks || !this.stageGimmicks.hyperWall) return;
+        this.hyperWallFlash = 0.25;
+        if (isHostAuth) {
+          b.speed = Math.min(1850, (b.speed || 300) + 80);
+          const len = Math.hypot(b.vx, b.vy) || 1;
+          b.vx = (b.vx / len) * b.speed;
+          b.vy = (b.vy / len) * b.speed;
+          this.sfx.playParry(this.getSpeedKmh(b), false);
+          this.shakePower = Math.max(this.shakePower, 7);
+          this.shockwaves.push({ x: b.x, y: b.y, radius: 10, maxRadius: 85, alpha: 0.9, color: '#ffea00' });
+          this.spawnParticles(b.x, b.y, 12, '#ffea00', 290);
+          this.addFloatingText(b.x, b.y - 24, 'HYPER +80!', '#ffea00', 14);
+          if (this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'hyper_wall_hit', x: b.x, y: b.y, kmh: this.getSpeedKmh(b) });
+          }
+        }
       }
 
       applyStageGimmicksToBomb(b, dt, isHostAuth = true) {
         if (!b || this.mode !== 'versus' || !this.stageGimmicks) return;
         if (b.warpCooldown > 0) b.warpCooldown = Math.max(0, b.warpCooldown - dt);
+        if (b.ringCooldown > 0) b.ringCooldown = Math.max(0, b.ringCooldown - dt);
 
         // 1. バンパー
         if (this.stageGimmicks.bumpers && this.stageGimmicks.bumpers.length > 0) {
@@ -8057,8 +9332,8 @@
           }
         }
 
-        // 2. 障壁ピラー（PILLARS）
-        if (this.stageGimmicks.pillars && this.stageGimmicks.pillars.length > 0) {
+        // 2. 障壁ピラー（PILLARS & PHASE PILLARS）
+        if (this.stageGimmicks.pillars && this.stageGimmicks.pillars.length > 0 && this.isPhasePillarsSolid()) {
           for (const pl of this.stageGimmicks.pillars) {
             const cx = Math.max(pl.x, Math.min(b.x, pl.x + pl.w));
             const cy = Math.max(pl.y, Math.min(b.y, pl.y + pl.h));
@@ -8099,6 +9374,70 @@
                   this.spawnParticles(b.x, b.y, 10, pl.color, 240);
                 }
               }
+            }
+          }
+        }
+
+        // 2.5. 回転バー（ROTATING BAR）
+        if (this.stageGimmicks.rotatingBar) {
+          const rb = this.stageGimmicks.rotatingBar;
+          const ang = (this.stageTime || 0) * rb.speed;
+          const cosA = Math.cos(ang), sinA = Math.sin(ang);
+          const ax = rb.cx - cosA * rb.halfLen, ay = rb.cy - sinA * rb.halfLen;
+          const bx = rb.cx + cosA * rb.halfLen, by = rb.cy + sinA * rb.halfLen;
+          const abx = bx - ax, aby = by - ay;
+          const abLenSq = abx * abx + aby * aby || 1;
+          const proj = Math.max(0, Math.min(1, ((b.x - ax) * abx + (b.y - ay) * aby) / abLenSq));
+          const cx = ax + abx * proj, cy = ay + aby * proj;
+          const dx = b.x - cx, dy = b.y - cy;
+          const dist = Math.hypot(dx, dy);
+          const minDist = rb.halfThick + b.radius;
+          if (dist < minDist) {
+            const nx = dist > 0.001 ? dx / dist : -sinA;
+            const ny = dist > 0.001 ? dy / dist : cosA;
+            b.x = cx + nx * (minDist + 2);
+            b.y = cy + ny * (minDist + 2);
+            const dot = (b.vx || 0) * nx + (b.vy || 0) * ny;
+            if (dot < 0) {
+              const rvx = b.vx - 2 * dot * nx;
+              const rvy = b.vy - 2 * dot * ny;
+              const rLen = Math.hypot(rvx, rvy) || 1;
+              if (isHostAuth) {
+                b.speed = Math.min(1850, (b.speed || 300) + 35);
+              }
+              b.vx = (rvx / rLen) * b.speed;
+              b.vy = (rvy / rLen) * b.speed;
+              rb.flash = 0.25;
+              if (isHostAuth) {
+                this.sfx.playParry(this.getSpeedKmh(b), false);
+                this.spawnParticles(b.x, b.y, 12, '#ffea00', 280);
+              }
+            }
+          }
+        }
+
+        // 2.8. 加速リング（SPEED RING）
+        if (this.stageGimmicks.speedRings && this.stageGimmicks.speedRings.length > 0 && !(b.ringCooldown > 0)) {
+          for (const sr of this.stageGimmicks.speedRings) {
+            const dist = Math.hypot(b.x - sr.x, b.y - sr.y);
+            if (dist < sr.r) {
+              b.ringCooldown = 0.35;
+              sr.flash = 0.35;
+              if (isHostAuth) {
+                b.speed = Math.min(1850, (b.speed || 300) + 120);
+                const curLen = Math.hypot(b.vx, b.vy) || 1;
+                b.vx = (b.vx / curLen) * b.speed;
+                b.vy = (b.vy / curLen) * b.speed;
+                this.sfx.playOverdrive();
+                this.shakePower = Math.max(this.shakePower, 9);
+                this.shockwaves.push({ x: sr.x, y: sr.y, radius: sr.r * 0.5, maxRadius: sr.r + 95, alpha: 1, color: sr.color });
+                this.spawnParticles(b.x, b.y, 18, sr.color, 360);
+                this.addFloatingText(sr.x, sr.y - sr.r - 8, 'SPEED RING +120!!', sr.color, 15);
+                if (this.versusRole === 'host') {
+                  this.emitVersusEvent({ type: 'speed_ring_hit', ringId: sr.id, x: sr.x, y: sr.y, color: sr.color });
+                }
+              }
+              break;
             }
           }
         }
@@ -8167,6 +9506,26 @@
           }
         }
 
+        // 4.5. マグネットコア（引力⇔斥力切替）
+        if (this.stageGimmicks.magnetCore) {
+          const mc = this.stageGimmicks.magnetCore;
+          const pol = this.getMagnetPolarity();
+          const dx = mc.x - b.x;
+          const dy = mc.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < mc.r && dist > 1) {
+            const str = (1 - dist / mc.r) * mc.strength * pol;
+            const nx = dx / dist, ny = dy / dist;
+            const tx = -ny, ty = nx;
+            b.vx += (nx * str + tx * Math.abs(str) * 0.35) * dt;
+            b.vy += (ny * str + ty * Math.abs(str) * 0.35) * dt;
+            const curLen = Math.hypot(b.vx, b.vy) || 1;
+            const minSpd = Math.max(260, b.speed || 280);
+            b.vx = (b.vx / curLen) * minSpd;
+            b.vy = (b.vy / curLen) * minSpd;
+          }
+        }
+
         // 5. 強風（CYCLONE WIND）
         if (this.stageGimmicks.hasWind) {
           const wv = this.getWindVector();
@@ -8182,6 +9541,17 @@
             b.vx = (b.vx / curLen) * maxSpd;
             b.vy = (b.vy / curLen) * maxSpd;
           }
+        }
+
+        // 6. ベルトコンベア（CONVEYOR BELT）
+        const cv = this.getConveyorVelocityAt(b.x, b.y);
+        if (cv.x !== 0 || cv.y !== 0) {
+          b.vx += cv.x * 1.45 * dt;
+          b.vy += cv.y * 1.45 * dt;
+          const curLen = Math.hypot(b.vx, b.vy) || 1;
+          const spd = Math.max(240, b.speed || 280);
+          b.vx = (b.vx / curLen) * spd;
+          b.vy = (b.vy / curLen) * spd;
         }
       }
 
@@ -8581,6 +9951,7 @@
           pf: b.isPass ? (b.passFromId || '') : '',
           id: b.id || 1,
           cs: !!b.isComboSpike,
+          ptm: b.potatoTimer ? Math.round(b.potatoTimer * 10) / 10 : 0,
           lht: typeof b.lastHitterTeam === 'number' ? b.lastHitterTeam : -1
         };
       }
@@ -8602,7 +9973,12 @@
           } : null,
           arenaStage: this.versusArenaStage || 'standard',
           windDir: this.windDir || 0,
+          stageTime: Math.round((this.stageTime || 0) * 100) / 100,
+          laser: (this.stageGimmicks && this.stageGimmicks.hasLaserSweep) ? {
+            ph: this.laserSweep.phase, ax: this.laserSweep.axis, pos: Math.round(this.laserSweep.pos)
+          } : null,
           bossEnraged: !!this.bossEnraged,
+          infTime: this.versusInfectionMode ? Math.round((this.infectionTimeLeft || 0) * 10) / 10 : 0,
           items: this.serializeItemsMap(),
           teamStocks: this.versusSharedStock ? this.teamStocks : null,
           revives: this.reviveZones.length ? this.reviveZones.map(z => ({
@@ -8625,6 +10001,10 @@
             rv: !!f.isReviving,
             bs: !!f.isBoss,
             en: !!f.enraged,
+            vp: !!f.isVip,
+            inf: !!f.isInfected,
+            bn: !!f.isBounty,
+            ff: Math.round((f.feintFlash || 0) * 100) / 100,
             bscd: Math.round((f.bossSkillCooldown || 0) * 10) / 10,
             dcd: Math.round((f.dashCooldown || 0) * 10) / 10,
             dt: Math.round((f.dashTimer || 0) * 100) / 100,
@@ -8697,6 +10077,8 @@
             });
             f.isBot = !!sf.isBot || String(sf.id).startsWith('bot_');
             f.isHuman = !f.isBot;
+            f.skin = (pMeta && PLAYER_SKINS.includes(pMeta.skin)) ? pMeta.skin : 'standard';
+            f.parryFx = (pMeta && PARRY_FX_STYLES.includes(pMeta.fx)) ? pMeta.fx : 'neon';
             f.targetX = sf.x;
             f.targetY = sf.y;
             this.fighters.push(f);
@@ -8728,6 +10110,11 @@
           f.isReviving = !!sf.rv;
           f.isBoss = !!sf.bs;
           f.enraged = !!sf.en;
+          f.isVip = !!sf.vp;
+          f.isInfected = !!sf.inf;
+          if (this.versusInfectionMode) f.color = f.isInfected ? '#c026d3' : '#00f0ff';
+          f.isBounty = !!sf.bn;
+          f.feintFlash = Math.max(f.feintFlash || 0, Number(sf.ff || 0));
           if (f.isBoss) f.radius = 29;
           if (!f.isPlayer) {
             f.bossSkillCooldown = Number(sf.bscd || 0);
@@ -8765,6 +10152,26 @@
         if (typeof st.windDir === 'number') {
           this.windDir = st.windDir;
         }
+        if (typeof st.stageTime === 'number') {
+          this.stageTime = st.stageTime;
+        }
+        if (st.laser && typeof st.laser === 'object') {
+          const prevPh = this.laserSweep ? this.laserSweep.phase : 'idle';
+          this.laserSweep = {
+            phase: st.laser.ph || 'idle',
+            axis: st.laser.ax || 'h',
+            pos: Number(st.laser.pos || 360),
+            timer: 0
+          };
+          if (prevPh !== 'fire' && this.laserSweep.phase === 'fire') {
+            this.sfx.playOverdrive();
+            this.shakePower = Math.max(this.shakePower, 14);
+            this.flashAlpha = Math.max(this.flashAlpha, 0.18);
+            this.flashColor = '#ff2a55';
+          } else if (prevPh !== 'warn' && this.laserSweep.phase === 'warn') {
+            this.sfx.playTargetSwitch();
+          }
+        }
         if (this.versusShrinkArena && st.safeZone) {
           this.safeZone = {
             x: Number(st.safeZone.x || 0), y: Number(st.safeZone.y || 0),
@@ -8774,6 +10181,10 @@
         if (this.versusBossRaid) {
           this.bossEnraged = !!st.bossEnraged;
           this.updateBossHpBar();
+        }
+        if (this.versusInfectionMode && typeof st.infTime === 'number') {
+          this.infectionTimeLeft = st.infTime;
+          this.updateInfectionHud();
         }
         if (this.versusTeamMode || this.versusBossRaid) {
           const rawRev = Array.isArray(st.revives) ? st.revives : (st.revives ? Object.values(st.revives) : []);
@@ -8828,7 +10239,8 @@
               vx: pvx,
               vy: pvy,
               speed: sb.speed,
-              radius: 15,
+              radius: this.hasMutator('giant_bomb') ? 24 : 15,
+              potatoTimer: Number(sb.ptm || 0),
               targetId: sb.targetId,
               lastHitterId: sb.lastHitterId || null,
               hitGraceTimer: sb.grace ? 0.2 : 0,
@@ -8880,6 +10292,8 @@
           cur.blinkTimer = sb.bl ? 0.08 : 0;
           cur.isPass = !!sb.ps;
           cur.isComboSpike = !!sb.cs;
+          cur.potatoTimer = Number(sb.ptm || 0);
+          cur.radius = this.hasMutator('giant_bomb') ? 24 : 15;
           cur.passTeam = typeof sb.pt === 'number' ? sb.pt : -1;
           cur.passFromId = sb.pf || null;
           cur.lastHitterTeam = typeof sb.lht === 'number' ? sb.lht : -1;
@@ -8943,7 +10357,8 @@
             this.flashColor = isJust ? '#ffea00' : this.getBombColor(kmh);
             this.shockwaves.push({
               x: ev.x, y: ev.y, radius: 18, maxRadius: isJust ? 170 : 95,
-              alpha: 1, color: isJust ? '#ffea00' : col
+              alpha: 1, color: isJust ? '#ffea00' : col,
+              style: ev.fx || 'neon'
             });
             this.spawnParticles(ev.x, ev.y, isJust ? 30 : 14, isJust ? '#ffea00' : this.getBombColor(kmh), isJust ? 460 : 280);
             const label = isJust ? 'JUST PARRY!!' : 'PARRY!';
@@ -9177,6 +10592,25 @@
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 34, maxRadius: 110, alpha: 0.95, color: ev.color || '#00f0ff' });
           this.spawnParticles(ev.x, ev.y, 14, ev.color || '#00f0ff', 300);
           this.addFloatingText(ev.x, ev.y - 44, 'BUMP! +50', ev.color || '#00f0ff', 14);
+        } else if (ev.type === 'speed_ring_hit') {
+          const sr = this.stageGimmicks && this.stageGimmicks.speedRings && this.stageGimmicks.speedRings[ev.ringId];
+          if (sr) sr.flash = 0.35;
+          this.sfx.playOverdrive();
+          this.shakePower = Math.max(this.shakePower, 9);
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 26, maxRadius: 145, alpha: 1, color: ev.color || '#ffea00' });
+          this.spawnParticles(ev.x, ev.y, 16, ev.color || '#ffea00', 340);
+          this.addFloatingText(ev.x, ev.y - 54, 'SPEED RING +120!!', ev.color || '#ffea00', 15);
+        } else if (ev.type === 'hyper_wall_hit') {
+          this.hyperWallFlash = 0.25;
+          this.sfx.playParry(Number(ev.kmh || 160), false);
+          this.shakePower = Math.max(this.shakePower, 7);
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 85, alpha: 0.9, color: '#ffea00' });
+          this.spawnParticles(ev.x, ev.y, 12, '#ffea00', 290);
+          this.addFloatingText(ev.x, ev.y - 24, 'HYPER +80!', '#ffea00', 14);
+        } else if (ev.type === 'laser_stun') {
+          this.sfx.playWhiff();
+          this.spawnParticles(ev.x, ev.y, 18, '#ff2a55', 340);
+          this.addFloatingText(ev.x, ev.y - 38, '⚡ LASER STUN!!', '#ff2a55', 18);
         } else if (ev.type === 'warp_gate') {
           if (this.stageGimmicks && this.stageGimmicks.portals) {
             for (const pt of this.stageGimmicks.portals) pt.flash = 0.36;
@@ -9192,6 +10626,33 @@
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 155, alpha: 1, color: '#ffea00' });
           this.spawnParticles(ev.x, ev.y, 20, ev.color || '#ffea00', 280);
           this.showBanner(`🎁 SPECTATOR DROP!! (${ev.actorName || 'SPECTATOR'})`);
+        } else if (ev.type === 'feint') {
+          if (ev.actorId !== myId) {
+            const af = this.fighters.find(x => x.id === ev.actorId);
+            if (af) af.feintFlash = 0.26;
+            this.sfx.playTargetSwitch();
+            this.shockwaves.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 74, alpha: 0.72, color: '#e2e8f0' });
+            this.addFloatingText(ev.x, ev.y - 38, 'FEINT!', '#cbd5e1', 15);
+          }
+        } else if (ev.type === 'bounty_claim') {
+          this.sfx.playRoundClear();
+          this.shakePower = 18;
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 210, alpha: 1, color: '#ffea00' });
+          this.addFloatingText(ev.x, ev.y - 44, `🎯 BOUNTY CLAIMED!! (${ev.actorName})`, '#ffea00', 22);
+        } else if (ev.type === 'infected_turn') {
+          this.sfx.playOverdrive();
+          this.shakePower = 16;
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 195, alpha: 1, color: '#c026d3' });
+          this.spawnParticles(ev.x, ev.y, 28, '#c026d3', 400);
+          this.addFloatingText(ev.x, ev.y - 34, `☣ ${ev.name} INFECTED!!`, '#e879f9', 22);
+        } else if (ev.type === 'vip_ko') {
+          this.sfx.playExplosion();
+          this.shakePower = 26;
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 16, maxRadius: 260, alpha: 1, color: '#ffea00' });
+          this.addFloatingText(ev.x, ev.y - 36, '👑 VIP ELIMINATED!!', '#ffea00', 26);
+        } else if (ev.type === 'potato_boom') {
+          this.sfx.playExplosion();
+          this.addFloatingText(ev.x, ev.y - 42, '💣 TIME UP!!', '#ff2a55', 26);
         } else if (ev.type === 'dash') {
           if (ev.actorId !== myId) {
             this.sfx.playBlinkWarp();
@@ -9330,6 +10791,12 @@
         if (dBtn) dBtn.classList.remove('active');
         const bBar = document.getElementById('bossHpBar');
         if (bBar) bBar.classList.remove('active', 'enraged');
+        const iBar = document.getElementById('infectionHudBar');
+        if (iBar) iBar.classList.remove('active');
+        const mBar = document.getElementById('mutatorHudBar');
+        if (mBar) mBar.classList.remove('active');
+        const fBtn = document.getElementById('feintTouchBtn');
+        if (fBtn) fBtn.classList.remove('active');
         const sBar = document.getElementById('spectatorBar');
         if (sBar) sBar.classList.remove('active');
         this.spectatorReactions = [];
@@ -9586,6 +11053,8 @@
           maxCooldown: 0.6,
           color,
           isPlayer,
+          skin: isPlayer ? getSavedCosmetics().skin : 'standard',
+          parryFx: isPlayer ? getSavedCosmetics().fx : 'neon',
           alive: true,
           lives: 1,
           maxLives: 1,
@@ -9614,7 +11083,7 @@
           : pool[Math.floor(Math.random() * pool.length)];
         const angle = Math.random() * Math.PI * 2;
         const baseInit = 280 + Math.min(120, (this.stage - 1) * 20);
-        const initSpeed = baseInit * (this.mode === 'versus' ? (this.physInitSpeed || 1) : 1);
+        const initSpeed = baseInit * (this.mode === 'versus' ? (this.physInitSpeed || 1) : 1) * (this.hasMutator('hyper_speed') ? 1.4 : 1);
 
         this.bombSeq++;
         this.bombs = [{
@@ -9624,7 +11093,9 @@
           vx: Math.cos(angle) * initSpeed,
           vy: Math.sin(angle) * initSpeed,
           speed: initSpeed,
-          radius: 15,
+          radius: this.hasMutator('giant_bomb') ? 24 : 15,
+          potatoTimer: this.versusHotPotato ? (10 + Math.random() * 5) : 0,
+          potatoWarnSec: 4,
           targetId: target ? target.id : null,
           lastHitterId: null,
           hitGraceTimer: 0,
@@ -9658,7 +11129,7 @@
         const pool = candidates.length > 0 ? candidates : alive;
         const target = pool[Math.floor(Math.random() * pool.length)];
         const angle = Math.random() * Math.PI * 2;
-        const initSpeed = 300 * (this.mode === 'versus' ? (this.physInitSpeed || 1) : 1);
+        const initSpeed = 300 * (this.mode === 'versus' ? (this.physInitSpeed || 1) : 1) * (this.hasMutator('hyper_speed') ? 1.4 : 1);
         this.bombSeq++;
         this.bombs.push({
           id: this.bombSeq,
@@ -9667,7 +11138,9 @@
           vx: Math.cos(angle) * initSpeed,
           vy: Math.sin(angle) * initSpeed,
           speed: initSpeed,
-          radius: 15,
+          radius: this.hasMutator('giant_bomb') ? 24 : 15,
+          potatoTimer: this.versusHotPotato ? (10 + Math.random() * 5) : 0,
+          potatoWarnSec: 4,
           targetId: target.id,
           lastHitterId: null,
           hitGraceTimer: 0,
@@ -9846,7 +11319,12 @@
           }
         }
 
-        if (chosenBomb) {
+        const justOnlyBlocked = !!(chosenBomb && this.hasMutator('just_only') && !(
+          (fighter.isPlayer && this.localPendingKo && this.localPendingKo.bomb === chosenBomb) ||
+          chosenDist <= jRad + chosenBomb.radius ||
+          (isRemoteHuman && remoteInp.parryJust)
+        ));
+        if (chosenBomb && !justOnlyBlocked) {
           const rescuedLocal = !!(fighter.isPlayer && this.localPendingKo && this.localPendingKo.bomb === chosenBomb);
           const isJust = rescuedLocal || chosenDist <= jRad + chosenBomb.radius || !!(isRemoteHuman && remoteInp.parryJust);
           if (this.versusPendingKo && this.versusPendingKo.fighterId === fighter.id) {
@@ -9858,8 +11336,8 @@
           const reqPass = !!isPass || !!(remoteInp && remoteInp.parryIsPass);
           this.executeParry(fighter, isJust, chosenBomb, reqPass);
         } else {
-          // ZERO CD 効果中は空振りペナルティなし！
-          if (fighter.zeroCdTimer > 0) {
+          // ZERO CD 効果中（またはミューテーター）は空振りペナルティなし！
+          if (fighter.zeroCdTimer > 0 || this.hasMutator('zero_cd')) {
             fighter.cooldown = 0;
             if (fighter.isPlayer) {
               this.addFloatingText(fighter.x, fighter.y - 36, 'ZERO CD!', '#4ade80', 14);
@@ -9901,7 +11379,10 @@
         }
 
         let baseBoost = isComboSpike ? (isJust ? 210 : 155) : (doTeamPass ? 45 : (isJust ? 115 : 68));
-        if (this.mode === 'versus') baseBoost *= (this.physAccel || 1);
+        if (this.mode === 'versus') baseBoost *= (this.physAccel || 1) * (this.hasMutator('hyper_speed') ? 1.4 : 1);
+        if (this.versusHotPotato && (b.potatoTimer || 0) > 0 && b.potatoTimer < 2.0) {
+          b.potatoTimer = 2.0;
+        }
         if (fighter.isBoss) baseBoost *= (fighter.enraged ? 1.65 : 1.35);
         const isOverdrive = usedShotItem === 'overdrive';
         const speedBoost = isOverdrive ? baseBoost * 3 : baseBoost;
@@ -10067,7 +11548,8 @@
           radius: 18,
           maxRadius: isJust ? 175 : 95,
           alpha: 1,
-          color: isJust ? '#ffea00' : fighter.color
+          color: isJust ? '#ffea00' : fighter.color,
+          style: fighter.parryFx || 'neon'
         });
         if (isJust) {
           this.shockwaves.push({
@@ -10140,7 +11622,8 @@
             kmh,
             x: b.x,
             y: b.y,
-            color: fighter.color
+            color: fighter.color,
+            fx: fighter.parryFx || 'neon'
           });
           this.broadcastVersusState(true);
         }
@@ -10171,6 +11654,62 @@
             ? 'ドンマイ！金破線に入ったらすぐ押そう！'
             : 'ドンマイ！緑枠に入ったら押そう！';
           this.addFloatingText(victim.x, victim.y - 36, retryMsg, '#ff7b9c', 17);
+          return;
+        }
+
+        // オンライン対戦・感染モード：生存者が撃破されたら即座に感染者として復活！
+        if (this.mode === 'versus' && this.versusRole === 'host' && this.versusInfectionMode && !victim.isInfected) {
+          victim.isInfected = true;
+          victim.team = 0;
+          victim.color = '#c026d3';
+          victim.alive = true;
+          victim.cooldown = 0;
+          victim.invulnTimer = 1.5;
+          const killerBomb = hitBomb || this.bombs.find(bm => bm.targetId === victim.id) || this.bomb;
+          if (killerBomb && killerBomb.lastHitterId && killerBomb.lastHitterId !== victim.id) {
+            const killer = this.fighters.find(f => f.id === killerBomb.lastHitterId);
+            if (killer) killer.kills = (killer.kills || 0) + 1;
+          }
+          this.sfx.playExplosion();
+          this.sfx.playOverdrive();
+          this.shakePower = 18;
+          this.flashAlpha = 0.28;
+          this.flashColor = '#c026d3';
+          this.shockwaves.push({ x: victim.x, y: victim.y, radius: 14, maxRadius: 200, alpha: 1, color: '#c026d3' });
+          this.spawnParticles(victim.x, victim.y, 32, '#c026d3', 420);
+          this.addFloatingText(victim.x, victim.y - 34, `☣ ${victim.name} INFECTED!!`, '#e879f9', 22);
+          this.emitVersusEvent({ type: 'infected_turn', name: victim.name, x: victim.x, y: victim.y });
+          this.updateInfectionHud();
+
+          const remSurvivors = this.fighters.filter(f => f.alive && !f.isInfected);
+          if (remSurvivors.length === 0 && !this.versusMatchEnded) {
+            this.versusMatchEnded = true;
+            this.bombs = [];
+            const infWinner = this.fighters.find(f => f.isInfected) || victim;
+            const resultsObj = this.buildVersusStandings(infWinner);
+            resultsObj.winnerName = '☣ INFECTED WIN!! (全員感染)';
+            this.versusResultsCache = resultsObj;
+            if (this.versusMgr) {
+              this.versusMgr.updateRoomStats(resultsObj.standings, resultsObj.winnerId);
+              this.versusMgr.pushHostResults(resultsObj);
+            }
+            this.emitVersusEvent({
+              type: 'wipeout',
+              winnerId: infWinner.id, winnerName: resultsObj.winnerName,
+              winnerX: infWinner.x, winnerY: infWinner.y, winnerColor: '#c026d3',
+              impactX: victim.x, impactY: victim.y
+            });
+            this.broadcastVersusState(true);
+            this.triggerWipeout(
+              { id: infWinner.id, name: resultsObj.winnerName, x: infWinner.x, y: infWinner.y, color: '#c026d3' },
+              { x: victim.x, y: victim.y },
+              () => this.finishOnlineVersusLocal()
+            );
+            return;
+          }
+          this.spawnBomb();
+          this.broadcastVersusState(true);
+          this.updateHUD();
           return;
         }
 
@@ -10355,11 +11894,38 @@
             this.bombs = [this.bombs[0]];
           }
 
-          // K.O.加算（最後にボムを弾いた相手）
+          // K.O.加算（最後にボムを弾いた相手）＋バウンティ賞金首システム
           if (killerBomb && killerBomb.lastHitterId && killerBomb.lastHitterId !== victim.id) {
             const killer = this.fighters.find(f => f.id === killerBomb.lastHitterId);
             if (killer && (!this.isTeamBattle() || !this.isSameTeam(killer, victim))) {
               killer.kills = (killer.kills || 0) + 1;
+              if (victim.isBounty) {
+                victim.isBounty = false;
+                killer.barrierTimer = Math.max(killer.barrierTimer || 0, 8.0);
+                killer.bountyBonus = (killer.bountyBonus || 0) + 2;
+                this.sfx.playRoundClear();
+                this.shockwaves.push({ x: killer.x, y: killer.y, radius: 14, maxRadius: 210, alpha: 1, color: '#ffea00' });
+                this.addFloatingText(killer.x, killer.y - 46, '🎯 BOUNTY CLAIMED!! +BARRIER', '#ffea00', 22);
+                this.emitVersusEvent({ type: 'bounty_claim', actorName: killer.name, x: killer.x, y: killer.y });
+              }
+              if (!killer.isBounty && killer.kills >= 2) {
+                killer.isBounty = true;
+                this.addFloatingText(killer.x, killer.y - 62, '🎯 BOUNTY TARGET!', '#ff2a55', 18);
+              }
+            }
+          }
+
+          // VIP防衛戦：VIPが撃破されたらそのチーム全員即脱落！
+          if (this.versusVipMode && victim.isVip && typeof victim.team === 'number' && victim.team >= 0) {
+            this.addFloatingText(victim.x, victim.y - 44, '👑 VIP ELIMINATED!!', '#ffea00', 26);
+            this.emitVersusEvent({ type: 'vip_ko', x: victim.x, y: victim.y });
+            for (const tm of this.fighters) {
+              if (tm.team === victim.team && tm.alive && tm.id !== victim.id) {
+                tm.alive = false;
+                tm.lives = 0;
+                this.versusElimOrder.push(tm.id);
+                tm.elimOrder = this.versusElimOrder.length;
+              }
             }
           }
 
@@ -10430,7 +11996,8 @@
               const deltaMap = {};
               resultsObj.standings.forEach((stItem, idx) => {
                 const basePt = idx < rankPts.length ? rankPts[idx] : 1;
-                const earned = basePt + (stItem.kills || 0) * 2 + (stItem.justParries || 0);
+                const fObj = this.fighters.find(x => x.id === stItem.id);
+                const earned = basePt + (stItem.kills || 0) * 2 + (stItem.justParries || 0) + (fObj ? (fObj.bountyBonus || 0) : 0);
                 deltaMap[stItem.id] = earned;
                 if (!gp.scores[stItem.id]) {
                   gp.scores[stItem.id] = { id: stItem.id, name: stItem.name, isBot: !!stItem.isBot, pts: 0, kills: 0, justParries: 0, wins: 0 };
@@ -10626,6 +12193,17 @@
         }
 
         this.bgTime += rawDt;
+
+        if (this.replay && this.replay.active) {
+          this.replay.accum += rawDt * 0.4; // 0.4倍速スロー再生
+          while (this.replay.accum >= 0.033) {
+            this.replay.accum -= 0.033;
+            this.replay.index++;
+          }
+          if (this.replay.index >= this.replayFrames.length) {
+            this.stopKillcamReplay(true);
+          }
+        }
 
         if (this.cutin && this.cutin.active && !this.orientationPaused) {
           this.cutin.timer += rawDt;
@@ -10851,8 +12429,11 @@
 
           // 他ファイターは予測目標座標も毎フレーム継続移動させながら滑らかに合流（引き戻し防止）
           const lerpOther = Math.min(1, dt * 12);
+          this.recordReplayFrame(dt);
           for (const f of this.fighters) {
             if (f.parryFlash > 0) f.parryFlash = Math.max(0, f.parryFlash - dt);
+            if (f.feintCooldown > 0) f.feintCooldown = Math.max(0, f.feintCooldown - dt);
+            if (f.feintFlash > 0) f.feintFlash = Math.max(0, f.feintFlash - dt);
             if (!f.isPlayer && f.alive) {
               this.moveFighter(f, dt);
               if (typeof f.targetX === 'number') {
@@ -10892,13 +12473,13 @@
               b.vx = Math.cos(newAngle) * b.speed;
               b.vy = Math.sin(newAngle) * b.speed;
             }
-            const cSpeedMult = (b.fakeDropTimer > 0) ? 0.1 : 1.0;
+            const cSpeedMult = ((b.fakeDropTimer > 0) ? 0.1 : 1.0) * this.getTimeZoneSpeedMult(b);
             if (b.fakeDropTimer > 0) b.fakeDropTimer = Math.max(0, b.fakeDropTimer - dt);
             if (b.hitGraceTimer > 0) b.hitGraceTimer = Math.max(0, b.hitGraceTimer - dt);
             b.x += (b.vx || 0) * cSpeedMult * dt;
             b.y += (b.vy || 0) * cSpeedMult * dt;
             this.applyStageGimmicksToBomb(b, dt, false);
-            const sz = this.versusShrinkArena ? this.safeZone : { x: 0, y: 0, w: this.arenaW, h: this.arenaH };
+            const sz = this.getEffectiveArenaBounds();
             const bm = b.radius + 8;
             const minX = sz.x + bm, maxX = sz.x + sz.w - bm;
             const minY = sz.y + bm, maxY = sz.y + sz.h - bm;
@@ -11134,6 +12715,12 @@
                   this.versusClientBossSkillHandled[f.id] = bsSeq;
                   this.executeBossFakePulse(f);
                 }
+                const fSeq = Number(inp.feintSeq || 0);
+                const fHandled = this.versusClientFeintHandled[f.id] || 0;
+                if (fSeq > fHandled) {
+                  this.versusClientFeintHandled[f.id] = fSeq;
+                  this.executeFighterFeint(f);
+                }
               } else {
                 f.vx *= Math.pow(0.001, dt);
                 f.vy *= Math.pow(0.001, dt);
@@ -11176,6 +12763,49 @@
           if (this.state !== 'playing' || this.wipeout.active) break;
           if (b && this.bombs.includes(b)) {
             this.updateBomb(dt, b);
+          }
+        }
+
+        // 全ファイターのフェイントCD/フラッシュ更新＆リプレイ録画
+        for (const f of this.fighters) {
+          if (f.feintCooldown > 0) f.feintCooldown = Math.max(0, f.feintCooldown - dt);
+          if (f.feintFlash > 0) f.feintFlash = Math.max(0, f.feintFlash - dt);
+        }
+        if (this.player) {
+          const fBtn = document.getElementById('feintTouchBtn');
+          if (fBtn) fBtn.classList.toggle('cooldown', (this.player.feintCooldown || 0) > 0);
+        }
+        this.recordReplayFrame(dt);
+
+        // 感染モードタイマー進行（60秒経過で生存者側の勝利！）
+        if (this.mode === 'versus' && this.versusRole === 'host' && this.versusInfectionMode && !this.versusMatchEnded && this.countdownRemaining <= 0) {
+          this.infectionTimeLeft = Math.max(0, (this.infectionTimeLeft || 0) - dt);
+          this.updateInfectionHud();
+          if (this.infectionTimeLeft <= 0) {
+            const survivor = this.fighters.find(f => f.alive && !f.isInfected);
+            if (survivor) {
+              this.versusMatchEnded = true;
+              this.bombs = [];
+              const resultsObj = this.buildVersusStandings(survivor);
+              resultsObj.winnerName = '🛡 SURVIVORS WIN!! (TIME UP)';
+              this.versusResultsCache = resultsObj;
+              if (this.versusMgr) {
+                this.versusMgr.updateRoomStats(resultsObj.standings, resultsObj.winnerId);
+                this.versusMgr.pushHostResults(resultsObj);
+              }
+              this.emitVersusEvent({
+                type: 'wipeout',
+                winnerId: survivor.id, winnerName: resultsObj.winnerName,
+                winnerX: survivor.x, winnerY: survivor.y, winnerColor: '#00f0ff',
+                impactX: survivor.x, impactY: survivor.y
+              });
+              this.broadcastVersusState(true);
+              this.triggerWipeout(
+                { id: survivor.id, name: resultsObj.winnerName, x: survivor.x, y: survivor.y, color: '#00f0ff' },
+                { x: survivor.x, y: survivor.y },
+                () => this.finishOnlineVersusLocal()
+              );
+            }
           }
         }
 
@@ -11252,12 +12882,16 @@
 
       moveFighter(f, dt) {
         const wv = this.getWindVector();
-        f.x += (f.vx + wv.x * 105) * dt;
-        f.y += (f.vy + wv.y * 105) * dt;
+        const cv = this.getConveyorVelocityAt(f.x, f.y);
+        f.x += (f.vx + wv.x * 105 + cv.x) * dt;
+        f.y += (f.vy + wv.y * 105 + cv.y) * dt;
         this.resolveFighterBumpers(f);
+        const bounds = (this.mode === 'versus' && this.stageGimmicks && this.stageGimmicks.arenaBounds)
+          ? this.stageGimmicks.arenaBounds
+          : { x: 0, y: 0, w: this.arenaW, h: this.arenaH };
         const margin = f.radius + 16;
-        f.x = Math.max(margin, Math.min(this.arenaW - margin, f.x));
-        f.y = Math.max(margin, Math.min(this.arenaH - margin, f.y));
+        f.x = Math.max(bounds.x + margin, Math.min(bounds.x + bounds.w - margin, f.x));
+        f.y = Math.max(bounds.y + margin, Math.min(bounds.y + bounds.h - margin, f.y));
       }
 
       updateCPU(cpu, dt) {
@@ -11329,21 +12963,39 @@
                 const earlyBonus = hitCount === 1 ? 0.14 : 0;
                 const minChance = Math.min(0.45, 0.16 + overdrive * 0.035);
                 const successChance = Math.min(0.98, Math.max(minChance, cpu.skill + earlyBonus - speedPenalty));
-                const reactRate = 19 + Math.min(12, overdrive * 2.0);
+                const bCfg = (this.mode === 'versus' && BOT_DIFFICULTY_CFG[this.versusBotDifficulty]) ? BOT_DIFFICULTY_CFG[this.versusBotDifficulty] : null;
+                const reactRate = bCfg ? bCfg.reactRate : (19 + Math.min(12, overdrive * 2.0));
                 if (Math.random() < successChance * (dt * reactRate)) {
-                  const justChance = 0.24 + Math.min(0.30, overdrive * 0.045);
+                  const justChance = bCfg ? bCfg.justChance : (0.24 + Math.min(0.30, overdrive * 0.045));
                   const isJust = dist <= cpuJRad + activeB.radius && Math.random() < justChance;
                   this.executeParry(cpu, isJust, activeB);
                 }
               }
             }
           } else {
-            const cx = this.arenaW / 2 - cpu.x;
-            const cy = this.arenaH / 2 - cpu.y;
-            const cDist = Math.hypot(cx, cy);
-            if (cDist > 220) {
-              tx = cx / cDist;
-              ty = cy / cDist;
+            const bCfg = (this.mode === 'versus' && BOT_DIFFICULTY_CFG[this.versusBotDifficulty]) ? BOT_DIFFICULTY_CFG[this.versusBotDifficulty] : null;
+            const chaseProb = bCfg ? bCfg.itemChase : 0.45;
+            let chasedItem = false;
+            if (this.mode === 'versus' && this.items && this.items.length > 0 && chaseProb > 0.2) {
+              let nearIt = null, nearD = 9999;
+              for (const it of this.items) {
+                const d = Math.hypot(it.x - cpu.x, it.y - cpu.y);
+                if (d < nearD) { nearD = d; nearIt = it; }
+              }
+              if (nearIt && nearD < 260 + chaseProb * 280) {
+                tx = (nearIt.x - cpu.x) / (nearD || 1);
+                ty = (nearIt.y - cpu.y) / (nearD || 1);
+                chasedItem = true;
+              }
+            }
+            if (!chasedItem) {
+              const cx = this.arenaW / 2 - cpu.x;
+              const cy = this.arenaH / 2 - cpu.y;
+              const cDist = Math.hypot(cx, cy);
+              if (cDist > 220) {
+                tx = cx / cDist;
+                ty = cy / cDist;
+              }
             }
           }
         }
@@ -11375,21 +13027,31 @@
       updateVersusItems(dt) {
         if (!this.versusItemsEnabled || !this.versusEnabledItemKeys || this.versusEnabledItemKeys.length === 0 || this.countdownRemaining > 0 || !this.bomb) return;
 
-        // スポーンタイマー進行（普通: 最大3個・6〜10秒 / 多め: 最大6個・2.2〜4.2秒）
-        const isHighRate = this.versusItemSpawnRate === 'high';
+        // スポーンタイマー進行（普通: 最大3個・6〜10秒 / 多め・工場: 最大6個・高頻度）
+        const isFactory = !!(this.stageGimmicks && this.stageGimmicks.itemFactory);
+        const isHighRate = this.versusItemSpawnRate === 'high' || isFactory;
         const maxItemsOnField = isHighRate ? 6 : 3;
         this.itemSpawnTimer -= dt;
         if (this.itemSpawnTimer <= 0) {
           if (this.items.length < maxItemsOnField) {
-            const padX = 140;
-            const padY = 115;
-            let bestX = this.arenaW / 2;
-            let bestY = this.arenaH / 2;
-            const minItemDist = isHighRate ? 95 : 120;
+            const ab = this.getEffectiveArenaBounds();
+            const padX = isFactory ? 0 : Math.min(140, ab.w * 0.16);
+            const padY = isFactory ? 0 : Math.min(115, ab.h * 0.16);
+            let bestX = ab.x + ab.w / 2;
+            let bestY = ab.y + ab.h / 2;
+            const minItemDist = isFactory ? 70 : (isHighRate ? 95 : 120);
             for (let attempt = 0; attempt < 14; attempt++) {
-              const cx = padX + Math.random() * (this.arenaW - padX * 2);
-              const cy = padY + Math.random() * (this.arenaH - padY * 2);
-              const tooClose = this.fighters.some(f => f.alive && Math.hypot(f.x - cx, f.y - cy) < 105) ||
+              let cx, cy;
+              if (isFactory) {
+                const ang = Math.random() * Math.PI * 2;
+                const rad = 25 + Math.random() * 125;
+                cx = this.arenaW / 2 + Math.cos(ang) * rad;
+                cy = this.arenaH / 2 + Math.sin(ang) * rad;
+              } else {
+                cx = ab.x + padX + Math.random() * Math.max(40, ab.w - padX * 2);
+                cy = ab.y + padY + Math.random() * Math.max(40, ab.h - padY * 2);
+              }
+              const tooClose = this.fighters.some(f => f.alive && Math.hypot(f.x - cx, f.y - cy) < (isFactory ? 60 : 105)) ||
                                this.items.some(it => Math.hypot(it.x - cx, it.y - cy) < minItemDist);
               if (!tooClose) {
                 bestX = cx;
@@ -11428,7 +13090,7 @@
             if (this.versusMgr) this.versusMgr.pushHostItems(this.serializeItemsMap());
             this.broadcastVersusState(true);
           }
-          this.itemSpawnTimer = isHighRate ? (2.2 + Math.random() * 2.0) : (6.0 + Math.random() * 4.0);
+          this.itemSpawnTimer = isFactory ? (1.8 + Math.random() * 1.1) : (isHighRate ? (2.2 + Math.random() * 2.0) : (6.0 + Math.random() * 4.0));
         }
 
         // 寿命更新＆拾得判定
@@ -11738,7 +13400,29 @@
             }
           }
         }
-        const speedMult = (b.fakeDropTimer > 0) ? 0.1 : (b.isPass ? 0.72 : 1.0);
+        // ホットポテト（時限爆弾）カウントダウン
+        if (this.mode === 'versus' && this.versusRole === 'host' && this.versusHotPotato && b.potatoTimer > 0 && this.countdownRemaining <= 0) {
+          b.potatoTimer -= dt;
+          if (b.potatoTimer <= 3.0 && b.potatoTimer > 0) {
+            const ceilSec = Math.ceil(b.potatoTimer);
+            if (ceilSec < (b.potatoWarnSec || 4)) {
+              b.potatoWarnSec = ceilSec;
+              this.sfx.playCountdown(ceilSec);
+            }
+          }
+          if (b.potatoTimer <= 0) {
+            b.potatoTimer = 0;
+            if (target && target.alive) {
+              this.addFloatingText(target.x, target.y - 42, '💣 TIME UP!!', '#ff2a55', 26);
+              this.emitVersusEvent({ type: 'potato_boom', x: target.x, y: target.y });
+              this.killFighter(target, b);
+              return;
+            }
+          }
+        }
+
+        const tzMult = this.getTimeZoneSpeedMult(b);
+        const speedMult = ((b.fakeDropTimer > 0) ? 0.1 : (b.isPass ? 0.72 : 1.0)) * tzMult;
         if (b.fakeDropTimer > 0) {
           b.fakeDropTimer = Math.max(0, b.fakeDropTimer - dt);
         }
@@ -11747,15 +13431,17 @@
         b.y += b.vy * speedMult * dt;
         this.applyStageGimmicksToBomb(b, dt, true);
 
-        // 壁反射（縮小アリーナON時は安全地帯の枠で反射）
-        const sz = this.versusShrinkArena ? this.safeZone : { x: 0, y: 0, w: this.arenaW, h: this.arenaH };
+        // 壁反射（縮小アリーナ・超狭小リングの枠で反射＋HYPER WALL加速）
+        const sz = this.getEffectiveArenaBounds();
         const m = b.radius + 8;
         const minX = sz.x + m, maxX = sz.x + sz.w - m;
         const minY = sz.y + m, maxY = sz.y + sz.h - m;
-        if (b.x < minX) { b.x = minX; b.vx = Math.abs(b.vx); }
-        if (b.x > maxX) { b.x = maxX; b.vx = -Math.abs(b.vx); }
-        if (b.y < minY) { b.y = minY; b.vy = Math.abs(b.vy); }
-        if (b.y > maxY) { b.y = maxY; b.vy = -Math.abs(b.vy); }
+        let bouncedWall = false;
+        if (b.x < minX) { b.x = minX; b.vx = Math.abs(b.vx); bouncedWall = true; }
+        if (b.x > maxX) { b.x = maxX; b.vx = -Math.abs(b.vx); bouncedWall = true; }
+        if (b.y < minY) { b.y = minY; b.vy = Math.abs(b.vy); bouncedWall = true; }
+        if (b.y > maxY) { b.y = maxY; b.vy = -Math.abs(b.vy); bouncedWall = true; }
+        if (bouncedWall) this.handleHyperWallBounce(b, true);
 
         // トレイル記録（グラフィック設定に応じて最適化）
         b.trail.push({ x: b.x, y: b.y });
@@ -11858,6 +13544,11 @@
         ctx.fillStyle = '#05070e';
         ctx.fillRect(0, 0, w, h);
 
+        if (this.replay && this.replay.active) {
+          this.renderKillcamFrame(ctx, w, h);
+          return;
+        }
+
         ctx.save();
 
         const gfxCfg = (this.gfx && this.gfx.cfg) ? this.gfx.cfg : GFX_PRESETS.medium;
@@ -11930,12 +13621,31 @@
         ctx.save();
         if (useAdd) ctx.globalCompositeOperation = 'lighter';
         for (const sw of this.shockwaves) {
+          const st = sw.style || 'neon';
+          const a = Math.max(0, sw.alpha);
+          ctx.globalAlpha = a;
+          const strokeCol = st === 'rainbow' ? `hsl(${(this.bgTime * 420 + sw.radius * 2) % 360}, 100%, 60%)` : sw.color;
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = st === 'rainbow' ? 5 : 4;
           ctx.beginPath();
           ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-          ctx.strokeStyle = sw.color;
-          ctx.globalAlpha = Math.max(0, sw.alpha);
-          ctx.lineWidth = 4;
           ctx.stroke();
+          if (st === 'ring') {
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = a * 0.65;
+            ctx.beginPath();
+            ctx.arc(sw.x, sw.y, sw.radius * 0.68, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (st === 'slash') {
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let si = 0; si < 8; si++) {
+              const ang = (si / 8) * Math.PI * 2 + this.bgTime * 3;
+              ctx.moveTo(sw.x + Math.cos(ang) * (sw.radius * 0.55), sw.y + Math.sin(ang) * (sw.radius * 0.55));
+              ctx.lineTo(sw.x + Math.cos(ang) * (sw.radius * 1.15), sw.y + Math.sin(ang) * (sw.radius * 1.15));
+            }
+            ctx.stroke();
+          }
         }
         ctx.restore();
 
@@ -12057,6 +13767,11 @@
         // ボム描画（メインボム＋DOUBLE BOMB）
         for (const b of this.getActiveBombs()) {
           this.drawBomb(ctx, b);
+        }
+
+        // 暗闇ステージ（NEON DARKNESS）スポットライト暗幕
+        if (this.mode === 'versus' && this.stageGimmicks && this.stageGimmicks.isDarkness && !this.wipeout.active) {
+          this.drawDarknessOverlay(ctx);
         }
 
         // パーティクル
@@ -12277,19 +13992,263 @@
           ctx.restore();
         }
 
-        // 0.8. 障壁ピラー（PILLARS）
+        // 0.6. 減速＆加速エリア（TIME ZONE）
+        if (g.hasTimeZone) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.10)';
+          ctx.fillRect(0, 0, this.arenaW * 0.5, this.arenaH);
+          ctx.fillStyle = 'rgba(255, 85, 0, 0.10)';
+          ctx.fillRect(this.arenaW * 0.5, 0, this.arenaW * 0.5, this.arenaH);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([12, 10]);
+          ctx.beginPath();
+          ctx.moveTo(this.arenaW * 0.5, 0);
+          ctx.lineTo(this.arenaW * 0.5, this.arenaH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '900 14px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.55)';
+          ctx.fillText('⏪ SLOW ZONE (0.65x)', this.arenaW * 0.25, 36);
+          ctx.fillStyle = 'rgba(255, 145, 77, 0.6)';
+          ctx.fillText('FAST ZONE (1.45x) ⏩', this.arenaW * 0.75, 36);
+          ctx.restore();
+        }
+
+        // 0.65. 超反射ウォール（HYPER WALL）
+        if (g.hyperWall) {
+          ctx.save();
+          const fl = Math.min(1, (this.hyperWallFlash || 0) / 0.25);
+          ctx.strokeStyle = fl > 0 ? '#ffffff' : '#ffea00';
+          ctx.lineWidth = 7 + fl * 5;
+          ctx.strokeRect(4, 4, this.arenaW - 8, this.arenaH - 8);
+          ctx.font = '900 13px Orbitron, sans-serif';
+          ctx.fillStyle = 'rgba(255, 234, 0, 0.65)';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚡ HYPER WALL // BOUNCE +80 SPEED', this.arenaW / 2, 34);
+          ctx.restore();
+        }
+
+        // 0.7. 超狭小リング（TINY ARENA）
+        if (g.arenaBounds) {
+          const ab = g.arenaBounds;
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 24, 68, 0.24)';
+          ctx.fillRect(0, 0, this.arenaW, ab.y);
+          ctx.fillRect(0, ab.y + ab.h, this.arenaW, this.arenaH - (ab.y + ab.h));
+          ctx.fillRect(0, ab.y, ab.x, ab.h);
+          ctx.fillRect(ab.x + ab.w, ab.y, this.arenaW - (ab.x + ab.w), ab.h);
+          ctx.strokeStyle = '#ff006e';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(ab.x, ab.y, ab.w, ab.h);
+          ctx.font = '900 13px Orbitron, sans-serif';
+          ctx.fillStyle = 'rgba(255, 110, 160, 0.8)';
+          ctx.textAlign = 'center';
+          ctx.fillText('🔥 TINY ARENA // CLOSE QUARTERS', this.arenaW / 2, ab.y - 12);
+          ctx.restore();
+        }
+
+        // 0.72. ベルトコンベア（CONVEYOR BELT）
+        if (g.conveyors && g.conveyors.length > 0) {
+          ctx.save();
+          for (const cv of g.conveyors) {
+            ctx.fillStyle = cv.vx > 0 ? 'rgba(0, 240, 255, 0.10)' : 'rgba(255, 0, 110, 0.10)';
+            ctx.strokeStyle = cv.color;
+            ctx.lineWidth = 2;
+            ctx.fillRect(cv.x, cv.y, cv.w, cv.h);
+            ctx.strokeRect(cv.x, cv.y, cv.w, cv.h);
+            const dir = cv.vx >= 0 ? 1 : -1;
+            const spacing = 64;
+            const shift = ((t * 150 * dir) % spacing + spacing) % spacing;
+            ctx.strokeStyle = cv.vx > 0 ? 'rgba(0, 240, 255, 0.42)' : 'rgba(255, 0, 110, 0.42)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let x = cv.x + shift; x < cv.x + cv.w - 14; x += spacing) {
+              const cy = cv.y + cv.h * 0.5;
+              ctx.moveTo(x - dir * 10, cy - 16);
+              ctx.lineTo(x + dir * 10, cy);
+              ctx.lineTo(x - dir * 10, cy + 16);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 0.74. アイテム工場（ITEM FACTORY）中央スポーン台
+        if (g.itemFactory) {
+          ctx.save();
+          const pulse = 0.85 + Math.sin(t * 4) * 0.15;
+          ctx.strokeStyle = 'rgba(232, 121, 249, 0.55)';
+          ctx.fillStyle = 'rgba(168, 85, 247, 0.12)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(this.arenaW / 2, this.arenaH / 2, 138 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.setLineDash([10, 8]);
+          ctx.beginPath();
+          ctx.arc(this.arenaW / 2, this.arenaH / 2, 74, t * 1.6, t * 1.6 + Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '900 12px Orbitron, sans-serif';
+          ctx.fillStyle = 'rgba(240, 171, 252, 0.75)';
+          ctx.textAlign = 'center';
+          ctx.fillText('🏭 ITEM FACTORY', this.arenaW / 2, this.arenaH / 2 - 148);
+          ctx.restore();
+        }
+
+        // 0.76. マグネットコア（MAGNET CORE）
+        if (g.magnetCore) {
+          const mc = g.magnetCore;
+          const pol = this.getMagnetPolarity();
+          const col = pol > 0 ? '#00f0ff' : '#ff006e';
+          const period = mc.period || 6.0;
+          const rem = period - ((this.stageTime || 0) % period);
+          ctx.save();
+          const grad = ctx.createRadialGradient(mc.x, mc.y, 10, mc.x, mc.y, mc.r);
+          grad.addColorStop(0, pol > 0 ? 'rgba(0, 240, 255, 0.36)' : 'rgba(255, 0, 110, 0.36)');
+          grad.addColorStop(0.6, pol > 0 ? 'rgba(0, 240, 255, 0.12)' : 'rgba(255, 0, 110, 0.12)');
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(mc.x, mc.y, mc.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([10, 8]);
+          ctx.beginPath();
+          ctx.arc(mc.x, mc.y, mc.r, t * 1.4 * pol, t * 1.4 * pol + Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '900 12px Orbitron, sans-serif';
+          ctx.fillStyle = col;
+          ctx.textAlign = 'center';
+          ctx.fillText(pol > 0 ? `🧲 ATTRACT (${rem.toFixed(1)}s)` : `💥 REPEL (${rem.toFixed(1)}s)`, mc.x, mc.y + 4);
+          ctx.restore();
+        }
+
+        // 0.78. 加速リング（SPEED RING）
+        if (g.speedRings && g.speedRings.length > 0) {
+          ctx.save();
+          for (const sr of g.speedRings) {
+            const fl = Math.min(1, (sr.flash || 0) / 0.35);
+            ctx.strokeStyle = fl > 0 ? '#ffffff' : sr.color;
+            ctx.lineWidth = 4 + fl * 4;
+            ctx.globalAlpha = 0.78 + fl * 0.22;
+            ctx.beginPath();
+            ctx.arc(sr.x, sr.y, sr.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([8, 8]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(sr.x, sr.y, sr.r - 10, t * 3.5, t * 3.5 + Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '900 10px Orbitron, sans-serif';
+            ctx.fillStyle = sr.color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('+120', sr.x, sr.y);
+          }
+          ctx.restore();
+        }
+
+        // 0.79. 中央分断レーザー（SPLIT LASER）
+        if (g.splitLaser) {
+          const sl = g.splitLaser;
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 42, 85, 0.28)';
+          ctx.fillRect(sl.x, sl.y, sl.w, sl.h);
+          ctx.strokeStyle = sl.color;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(sl.x, sl.y, sl.w, sl.h);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(sl.x + sl.w * 0.5, sl.y);
+          ctx.lineTo(sl.x + sl.w * 0.5, sl.y + sl.h);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 0.795. 回転バー（ROTATING BAR）
+        if (g.rotatingBar) {
+          const rb = g.rotatingBar;
+          const ang = (this.stageTime || 0) * rb.speed;
+          const fl = Math.min(1, (rb.flash || 0) / 0.25);
+          ctx.save();
+          ctx.translate(rb.cx, rb.cy);
+          ctx.rotate(ang);
+          ctx.fillStyle = fl > 0 ? '#ffffff' : 'rgba(255, 234, 0, 0.28)';
+          ctx.strokeStyle = fl > 0 ? '#ffffff' : '#ffea00';
+          ctx.lineWidth = 3 + fl * 3;
+          ctx.fillRect(-rb.halfLen, -rb.halfThick, rb.halfLen * 2, rb.halfThick * 2);
+          ctx.strokeRect(-rb.halfLen, -rb.halfThick, rb.halfLen * 2, rb.halfThick * 2);
+          ctx.fillStyle = '#ff006e';
+          ctx.beginPath();
+          ctx.arc(0, 0, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 0.798. 予告レーザー（LASER SWEEP）
+        if (g.hasLaserSweep && this.laserSweep && this.laserSweep.phase !== 'idle') {
+          const ls = this.laserSweep;
+          ctx.save();
+          if (ls.phase === 'warn') {
+            const blink = Math.sin(t * 24) > 0 ? 0.9 : 0.35;
+            ctx.globalAlpha = blink;
+            ctx.strokeStyle = '#ff2a55';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([14, 10]);
+            ctx.beginPath();
+            if (ls.axis === 'h') { ctx.moveTo(0, ls.pos); ctx.lineTo(this.arenaW, ls.pos); }
+            else { ctx.moveTo(ls.pos, 0); ctx.lineTo(ls.pos, this.arenaH); }
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '900 13px Orbitron, sans-serif';
+            ctx.fillStyle = '#ff2a55';
+            ctx.textAlign = 'center';
+            if (ls.axis === 'h') ctx.fillText('⚠ LASER WARNING ⚠', this.arenaW / 2, ls.pos - 12);
+            else ctx.fillText('⚠ LASER', ls.pos, 46);
+          } else if (ls.phase === 'fire') {
+            ctx.fillStyle = 'rgba(255, 42, 85, 0.55)';
+            if (ls.axis === 'h') ctx.fillRect(0, ls.pos - 26, this.arenaW, 52);
+            else ctx.fillRect(ls.pos - 26, 0, 52, this.arenaH);
+            ctx.fillStyle = '#ffffff';
+            if (ls.axis === 'h') ctx.fillRect(0, ls.pos - 8, this.arenaW, 16);
+            else ctx.fillRect(ls.pos - 8, 0, 16, this.arenaH);
+          }
+          ctx.restore();
+        }
+
+        // 0.8. 障壁ピラー（PILLARS & PHASE PILLARS）
         if (g.pillars && g.pillars.length > 0) {
+          const solid = this.isPhasePillarsSolid();
+          const remPhase = g.phasePillars ? (5.0 - ((this.stageTime || 0) % 5.0)) : 5.0;
+          const warnBlink = g.phasePillars && remPhase < 1.2 && Math.sin(t * 28) > 0;
           ctx.save();
           for (const pl of g.pillars) {
             const fl = Math.min(1, (pl.flash || 0) / 0.24);
-            ctx.fillStyle = fl > 0 ? '#ffffff' : 'rgba(14, 24, 50, 0.92)';
-            ctx.strokeStyle = pl.color;
-            ctx.lineWidth = 3 + fl * 3;
-            ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-            ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(pl.x + 6, pl.y + 6, pl.w - 12, pl.h - 12);
+            if (!solid) {
+              ctx.globalAlpha = warnBlink ? 0.42 : 0.16;
+              ctx.strokeStyle = pl.color;
+              ctx.lineWidth = 2;
+              ctx.setLineDash([8, 6]);
+              ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
+              ctx.setLineDash([]);
+            } else {
+              ctx.globalAlpha = warnBlink ? 0.55 : 1.0;
+              ctx.fillStyle = fl > 0 ? '#ffffff' : 'rgba(14, 24, 50, 0.92)';
+              ctx.strokeStyle = pl.color;
+              ctx.lineWidth = 3 + fl * 3;
+              ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+              ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(pl.x + 6, pl.y + 6, pl.w - 12, pl.h - 12);
+            }
           }
           ctx.restore();
         }
@@ -12442,6 +14401,49 @@
           }
           ctx.restore();
         }
+      }
+
+      drawDarknessOverlay(ctx) {
+        const dc = this.darknessCanvas;
+        const dw = Math.max(1, Math.round(this.arenaW * 0.5));
+        const dh = Math.max(1, Math.round(this.arenaH * 0.5));
+        if (dc.width !== dw || dc.height !== dh) {
+          dc.width = dw;
+          dc.height = dh;
+        }
+        const dctx = dc.getContext('2d');
+        dctx.save();
+        dctx.globalCompositeOperation = 'source-over';
+        dctx.clearRect(0, 0, dw, dh);
+        dctx.fillStyle = 'rgba(3, 5, 14, 0.90)';
+        dctx.fillRect(0, 0, dw, dh);
+
+        dctx.globalCompositeOperation = 'destination-out';
+        const punchLight = (lx, ly, r) => {
+          const sx = lx * 0.5, sy = ly * 0.5, sr = r * 0.5;
+          const grad = dctx.createRadialGradient(sx, sy, sr * 0.25, sx, sy, sr);
+          grad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+          grad.addColorStop(0.7, 'rgba(0, 0, 0, 0.72)');
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          dctx.fillStyle = grad;
+          dctx.beginPath();
+          dctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          dctx.fill();
+        };
+
+        if (this.player && this.player.alive) {
+          punchLight(this.player.x, this.player.y, 250);
+        } else {
+          punchLight(this.arenaW * 0.5, this.arenaH * 0.5, 320);
+        }
+        for (const b of this.getActiveBombs()) {
+          punchLight(b.x, b.y, 120);
+        }
+        dctx.restore();
+
+        ctx.save();
+        ctx.drawImage(dc, 0, 0, this.arenaW, this.arenaH);
+        ctx.restore();
       }
 
       drawArena(ctx) {
@@ -12969,15 +14971,47 @@
         }
 
         // -------------------------------------------------------------------
-        // 2. 本体描画（自機は外周回転装飾なし：ソリッドなシアン円＋細い白輪郭＋密着ポインタ）
+        // 2. 本体描画（選択スキン: standard / delta / hexa / star 対応）
         // -------------------------------------------------------------------
+        const traceSkinPath = (cx, cy, rad, skin, rot) => {
+          ctx.beginPath();
+          if (skin === 'delta') {
+            for (let i = 0; i < 3; i++) {
+              const a = rot + (i / 3) * Math.PI * 2;
+              const px = cx + Math.cos(a) * (rad * 1.15);
+              const py = cy + Math.sin(a) * (rad * 1.15);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+          } else if (skin === 'hexa') {
+            for (let i = 0; i < 6; i++) {
+              const a = rot + (i / 6) * Math.PI * 2;
+              const px = cx + Math.cos(a) * (rad * 1.06);
+              const py = cy + Math.sin(a) * (rad * 1.06);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+          } else if (skin === 'star') {
+            for (let i = 0; i < 10; i++) {
+              const a = rot + (i / 10) * Math.PI * 2;
+              const rr = i % 2 === 0 ? rad * 1.18 : rad * 0.54;
+              const px = cx + Math.cos(a) * rr;
+              const py = cy + Math.sin(a) * rr;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+          } else {
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          }
+        };
+
+        const skinRot = f.isPlayer ? this.getPlayerAimDir() : (f.aim || 0);
         if (f.isPlayer) {
           ctx.save();
           ctx.shadowColor = f.color;
           ctx.shadowBlur = useShadow ? (f.parryFlash > 0 ? 24 : 10) : 0;
           ctx.fillStyle = f.parryFlash > 0 ? '#ffffff' : f.color;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          traceSkinPath(f.x, f.y, f.radius, f.skin || 'standard', skinRot);
           ctx.fill();
 
           ctx.shadowBlur = 0;
@@ -12986,9 +15020,8 @@
           ctx.stroke();
 
           // カーソル方向を示す小さな三角ポインタ（本体密着）
-          const aim = this.getPlayerAimDir();
           ctx.translate(f.x, f.y);
-          ctx.rotate(aim);
+          ctx.rotate(skinRot);
           ctx.beginPath();
           ctx.moveTo(f.radius + 7, 0);
           ctx.lineTo(f.radius - 2, -5.5);
@@ -12998,19 +15031,19 @@
           ctx.fill();
           ctx.restore();
         } else {
-          // CPU本体
+          // 他プレイヤー / CPU本体
+          ctx.save();
           ctx.shadowColor = f.color;
           ctx.shadowBlur = useShadow ? (f.parryFlash > 0 ? 28 : 14) : 0;
           ctx.fillStyle = f.parryFlash > 0 ? '#ffffff' : f.color;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          traceSkinPath(f.x, f.y, f.radius, f.skin || 'standard', skinRot);
           ctx.fill();
 
           ctx.shadowBlur = 0;
           ctx.fillStyle = '#090e1c';
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.radius * 0.55, 0, Math.PI * 2);
+          traceSkinPath(f.x, f.y, f.radius * 0.52, f.skin || 'standard', skinRot);
           ctx.fill();
+          ctx.restore();
         }
 
         // リスポーン無敵リング（残機制で被弾直後の1.6秒間）
@@ -13052,12 +15085,50 @@
           ctx.restore();
         }
 
-        // 名前ラベル（チーム戦時はチーム略称バッジ付き）
+        // VIP王様オーラ／バウンティ賞金首オーラ／フェイント発光
+        if (f.isVip) {
+          ctx.save();
+          ctx.strokeStyle = '#ffea00';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius + 10 + Math.sin(this.bgTime * 8) * 2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+        if (f.isBounty) {
+          ctx.save();
+          ctx.strokeStyle = '#ff2a55';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius + 15 + Math.sin(this.bgTime * 12) * 2.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (f.feintFlash > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, f.feintFlash * 3.5);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, pRad * (0.7 + (0.26 - f.feintFlash) * 1.1), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 名前ラベル（ボス・VIP・バウンティ・感染・チーム略称バッジ付き）
         const tPrefix = f.isBoss
           ? '👑 '
-          : ((this.versusTeamMode && typeof f.team === 'number' && TEAM_DEFS[f.team])
-            ? `[${TEAM_DEFS[f.team].short}] `
-            : '');
+          : (f.isVip
+            ? '👑VIP '
+            : (f.isBounty
+              ? '🎯 '
+              : (f.isInfected
+                ? '☣ '
+                : ((this.versusTeamMode && typeof f.team === 'number' && TEAM_DEFS[f.team])
+                  ? `[${TEAM_DEFS[f.team].short}] `
+                  : ''))));
         const displayLabel = tPrefix + (f.isPlayer ? 'YOU' : f.name);
         ctx.font = '700 12px Orbitron, "Noto Sans JP", sans-serif';
         ctx.textAlign = 'center';
@@ -13508,6 +15579,19 @@
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.radius * 0.5, 0, Math.PI * 2);
         ctx.fill();
+
+        // ホットポテト（時限爆弾）残り秒数表示
+        if (this.versusHotPotato && (b.potatoTimer || 0) > 0 && !isStealth) {
+          const rem = Math.max(0, b.potatoTimer);
+          const urgent = rem < 3.0;
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.font = `900 ${urgent ? 17 : 13}px Orbitron, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = urgent ? (Math.sin(this.bgTime * 32) > 0 ? '#ff2a55' : '#ffffff') : '#ffea00';
+          ctx.fillText(`💣 ${rem.toFixed(1)}s`, b.x, b.y - b.radius - 12);
+          ctx.restore();
+        }
 
         ctx.restore();
       }
@@ -14312,6 +16396,45 @@
       const lobbySpecDropLabel = document.getElementById('lobbySpecDropLabel');
       const tourneyInterOverlay = document.getElementById('tourneyInterOverlay');
       let intermissionTimer = null;
+      const lobbySkinSelect = document.getElementById('lobbySkinSelect');
+      const lobbyFxSelect = document.getElementById('lobbyFxSelect');
+      const btnOpenRoomStats = document.getElementById('btnOpenRoomStats');
+      const roomStatsOverlay = document.getElementById('roomStatsOverlay');
+      const roomStatsTbody = document.getElementById('roomStatsTbody');
+      const btnCloseRoomStats = document.getElementById('btnCloseRoomStats');
+      const MY_PRESET_KEY = 'hyper_parry_bomb_my_presets_v1';
+
+      const initCos = getSavedCosmetics();
+      if (lobbySkinSelect) lobbySkinSelect.value = initCos.skin;
+      if (lobbyFxSelect) lobbyFxSelect.value = initCos.fx;
+
+      const lobbyIsPublic = document.getElementById('lobbyIsPublic');
+      const lobbyIsPublicLabel = document.getElementById('lobbyIsPublicLabel');
+      const lobbyBotDifficulty = document.getElementById('lobbyBotDifficulty');
+      const lobbySpectatorOnly = document.getElementById('lobbySpectatorOnly');
+      const lobbySpectatorOnlyLabel = document.getElementById('lobbySpectatorOnlyLabel');
+      const btnToggleReady = document.getElementById('btnToggleReady');
+      const lobbyReadyCountdown = document.getElementById('lobbyReadyCountdown');
+      const lobbyChatLog = document.getElementById('lobbyChatLog');
+      const publicRoomsOverlay = document.getElementById('publicRoomsOverlay');
+      const publicRoomList = document.getElementById('publicRoomList');
+      const btnOpenPublicRooms = document.getElementById('btnOpenPublicRooms');
+      const btnQuickMatch = document.getElementById('btnQuickMatch');
+      const btnRefreshPublicRooms = document.getElementById('btnRefreshPublicRooms');
+      const btnClosePublicRooms = document.getElementById('btnClosePublicRooms');
+      let readyAutoTimer = null;
+      let readyAutoSec = 0;
+
+      const lobbyHotPotato = document.getElementById('lobbyHotPotato');
+      const lobbyHotPotatoLabel = document.getElementById('lobbyHotPotatoLabel');
+      const lobbyVipMode = document.getElementById('lobbyVipMode');
+      const lobbyVipModeLabel = document.getElementById('lobbyVipModeLabel');
+      const lobbyInfectionMode = document.getElementById('lobbyInfectionMode');
+      const lobbyInfectionModeLabel = document.getElementById('lobbyInfectionModeLabel');
+      const lobbyMysteryMutator = document.getElementById('lobbyMysteryMutator');
+      const lobbyMysteryMutatorLabel = document.getElementById('lobbyMysteryMutatorLabel');
+      const btnWatchReplay = document.getElementById('btnWatchReplay');
+      const btnSkipReplay = document.getElementById('btnSkipReplay');
       const lobbyBossRaid = document.getElementById('lobbyBossRaid');
       const lobbyBossRaidLabel = document.getElementById('lobbyBossRaidLabel');
       const lobbyBossSubSettings = document.getElementById('lobbyBossSubSettings');
@@ -14419,13 +16542,19 @@
           lobbyNameInput.value = versus.getPlayerName();
         }
 
+        const isPublicOn = !!meta.isPublic;
+        const botDiffVal = (meta.botDifficulty && BOT_DIFFICULTY_CFG[meta.botDifficulty]) ? meta.botDifficulty : 'normal';
         const maxP = Math.max(2, Math.min(10, Number(meta.maxPlayers || 4)));
         const fillBots = !!meta.fillBots;
         const matchFmt = meta.matchFormat || 'normal';
         const gpRoundsVal = Math.max(3, Math.min(5, Number(meta.gpRounds || 3)));
         const specDropOn = meta.specDropEnabled !== false;
-        const bossOn = matchFmt === 'tournament' ? false : !!meta.bossRaid;
+        const hotPotatoOn = !!meta.hotPotato;
+        const infectionOn = matchFmt === 'tournament' ? false : !!meta.infectionMode;
+        const bossOn = (matchFmt === 'tournament' || infectionOn) ? false : !!meta.bossRaid;
         const bossSel = meta.bossSelect || 'random';
+        const vipOn = (!bossOn && !infectionOn && !!meta.teamMode && !!meta.vipMode);
+        const mutatorOn = !!meta.mysteryMutator;
         const arenaStage = (meta.arenaStage && ARENA_STAGES[meta.arenaStage]) ? meta.arenaStage : 'standard';
         const shrinkOn = !!meta.shrinkArena;
         const overloadOn = !!meta.overloadMode;
@@ -14458,9 +16587,12 @@
           pills.push(`<span class="vs-rule-pill accent-cyan">${maxP}P${fillBots ? ' (BOT有)' : ''}</span>`);
           if (matchFmt === 'tournament') pills.push(`<span class="vs-rule-pill accent-gold">🏆 トーナメント</span>`);
           else if (matchFmt === 'grandprix') pills.push(`<span class="vs-rule-pill accent-gold">🏁 グランプリ ${gpRoundsVal}戦</span>`);
-          if (bossOn) pills.push(`<span class="vs-rule-pill accent-pink">👑 BOSS RAID</span>`);
-          else if (teamOn) pills.push(`<span class="vs-rule-pill accent-cyan">⚔ ${teamCnt}チーム戦${sharedStockOn ? '(共有)' : ''}${reviveOn && !sharedStockOn ? '・蘇生' : ''}</span>`);
+          if (infectionOn) pills.push(`<span class="vs-rule-pill accent-purple">☣ 感染モード</span>`);
+          else if (bossOn) pills.push(`<span class="vs-rule-pill accent-pink">👑 BOSS RAID</span>`);
+          else if (teamOn) pills.push(`<span class="vs-rule-pill accent-cyan">⚔ ${teamCnt}チーム戦${vipOn ? '(👑VIP)' : ''}${sharedStockOn ? '(共有)' : ''}${reviveOn && !sharedStockOn ? '・蘇生' : ''}</span>`);
           else pills.push(`<span class="vs-rule-pill">個人戦</span>`);
+          if (hotPotatoOn) pills.push(`<span class="vs-rule-pill accent-pink">💣 時限爆弾</span>`);
+          if (mutatorOn) pills.push(`<span class="vs-rule-pill accent-purple">🎰 ミューテーター</span>`);
           const stShort = ARENA_STAGES[arenaStage] ? ARENA_STAGES[arenaStage].short : '通常';
           pills.push(`<span class="vs-rule-pill${arenaStage !== 'standard' ? ' accent-purple' : ''}">🏟 ${stShort}</span>`);
           if (stockOn) pills.push(`<span class="vs-rule-pill accent-gold">♥ 残機${stockCnt}</span>`);
@@ -14473,6 +16605,8 @@
           if (pInit !== 1 || pAccel !== 1 || pRange !== 1 || pCd !== 1) {
             pills.push(`<span class="vs-rule-pill accent-gold">⚙ 物理カスタム</span>`);
           }
+          pills.unshift(`<span class="vs-rule-pill${isPublicOn ? ' accent-green' : ''}">${isPublicOn ? '🌐 PUBLIC' : '🔒 PRIVATE'}</span>`);
+          if (fillBots) pills.push(`<span class="vs-rule-pill accent-cyan">🤖 BOT:${BOT_DIFFICULTY_CFG[botDiffVal].label}</span>`);
           lobbyRuleBadges.innerHTML = pills.join('');
         }
 
@@ -14488,6 +16622,17 @@
           if (lobbyGpRounds) lobbyGpRounds.value = String(gpRoundsVal);
           if (lobbySpecDrop) lobbySpecDrop.checked = specDropOn;
           if (lobbySpecDropLabel) lobbySpecDropLabel.textContent = specDropOn ? 'ON（CD 12秒）' : 'OFF';
+          if (lobbyIsPublic) lobbyIsPublic.checked = isPublicOn;
+          if (lobbyIsPublicLabel) lobbyIsPublicLabel.textContent = isPublicOn ? 'ON（公開一覧に表示）' : 'OFF（非公開）';
+          if (lobbyBotDifficulty) lobbyBotDifficulty.value = botDiffVal;
+          if (lobbyHotPotato) lobbyHotPotato.checked = hotPotatoOn;
+          if (lobbyHotPotatoLabel) lobbyHotPotatoLabel.textContent = hotPotatoOn ? 'ON（10〜15秒で即爆発）' : 'OFF';
+          if (lobbyVipMode) lobbyVipMode.checked = vipOn;
+          if (lobbyVipModeLabel) lobbyVipModeLabel.textContent = vipOn ? 'ON（王様撃破で即敗北）' : 'OFF';
+          if (lobbyInfectionMode) lobbyInfectionMode.checked = infectionOn;
+          if (lobbyInfectionModeLabel) lobbyInfectionModeLabel.textContent = infectionOn ? 'ON（60秒サバイバル）' : 'OFF';
+          if (lobbyMysteryMutator) lobbyMysteryMutator.checked = mutatorOn;
+          if (lobbyMysteryMutatorLabel) lobbyMysteryMutatorLabel.textContent = mutatorOn ? 'ON（毎試合ランダム縛り）' : 'OFF';
           if (lobbyBossRaid) lobbyBossRaid.checked = bossOn;
           if (lobbyBossRaidLabel) lobbyBossRaidLabel.textContent = bossOn ? 'ON（1 vs 全員ボス戦）' : 'OFF';
           if (lobbyBossSubSettings) lobbyBossSubSettings.style.display = bossOn ? 'block' : 'none';
@@ -14557,15 +16702,18 @@
           const isHostP = p.id === meta.hostId;
           const col = VERSUS_COLORS[idx % VERSUS_COLORS.length];
           const tags = [];
+          if (p.spectatorOnly) tags.push('<span class="vs-chip-tag spec font-cyber">👁観戦</span>');
+          else if (p.ready) tags.push('<span class="vs-chip-tag ready font-cyber">READY</span>');
           if (isHostP) tags.push('<span class="vs-chip-tag host font-cyber">HOST</span>');
           if (isMe) tags.push('<span class="vs-chip-tag you font-cyber">YOU</span>');
+          if (versus.isHost && !isMe) tags.push(`<button type="button" class="vs-transfer-btn font-cyber" data-transfer-host="${p.id}" title="ホスト権限を委譲">👑委譲</button>`);
           chips.push(`
             <div class="vs-player-chip ${isMe ? 'is-me' : ''}">
               <div class="vs-chip-left">
                 <span class="vs-chip-dot" style="background:${col}; box-shadow:0 0 8px ${col};"></span>
                 <span class="vs-chip-name">${escHtml(p.name)}</span>${(versus.roomStats && versus.roomStats[p.id]) ? `<span class="vs-stat-mini font-cyber">🏆${versus.roomStats[p.id].wins || 0} 💀${versus.roomStats[p.id].kills || 0}</span>` : ''}
               </div>
-              <div style="display:flex; gap:4px;">${tags.join('')}</div>
+              <div style="display:flex; gap:4px; align-items:center;">${tags.join('')}</div>
             </div>
           `);
         });
@@ -14617,15 +16765,18 @@
             const isMe = p.id === versus.myId;
             const isH = p.id === meta.hostId;
             const tags = [`<span class="vs-chip-tag font-cyber" style="background:${td.bg}; color:${td.color};">${td.name}</span>`];
+            if (p.spectatorOnly) tags.push('<span class="vs-chip-tag spec font-cyber">👁観戦</span>');
+            else if (p.ready) tags.push('<span class="vs-chip-tag ready font-cyber">READY</span>');
             if (isH) tags.push('<span class="vs-chip-tag host font-cyber">HOST</span>');
             if (isMe) tags.push('<span class="vs-chip-tag you font-cyber">YOU</span>');
+            if (versus.isHost && !isMe) tags.push(`<button type="button" class="vs-transfer-btn font-cyber" data-transfer-host="${p.id}" title="ホスト権限を委譲">👑委譲</button>`);
             teamChips.push(`
               <div class="vs-player-chip${isMe ? ' is-me' : ''}" style="border-color:${td.color}88;">
                 <div class="vs-chip-left">
                   <span class="vs-chip-dot" style="background:${td.color};"></span>
                   <span class="vs-chip-name">${escHtml(p.name)}</span>${(versus.roomStats && versus.roomStats[p.id]) ? `<span class="vs-stat-mini font-cyber">🏆${versus.roomStats[p.id].wins || 0} 💀${versus.roomStats[p.id].kills || 0}</span>` : ''}
                 </div>
-                <div style="display:flex; gap:4px;">${tags.join('')}</div>
+                <div style="display:flex; gap:4px; align-items:center;">${tags.join('')}</div>
               </div>
             `);
           });
@@ -14657,6 +16808,60 @@
         } else {
           lobbyPlayerList.innerHTML = chips.join('');
         }
+
+        // ホスト委譲ボタン
+        lobbyPlayerList.querySelectorAll('[data-transfer-host]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            versus.transferHost(btn.dataset.transferHost);
+          });
+        });
+
+        // 自分の観戦専任＆READYボタン表示更新
+        const myP = playersMap && playersMap[versus.myId];
+        const mySpec = !!(myP && myP.spectatorOnly);
+        const myReady = !!(myP && myP.ready);
+        if (lobbySpectatorOnly) lobbySpectatorOnly.checked = mySpec;
+        if (lobbySpectatorOnlyLabel) lobbySpectatorOnlyLabel.textContent = mySpec ? 'ON（観戦のみ）' : 'OFF';
+        if (btnToggleReady) {
+          btnToggleReady.disabled = mySpec;
+          btnToggleReady.classList.toggle('btn-ready-on', myReady && !mySpec);
+          btnToggleReady.textContent = mySpec ? '👁 観戦専任中' : (myReady ? '✓ READY 解除' : '✅ READY (準備完了)');
+        }
+
+        // 全員READY自動3秒カウントダウン制御
+        const activeParticipants = realList.filter(p => p && !p.spectatorOnly);
+        const canAutoStart = activeParticipants.length >= (fillBots ? 1 : 2) && activeParticipants.every(p => !!p.ready) && meta.status === 'lobby';
+        if (canAutoStart) {
+          if (!readyAutoTimer) {
+            readyAutoSec = 3;
+            if (lobbyReadyCountdown) {
+              lobbyReadyCountdown.textContent = `✅ 全員準備完了！ ${readyAutoSec}秒後に自動スタート...`;
+              lobbyReadyCountdown.classList.add('active');
+            }
+            sfx.playCountdown(3);
+            readyAutoTimer = setInterval(() => {
+              readyAutoSec--;
+              if (readyAutoSec > 0) {
+                if (lobbyReadyCountdown) lobbyReadyCountdown.textContent = `✅ 全員準備完了！ ${readyAutoSec}秒後に自動スタート...`;
+                sfx.playCountdown(readyAutoSec);
+              } else {
+                clearInterval(readyAutoTimer);
+                readyAutoTimer = null;
+                if (lobbyReadyCountdown) lobbyReadyCountdown.classList.remove('active');
+                if (versus.isHost && versus.meta && versus.meta.status === 'lobby') {
+                  versus.hostStartMatch();
+                }
+              }
+            }, 1000);
+          }
+        } else {
+          if (readyAutoTimer) {
+            clearInterval(readyAutoTimer);
+            readyAutoTimer = null;
+          }
+          if (lobbyReadyCountdown) lobbyReadyCountdown.classList.remove('active');
+        }
       }
 
       function showVersusResult(res) {
@@ -14672,6 +16877,9 @@
           return Number(b.elimOrder || 0) - Number(a.elimOrder || 0);
         });
         document.getElementById('vsResultWinner').textContent = res.winnerName || (standings[0] ? standings[0].name : 'WINNER');
+        if (btnWatchReplay) {
+          btnWatchReplay.style.display = (game.replayFrames && game.replayFrames.length >= 5) ? 'inline-flex' : 'none';
+        }
         const mvpEl = document.getElementById('vsResultMvpBox');
         if (mvpEl) {
           if (res.mvpText) {
@@ -14985,6 +17193,250 @@
           game.sendSpectatorItemDrop();
         });
       }
+      if (lobbySkinSelect) {
+        lobbySkinSelect.addEventListener('change', () => {
+          versus.setMyCosmetics(lobbySkinSelect.value, lobbyFxSelect ? lobbyFxSelect.value : 'neon');
+          showToast(`🛸 スキンを ${lobbySkinSelect.value.toUpperCase()} に変更しました`);
+        });
+      }
+      if (lobbyFxSelect) {
+        lobbyFxSelect.addEventListener('change', () => {
+          versus.setMyCosmetics(lobbySkinSelect ? lobbySkinSelect.value : 'standard', lobbyFxSelect.value);
+          showToast(`✨ パリィFXを ${lobbyFxSelect.value.toUpperCase()} に変更しました`);
+        });
+      }
+
+      function renderRoomLeaderboard() {
+        if (!roomStatsTbody) return;
+        const stats = versus.roomStats || {};
+        const entries = Object.entries(stats).map(([id, s]) => ({
+          id,
+          name: (s && s.name) || 'PLAYER',
+          wins: Number((s && s.wins) || 0),
+          streak: Number((s && s.streak) || 0),
+          maxStreak: Number((s && s.maxStreak) || 0),
+          kills: Number((s && s.kills) || 0),
+          maxSpeed: Number((s && s.maxSpeed) || 0),
+          justParries: Number((s && s.justParries) || 0)
+        }));
+        entries.sort((a, b) => (b.wins - a.wins) || (b.kills - a.kills) || (b.maxSpeed - a.maxSpeed));
+        if (entries.length === 0) {
+          roomStatsTbody.innerHTML = '<tr><td colspan="7" class="ranking-empty">まだ試合記録がありません（1試合終了後に集計されます）</td></tr>';
+          return;
+        }
+        roomStatsTbody.innerHTML = entries.map((e, idx) => {
+          const rk = idx + 1;
+          const cls = rk <= 3 ? `rank-${rk}` : '';
+          return `
+            <tr class="${cls}">
+              <td class="font-cyber">${rk === 1 ? '👑 1' : rk}</td>
+              <td class="name-col">${escHtml(e.name)}</td>
+              <td class="font-cyber">${e.wins}</td>
+              <td class="font-cyber">${e.streak} (${e.maxStreak})</td>
+              <td class="font-cyber">${e.kills}</td>
+              <td class="font-cyber">${e.maxSpeed} km/h</td>
+              <td class="font-cyber">${e.justParries}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+      if (btnOpenRoomStats) {
+        btnOpenRoomStats.addEventListener('click', () => {
+          renderRoomLeaderboard();
+          if (roomStatsOverlay) roomStatsOverlay.classList.add('active');
+        });
+      }
+      if (btnCloseRoomStats) {
+        btnCloseRoomStats.addEventListener('click', () => {
+          if (roomStatsOverlay) roomStatsOverlay.classList.remove('active');
+        });
+      }
+
+      // マイプリセット（3枠・保存＆読込）
+      function loadMyPresets() {
+        try {
+          const raw = localStorage.getItem(MY_PRESET_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+      function refreshMyPresetLabels() {
+        const list = loadMyPresets();
+        for (let i = 0; i < 3; i++) {
+          const el = document.getElementById(`myPresetDesc${i}`);
+          if (!el) continue;
+          el.textContent = (list[i] && list[i].summary) ? list[i].summary : '未保存';
+        }
+      }
+      refreshMyPresetLabels();
+      document.querySelectorAll('[data-mp-save]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!versus.isHost || !versus.meta) {
+            showToast('ホストのみ保存できます');
+            return;
+          }
+          const idx = Number(btn.dataset.mpSave || 0);
+          const m = versus.meta;
+          const stShort = (ARENA_STAGES[m.arenaStage] && ARENA_STAGES[m.arenaStage].short) || '通常';
+          const modeShort = m.infectionMode ? '感染' : (m.bossRaid ? 'ボス戦' : (m.teamMode ? 'チーム' : '個人'));
+          const patch = {
+            isPublic: !!m.isPublic, maxPlayers: Number(m.maxPlayers || 4), fillBots: !!m.fillBots,
+            botDifficulty: m.botDifficulty || 'normal', matchFormat: m.matchFormat || 'normal',
+            gpRounds: Number(m.gpRounds || 3), bossRaid: !!m.bossRaid, bossSelect: m.bossSelect || 'random',
+            teamMode: !!m.teamMode, teamCount: Number(m.teamCount || 2), teamAssign: m.teamAssign || 'manual',
+            sharedStock: !!m.sharedStock, friendlyFire: !!m.friendlyFire, reviveEnabled: m.reviveEnabled !== false,
+            vipMode: !!m.vipMode, infectionMode: !!m.infectionMode, hotPotato: !!m.hotPotato,
+            mysteryMutator: !!m.mysteryMutator, stockMode: !!m.stockMode, stockCount: Number(m.stockCount || 3),
+            alwaysHit: !!m.alwaysHit, arenaStage: m.arenaStage || 'standard', shrinkArena: !!m.shrinkArena,
+            overloadMode: !!m.overloadMode, dashEnabled: m.dashEnabled !== false,
+            itemsEnabled: m.itemsEnabled !== false, itemSpawnRate: m.itemSpawnRate || 'normal',
+            specDropEnabled: m.specDropEnabled !== false, enabledItems: m.enabledItems || buildDefaultEnabledItems(true),
+            physInitSpeed: Number(m.physInitSpeed || 1), physAccel: Number(m.physAccel || 1),
+            physParryRange: Number(m.physParryRange || 1), physCooldown: Number(m.physCooldown || 1)
+          };
+          const list = loadMyPresets();
+          list[idx] = { summary: `${modeShort}・${stShort}`, patch };
+          try { localStorage.setItem(MY_PRESET_KEY, JSON.stringify(list)); } catch {}
+          refreshMyPresetLabels();
+          showToast(`⭐ SLOT ${idx + 1} に現在のルールを保存しました！`);
+        });
+      });
+      document.querySelectorAll('[data-mp-load]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!versus.isHost) {
+            showToast('ホストのみ読み込めます');
+            return;
+          }
+          const idx = Number(btn.dataset.mpLoad || 0);
+          const list = loadMyPresets();
+          if (!list[idx] || !list[idx].patch) {
+            showToast(`SLOT ${idx + 1} は未保存です`);
+            return;
+          }
+          versus.updateHostSettings(list[idx].patch);
+          showToast(`⭐ SLOT ${idx + 1}（${list[idx].summary}）を読み込みました！`);
+        });
+      });
+
+      if (lobbyIsPublic) lobbyIsPublic.addEventListener('change', () => versus.updateHostSettings({ isPublic: lobbyIsPublic.checked }));
+      if (lobbyBotDifficulty) lobbyBotDifficulty.addEventListener('change', () => versus.updateHostSettings({ botDifficulty: lobbyBotDifficulty.value }));
+      if (lobbySpectatorOnly) lobbySpectatorOnly.addEventListener('change', () => versus.setMySpectatorOnly(lobbySpectatorOnly.checked));
+      if (btnToggleReady) {
+        btnToggleReady.addEventListener('click', () => {
+          const myP = versus.players && versus.players[versus.myId];
+          if (myP && myP.spectatorOnly) return;
+          sfx.playTargetSwitch();
+          versus.setMyReady(!(myP && myP.ready));
+        });
+      }
+      document.querySelectorAll('#lobbyChatBtns .lobby-chat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sfx.playTargetSwitch();
+          versus.sendLobbyChat(btn.dataset.chat || btn.textContent);
+        });
+      });
+      versus.onLobbyChatUpdate = (list, playSound) => {
+        if (!lobbyChatLog) return;
+        if (!list || list.length === 0) {
+          lobbyChatLog.innerHTML = '<div style="color: var(--text-sub); font-size: 10.5px;">定型文ボタンで挨拶しよう！</div>';
+          return;
+        }
+        lobbyChatLog.innerHTML = list.map(m =>
+          `<div class="lobby-chat-line"><span class="lobby-chat-name">${escHtml(m.name)}:</span>${escHtml(m.text)}</div>`
+        ).join('');
+        lobbyChatLog.scrollTop = lobbyChatLog.scrollHeight;
+        if (playSound) sfx.playTargetSwitch();
+      };
+
+      async function loadAndRenderPublicRooms() {
+        if (!publicRoomList) return;
+        publicRoomList.innerHTML = '<div class="ranking-empty">公開ルームを検索中...</div>';
+        const rooms = await versus.fetchPublicRooms();
+        if (!rooms.length) {
+          publicRoomList.innerHTML = '<div class="ranking-empty">現在参加できる公開ルームはありません。<br/>「⚡ クイックマッチ」または「＋ ルームを作成」から公開ルームを作れます！</div>';
+          return;
+        }
+        publicRoomList.innerHTML = rooms.map(r => {
+          const stLabel = (ARENA_STAGES[r.arenaStage] && ARENA_STAGES[r.arenaStage].short) || '通常';
+          return `
+            <div class="pub-room-card">
+              <div class="pub-room-info">
+                <div class="pub-room-title">
+                  <span class="font-cyber" style="color:#00f0ff;">#${escHtml(r.code)}</span>
+                  <span>${escHtml(r.hostName)} の部屋</span>
+                  <span class="vs-rule-pill">${escHtml(r.modeLabel)}</span>
+                </div>
+                <div class="pub-room-meta">👥 ${r.playerCount} / ${r.maxPlayers}人　🏟 ${escHtml(stLabel)}</div>
+              </div>
+              <button type="button" class="btn btn-gold font-cyber" data-join-pub="${escHtml(r.code)}" style="width:auto; padding:8px 14px; font-size:12px;">参加</button>
+            </div>
+          `;
+        }).join('');
+        publicRoomList.querySelectorAll('[data-join-pub]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const code = btn.dataset.joinPub;
+            const name = vsNameInput.value.trim() || 'PLAYER';
+            const res = await versus.joinRoom(code, name);
+            if (!res.ok) {
+              showToast(res.error || '参加に失敗しました');
+              return;
+            }
+            if (publicRoomsOverlay) publicRoomsOverlay.classList.remove('active');
+            versusMenuOverlay.classList.remove('active');
+            renderLobby(versus.meta, versus.players);
+            versusLobbyOverlay.classList.add('active');
+            showToast(`公開ルーム #${res.roomId} に参加しました！`);
+          });
+        });
+      }
+
+      if (btnOpenPublicRooms) {
+        btnOpenPublicRooms.addEventListener('click', () => {
+          if (publicRoomsOverlay) publicRoomsOverlay.classList.add('active');
+          loadAndRenderPublicRooms();
+        });
+      }
+      if (btnRefreshPublicRooms) btnRefreshPublicRooms.addEventListener('click', () => loadAndRenderPublicRooms());
+      if (btnClosePublicRooms) btnClosePublicRooms.addEventListener('click', () => { if (publicRoomsOverlay) publicRoomsOverlay.classList.remove('active'); });
+      if (btnQuickMatch) {
+        btnQuickMatch.addEventListener('click', async () => {
+          const name = vsNameInput.value.trim() || 'PLAYER';
+          vsMenuStatus.className = 'status-msg';
+          vsMenuStatus.style.color = '#00f0ff';
+          vsMenuStatus.textContent = '公開ルームを検索中...';
+          const res = await versus.quickMatch(name);
+          if (!res.ok) {
+            vsMenuStatus.className = 'status-msg err';
+            vsMenuStatus.textContent = res.error;
+            return;
+          }
+          vsMenuStatus.textContent = '';
+          versusMenuOverlay.classList.remove('active');
+          renderLobby(versus.meta, versus.players);
+          versusLobbyOverlay.classList.add('active');
+          showToast(res.created ? `🌐 新しい公開ルーム #${res.roomId} を作成しました！` : `⚡ 公開ルーム #${res.roomId} に即参加しました！`);
+        });
+      }
+
+      if (lobbyHotPotato) lobbyHotPotato.addEventListener('change', () => versus.updateHostSettings({ hotPotato: lobbyHotPotato.checked }));
+      if (lobbyVipMode) lobbyVipMode.addEventListener('change', () => versus.updateHostSettings({ vipMode: lobbyVipMode.checked }));
+      if (lobbyInfectionMode) lobbyInfectionMode.addEventListener('change', () => versus.updateHostSettings({ infectionMode: lobbyInfectionMode.checked }));
+      if (lobbyMysteryMutator) lobbyMysteryMutator.addEventListener('change', () => versus.updateHostSettings({ mysteryMutator: lobbyMysteryMutator.checked }));
+      if (btnWatchReplay) {
+        btnWatchReplay.addEventListener('click', () => {
+          versusResultOverlay.classList.remove('active');
+          game.startKillcamReplay(() => {
+            versusResultOverlay.classList.add('active');
+          });
+        });
+      }
+      if (btnSkipReplay) {
+        btnSkipReplay.addEventListener('click', () => {
+          game.stopKillcamReplay(true);
+        });
+      }
       if (lobbyBossRaid) {
         lobbyBossRaid.addEventListener('change', () => {
           versus.updateHostSettings({ bossRaid: lobbyBossRaid.checked });
@@ -15043,7 +17495,7 @@
         standard: {
           label: '⚔ スタンダード',
           patch: {
-            matchFormat: 'normal', bossRaid: false, teamMode: false, stockMode: false,
+            matchFormat: 'normal', bossRaid: false, teamMode: false, vipMode: false, infectionMode: false, hotPotato: false, mysteryMutator: false, stockMode: false,
             alwaysHit: false, arenaStage: 'standard', shrinkArena: false, overloadMode: false,
             dashEnabled: true, itemsEnabled: true, itemSpawnRate: 'normal', specDropEnabled: true,
             physInitSpeed: 1, physAccel: 1, physParryRange: 1, physCooldown: 1
@@ -15052,7 +17504,7 @@
         chaos: {
           label: '🌀 パーティカオス',
           patch: {
-            matchFormat: 'normal', bossRaid: false, teamMode: false, stockMode: false,
+            matchFormat: 'normal', bossRaid: false, teamMode: false, vipMode: false, infectionMode: false, hotPotato: true, mysteryMutator: true, stockMode: false,
             alwaysHit: true, arenaStage: 'random', shrinkArena: true, overloadMode: true,
             dashEnabled: true, itemsEnabled: true, itemSpawnRate: 'high', specDropEnabled: true,
             physInitSpeed: 1, physAccel: 1.25, physParryRange: 1, physCooldown: 1
@@ -15061,7 +17513,7 @@
         boss: {
           label: '👑 ボスレイド',
           patch: {
-            matchFormat: 'normal', bossRaid: true, bossSelect: 'random', teamMode: false, stockMode: false,
+            matchFormat: 'normal', bossRaid: true, bossSelect: 'random', teamMode: false, vipMode: false, infectionMode: false, hotPotato: false, mysteryMutator: false, stockMode: false,
             alwaysHit: false, arenaStage: 'standard', shrinkArena: false, overloadMode: false,
             dashEnabled: true, itemsEnabled: true, itemSpawnRate: 'normal', specDropEnabled: true,
             physInitSpeed: 1, physAccel: 1, physParryRange: 1, physCooldown: 1
@@ -15070,7 +17522,7 @@
         highspeed: {
           label: '⚡ ハイスピード',
           patch: {
-            matchFormat: 'normal', bossRaid: false, teamMode: false, stockMode: false,
+            matchFormat: 'normal', bossRaid: false, teamMode: false, vipMode: false, infectionMode: false, hotPotato: false, mysteryMutator: false, stockMode: false,
             alwaysHit: false, arenaStage: 'standard', shrinkArena: false, overloadMode: false,
             dashEnabled: true, itemsEnabled: false, itemSpawnRate: 'normal', specDropEnabled: false,
             physInitSpeed: 1.5, physAccel: 1.5, physParryRange: 1, physCooldown: 0.75
