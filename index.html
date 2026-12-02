@@ -1929,7 +1929,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.8.0</div>
+  <div id="appVersionBadge" class="font-cyber">v2.9.0</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -2213,6 +2213,13 @@
           </select>
         </div>
         <div class="vs-setting-row">
+          <span>常時当たり判定 (流れ弾モード)</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="lobbyAlwaysHit" />
+            <span id="lobbyAlwaysHitLabel">OFF（ターゲットのみ）</span>
+          </label>
+        </div>
+        <div class="vs-setting-row">
           <span>アイテム (出現設定)</span>
           <label class="vs-toggle">
             <input type="checkbox" id="lobbyItemsEnabled" checked />
@@ -2448,7 +2455,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.8.0';
+    const APP_VERSION = 'v2.9.0';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -3030,6 +3037,7 @@
           fillBots: true,
           stockMode: false,
           stockCount: 3,
+          alwaysHit: false,
           itemsEnabled: true,
           itemSpawnRate: 'normal',
           enabledItems: buildDefaultEnabledItems(true),
@@ -3232,7 +3240,7 @@
         this.refs = [];
       }
 
-      updateHostSettings({ maxPlayers, fillBots, stockMode, stockCount, itemsEnabled, itemSpawnRate, enabledItems }) {
+      updateHostSettings({ maxPlayers, fillBots, stockMode, stockCount, alwaysHit, itemsEnabled, itemSpawnRate, enabledItems }) {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const patch = {};
         if (typeof maxPlayers === 'number') {
@@ -3246,6 +3254,9 @@
         }
         if (typeof stockCount === 'number') {
           patch.stockCount = Math.max(3, Math.min(7, Math.floor(stockCount)));
+        }
+        if (typeof alwaysHit === 'boolean') {
+          patch.alwaysHit = alwaysHit;
         }
         if (typeof itemsEnabled === 'boolean') {
           patch.itemsEnabled = itemsEnabled;
@@ -5304,6 +5315,7 @@
         this.onVersusFinished = null;
         this.versusStockMode = false;
         this.versusStockCount = 1;
+        this.versusAlwaysHit = false;
         this.versusItemsEnabled = true;
         this.versusItemSpawnRate = 'normal';
         this.versusEnabledItemKeys = VERSUS_ITEM_KEYS.slice();
@@ -5806,6 +5818,7 @@
         this.versusStockCount = this.versusStockMode
           ? Math.max(3, Math.min(7, Math.floor(Number((meta && meta.stockCount) || 3))))
           : 1;
+        this.versusAlwaysHit = !!(meta && meta.alwaysHit);
         this.versusItemsEnabled = meta ? (meta.itemsEnabled !== false) : true;
         this.versusItemSpawnRate = (meta && meta.itemSpawnRate === 'high') ? 'high' : 'normal';
         const enabledMap = (meta && meta.enabledItems && typeof meta.enabledItems === 'object') ? meta.enabledItems : null;
@@ -5929,11 +5942,10 @@
         });
 
         this.bomb = null;
-        this.showBanner(
-          this.versusStockMode
-            ? `STOCK BATTLE (${this.versusStockCount} LIVES) // ${this.fighters.length}P!`
-            : `LAST ONE STANDING // ${this.fighters.length}P BATTLE!`
-        );
+        const baseBanner = this.versusStockMode
+          ? `STOCK BATTLE (${this.versusStockCount} LIVES) // ${this.fighters.length}P!`
+          : `LAST ONE STANDING // ${this.fighters.length}P BATTLE!`;
+        this.showBanner(this.versusAlwaysHit ? `⚡ ALL-HIT // ${baseBanner}` : baseBanner);
         this.startCountdown();
         this.updateHUD();
 
@@ -5971,6 +5983,19 @@
       getFighterJustRadius(f) {
         if (!f) return 48;
         return f.justRadius * (f.wideParryTimer > 0 ? 1.4 : 1.0);
+      }
+
+      isAlwaysHitActive() {
+        return this.mode === 'versus' && !!this.versusAlwaysHit;
+      }
+
+      canBombThreatenFighter(b, f) {
+        if (!b || !f || !f.alive) return false;
+        if (b.targetId === f.id) return true;
+        if (!this.isAlwaysHitActive()) return false;
+        // 自分が弾いた直後(0.28秒間)は自爆・二重パリィを防止
+        if (b.lastHitterId === f.id && (b.hitGraceTimer || 0) > 0) return false;
+        return true;
       }
 
       getTimingOffsetSec() {
@@ -6050,6 +6075,8 @@
           vy: Math.round(b.vy),
           speed: Math.round(b.speed),
           targetId: b.targetId || '',
+          lastHitterId: b.lastHitterId || '',
+          grace: b.hitGraceTimer > 0,
           hitCount: b.hitCount || 0,
           fdArmed: !!b.fakeDropArmed,
           fdTimer: Math.round((b.fakeDropTimer || 0) * 100) / 100,
@@ -6241,6 +6268,8 @@
               speed: sb.speed,
               radius: 15,
               targetId: sb.targetId,
+              lastHitterId: sb.lastHitterId || null,
+              hitGraceTimer: sb.grace ? 0.2 : 0,
               hitCount: sbHit,
               fakeDropArmed: !!sb.fdArmed,
               fakeDropTimer: Math.max(0, Number(sb.fdTimer || 0) - leadSec),
@@ -6275,6 +6304,8 @@
           cur.vy = pvy;
           cur.speed = sb.speed;
           cur.targetId = sb.targetId;
+          cur.lastHitterId = sb.lastHitterId || null;
+          cur.hitGraceTimer = sb.grace ? 0.2 : 0;
           cur.hitCount = sbHit;
           cur.fakeDropArmed = !!sb.fdArmed;
           cur.fakeDropTimer = Math.max(0, Number(sb.fdTimer || 0) - leadSec);
@@ -6813,6 +6844,7 @@
           radius: 15,
           targetId: target ? target.id : null,
           lastHitterId: null,
+          hitGraceTimer: 0,
           hitCount: 0,
           fakeDropArmed: false,
           fakeDropTimer: 0,
@@ -6847,6 +6879,7 @@
           radius: 15,
           targetId: target.id,
           lastHitterId: null,
+          hitGraceTimer: 0,
           hitCount: 0,
           fakeDropArmed: false,
           fakeDropTimer: 0,
@@ -6896,7 +6929,7 @@
           const aim = this.getPlayerAimDir();
           const pRad = this.getFighterParryRadius(this.player);
           const jRad = this.getFighterJustRadius(this.player);
-          const bombs = this.getActiveBombs().filter(b => b.targetId === this.player.id);
+          const bombs = this.getActiveBombs().filter(b => this.canBombThreatenFighter(b, this.player));
           let hitBomb = null;
           let bestDist = Infinity;
           for (const b of bombs) {
@@ -6996,7 +7029,7 @@
         let chosenDist = Infinity;
 
         for (const b of bombs) {
-          if (b.targetId !== fighter.id) continue;
+          if (!this.canBombThreatenFighter(b, fighter)) continue;
           const rawDist = Math.hypot(b.x - fighter.x, b.y - fighter.y);
           const evalDist = fighter.isPlayer ? this.getEvaluatedBombDist(fighter, b) : rawDist;
           const baseRange = pRad + b.radius;
@@ -7089,6 +7122,7 @@
 
         b.targetId = nextTarget ? nextTarget.id : fighter.id;
         b.lastHitterId = fighter.id;
+        b.hitGraceTimer = 0.28;
         b.hitCount = (b.hitCount || 0) + 1;
         b.fakeDropTimer = 0;
         b.fakeDropArmed = false;
@@ -7260,7 +7294,7 @@
         return Math.atan2(this.mouse.y - this.player.y, this.mouse.x - this.player.x);
       }
 
-      killFighter(victim) {
+      killFighter(victim, hitBomb = null) {
         if (!victim || !victim.alive) return;
 
         // チュートリアル中は被弾してもゲームオーバーにせず優しく再挑戦
@@ -7284,7 +7318,7 @@
           victim.lives = (victim.lives || 1) - 1;
           victim.cooldown = 0;
           victim.invulnTimer = 1.6;
-          const killerBomb = (this.extraBomb && this.extraBomb.targetId === victim.id) ? this.extraBomb : this.bomb;
+          const killerBomb = hitBomb || ((this.extraBomb && this.extraBomb.targetId === victim.id) ? this.extraBomb : this.bomb);
           this.extraBomb = null;
           if (killerBomb && killerBomb.lastHitterId && killerBomb.lastHitterId !== victim.id) {
             const killer = this.fighters.find(f => f.id === killerBomb.lastHitterId);
@@ -7337,7 +7371,7 @@
           this.versusElimOrder.push(victim.id);
           victim.elimOrder = this.versusElimOrder.length;
           // 誰かがK.O.されたら DOUBLE BOMB の2個目ボムを消滅させる
-          const killerBomb = (this.extraBomb && this.extraBomb.targetId === victim.id) ? this.extraBomb : this.bomb;
+          const killerBomb = hitBomb || ((this.extraBomb && this.extraBomb.targetId === victim.id) ? this.extraBomb : this.bomb);
           this.extraBomb = null;
 
           // K.O.加算（最後にボムを弾いた相手）
@@ -7754,6 +7788,7 @@
             }
             const cSpeedMult = (b.fakeDropTimer > 0) ? 0.1 : 1.0;
             if (b.fakeDropTimer > 0) b.fakeDropTimer = Math.max(0, b.fakeDropTimer - dt);
+            if (b.hitGraceTimer > 0) b.hitGraceTimer = Math.max(0, b.hitGraceTimer - dt);
             b.x += (b.vx || 0) * cSpeedMult * dt;
             b.y += (b.vy || 0) * cSpeedMult * dt;
             const bm = b.radius + 8;
@@ -8049,10 +8084,10 @@
         const cpuBombs = this.getActiveBombs();
         let activeB = null;
         if (cpuBombs.length > 0) {
-          const targeted = cpuBombs.filter(b => b.targetId === cpu.id);
-          if (targeted.length > 0) {
-            targeted.sort((a, c) => Math.hypot(a.x - cpu.x, a.y - cpu.y) - Math.hypot(c.x - cpu.x, c.y - cpu.y));
-            activeB = targeted[0];
+          const threats = cpuBombs.filter(b => this.canBombThreatenFighter(b, cpu));
+          if (threats.length > 0) {
+            threats.sort((a, c) => Math.hypot(a.x - cpu.x, a.y - cpu.y) - Math.hypot(c.x - cpu.x, c.y - cpu.y));
+            activeB = threats[0];
           } else {
             activeB = cpuBombs[0];
           }
@@ -8062,7 +8097,7 @@
           const dx = activeB.x - cpu.x;
           const dy = activeB.y - cpu.y;
           const dist = Math.hypot(dx, dy) || 1;
-          const isTargeted = activeB.targetId === cpu.id;
+          const isTargeted = this.canBombThreatenFighter(activeB, cpu);
           const cpuPRad = this.getFighterParryRadius(cpu);
           const cpuJRad = this.getFighterJustRadius(cpu);
 
@@ -8454,11 +8489,15 @@
         const maxTrail = Math.min(trailCap, Math.max(4, Math.floor(trailCap * 0.5) + Math.floor(b.speed / 65)));
         while (b.trail.length > maxTrail) b.trail.shift();
 
+        if (b.hitGraceTimer > 0) {
+          b.hitGraceTimer = Math.max(0, b.hitGraceTimer - dt);
+        }
+
         // ローカル自機向け 判定タイミング(+ms)入力遅れ救済猶予
         if (this.localPendingKo && this.localPendingKo.bomb === b) {
           const lko = this.localPendingKo;
           const victim = this.player;
-          if (!victim || !victim.alive || b.targetId !== victim.id) {
+          if (!victim || !victim.alive || (!this.isAlwaysHitActive() && b.targetId !== victim.id)) {
             this.localPendingKo = null;
           } else {
             lko.timer -= dt;
@@ -8466,7 +8505,7 @@
             b.y = victim.y;
             if (lko.timer <= 0) {
               this.localPendingKo = null;
-              this.killFighter(victim);
+              this.killFighter(victim, b);
             }
           }
           this.updateHUD();
@@ -8477,7 +8516,7 @@
         if (this.versusPendingKo && this.versusPendingKo.bomb === b) {
           const pko = this.versusPendingKo;
           const victim = this.fighters.find(f => f.id === pko.fighterId && f.alive);
-          if (!victim || b.targetId !== pko.fighterId) {
+          if (!victim || (!this.isAlwaysHitActive() && b.targetId !== pko.fighterId)) {
             this.versusPendingKo = null;
           } else {
             pko.timer -= dt;
@@ -8485,47 +8524,52 @@
             b.y = victim.y;
             if (pko.timer <= 0) {
               this.versusPendingKo = null;
-              this.killFighter(victim);
+              this.killFighter(victim, b);
             }
           }
           this.updateHUD();
           return;
         }
 
-        // 直撃判定
-        if (target && target.alive && !(target.invulnTimer > 0)) {
-          const dist = Math.hypot(b.x - target.x, b.y - target.y);
-          if (dist <= b.radius + target.radius - 3) {
+        // 直撃判定（常時当たり判定モードでは狙われていないプレイヤーにも当たり判定を適用）
+        const hitCandidates = this.isAlwaysHitActive()
+          ? this.fighters.filter(f => f.alive && !(f.invulnTimer > 0) && this.canBombThreatenFighter(b, f))
+          : (target && target.alive && !(target.invulnTimer > 0) ? [target] : []);
+
+        for (const victim of hitCandidates) {
+          const dist = Math.hypot(b.x - victim.x, b.y - victim.y);
+          if (dist <= b.radius + victim.radius - 3) {
             // BARRIER 効果中は1回だけ直撃を防いで自動パリィ！
-            if (target.barrierTimer > 0) {
-              target.barrierTimer = 0;
+            if (victim.barrierTimer > 0) {
+              victim.barrierTimer = 0;
               this.sfx.playBarrierBreak();
               this.shakePower = 20;
               this.flashAlpha = 0.30;
               this.flashColor = '#22d3ee';
-              this.shockwaves.push({ x: target.x, y: target.y, radius: 20, maxRadius: 235, alpha: 1, color: '#22d3ee' });
-              this.shockwaves.push({ x: target.x, y: target.y, radius: 12, maxRadius: 155, alpha: 0.95, color: '#ffffff' });
-              this.spawnParticles(target.x, target.y, 38, '#22d3ee', 480);
-              this.spawnParticles(target.x, target.y, 18, '#ffffff', 360);
-              this.addFloatingText(target.x, target.y - 42, 'BARRIER GUARD!!', '#22d3ee', 24);
-              this.triggerItemCutin('barrier', target.name, target.color, 'AUTO PARRY GUARD!!');
+              this.shockwaves.push({ x: victim.x, y: victim.y, radius: 20, maxRadius: 235, alpha: 1, color: '#22d3ee' });
+              this.shockwaves.push({ x: victim.x, y: victim.y, radius: 12, maxRadius: 155, alpha: 0.95, color: '#ffffff' });
+              this.spawnParticles(victim.x, victim.y, 38, '#22d3ee', 480);
+              this.spawnParticles(victim.x, victim.y, 18, '#ffffff', 360);
+              this.addFloatingText(victim.x, victim.y - 42, 'BARRIER GUARD!!', '#22d3ee', 24);
+              this.triggerItemCutin('barrier', victim.name, victim.color, 'AUTO PARRY GUARD!!');
               if (this.mode === 'versus' && this.versusRole === 'host') {
-                this.emitVersusEvent({ type: 'barrier_save', actorId: target.id, actorName: target.name, actorColor: target.color, x: target.x, y: target.y });
+                this.emitVersusEvent({ type: 'barrier_save', actorId: victim.id, actorName: victim.name, actorColor: victim.color, x: victim.x, y: victim.y });
               }
-              this.executeParry(target, false, b);
+              this.executeParry(victim, false, b);
               return;
             }
             // 自機で＋側オフセット(遅れ補正)が設定されている場合、その秒数分だけ直撃を猶予してパリィ入力を待つ
-            const offsetSec = target.isPlayer ? this.getTimingOffsetSec() : 0;
-            if (target.isPlayer && offsetSec > 0.005 && target.cooldown <= 0 && !(this.tutorial && this.tutorial.active)) {
+            const offsetSec = victim.isPlayer ? this.getTimingOffsetSec() : 0;
+            if (victim.isPlayer && offsetSec > 0.005 && victim.cooldown <= 0 && !(this.tutorial && this.tutorial.active)) {
               this.localPendingKo = { bomb: b, timer: Math.min(0.18, offsetSec) };
-            } else if (this.mode === 'versus' && this.versusRole === 'host' && !target.isPlayer && target.isHuman) {
+            } else if (this.mode === 'versus' && this.versusRole === 'host' && !victim.isPlayer && victim.isHuman) {
               // ジャストパリィ等のギリギリ入力がFirebase経由で届くまで260ms猶予を持つ
-              this.versusPendingKo = { fighterId: target.id, bomb: b, timer: 0.26 };
+              this.versusPendingKo = { fighterId: victim.id, bomb: b, timer: 0.26 };
               this.broadcastVersusState(true);
             } else {
-              this.killFighter(target);
+              this.killFighter(victim, b);
             }
+            break;
           }
         }
 
@@ -9237,6 +9281,8 @@
         for (const b of activeBombs) {
           if (b.targetId === f.id) {
             isTargeted = true;
+          }
+          if (this.canBombThreatenFighter(b, f)) {
             const d = Math.hypot(b.x - f.x, b.y - f.y);
             if (d <= pRad + b.radius) inParryRange = true;
             if (d <= jRad + b.radius) inJustRange = true;
@@ -9736,6 +9782,20 @@
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
         ctx.fill();
+
+        // 常時当たり判定モード：誰でも被弾する危険オーラリング
+        if (this.isAlwaysHitActive() && !isStealth) {
+          ctx.save();
+          ctx.globalAlpha = 0.72;
+          ctx.strokeStyle = '#ff2a55';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius + 5 + Math.sin(this.bgTime * 22) * 1.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
 
         // 白熱コア
         ctx.fillStyle = '#ffffff';
@@ -10539,6 +10599,8 @@
       const lobbyStockModeLabel = document.getElementById('lobbyStockModeLabel');
       const lobbyStockCountRow = document.getElementById('lobbyStockCountRow');
       const lobbyStockCount = document.getElementById('lobbyStockCount');
+      const lobbyAlwaysHit = document.getElementById('lobbyAlwaysHit');
+      const lobbyAlwaysHitLabel = document.getElementById('lobbyAlwaysHitLabel');
       const lobbyItemsEnabled = document.getElementById('lobbyItemsEnabled');
       const lobbyItemsLabel = document.getElementById('lobbyItemsLabel');
       const lobbyItemRateRow = document.getElementById('lobbyItemRateRow');
@@ -10613,6 +10675,7 @@
         const fillBots = !!meta.fillBots;
         const stockOn = !!meta.stockMode;
         const stockCnt = Math.max(3, Math.min(7, Math.floor(Number(meta.stockCount || 3))));
+        const alwaysHitOn = !!meta.alwaysHit;
         const itemsOn = meta.itemsEnabled !== false;
         const itemRate = meta.itemSpawnRate === 'high' ? 'high' : 'normal';
         const itemRateLabel = itemRate === 'high' ? '多め' : '普通';
@@ -10633,6 +10696,8 @@
           if (lobbyStockModeLabel) lobbyStockModeLabel.textContent = stockOn ? `ON（残機 ${stockCnt}機）` : 'OFF（1発K.O.）';
           if (lobbyStockCountRow) lobbyStockCountRow.style.display = stockOn ? 'flex' : 'none';
           if (lobbyStockCount) lobbyStockCount.value = String(stockCnt);
+          if (lobbyAlwaysHit) lobbyAlwaysHit.checked = alwaysHitOn;
+          if (lobbyAlwaysHitLabel) lobbyAlwaysHitLabel.textContent = alwaysHitOn ? 'ON（流れ弾でも被弾！）' : 'OFF（ターゲットのみ）';
           lobbyItemsEnabled.checked = itemsOn;
           lobbyItemsLabel.textContent = itemsOn
             ? `ON（${enabledKeys.length} / ${VERSUS_ITEM_KEYS.length}種）`
@@ -10657,7 +10722,7 @@
           const itemSummary = activeItemCount > 0
             ? `ON (${activeItemCount}種 / 出現率:${itemRateLabel})`
             : 'OFF';
-          const ruleSummary = stockOn ? `残機制 (${stockCnt}機)` : '1発K.O.';
+          const ruleSummary = (stockOn ? `残機制 (${stockCnt}機)` : '1発K.O.') + (alwaysHitOn ? '・常時被弾' : '');
           lobbyClientSettingsInfo.innerHTML =
             `最大人数: <strong>${maxP}人</strong> ／ ルール: <strong>${ruleSummary}</strong> ／ BOT埋め: <strong>${fillBots ? 'ON' : 'OFF'}</strong> ／ アイテム: <strong>${itemSummary}</strong> — ホストの試合開始を待機中...`;
         }
@@ -10912,6 +10977,11 @@
       if (lobbyStockCount) {
         lobbyStockCount.addEventListener('change', () => {
           versus.updateHostSettings({ stockCount: parseInt(lobbyStockCount.value, 10) });
+        });
+      }
+      if (lobbyAlwaysHit) {
+        lobbyAlwaysHit.addEventListener('change', () => {
+          versus.updateHostSettings({ alwaysHit: lobbyAlwaysHit.checked });
         });
       }
       lobbyItemsEnabled.addEventListener('change', () => {
