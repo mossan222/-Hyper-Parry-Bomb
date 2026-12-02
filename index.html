@@ -1554,7 +1554,7 @@
     /* チーム戦：スマホ用 PASS サブボタン ＆ 連携コールバー */
     #passTouchBtn {
       position: fixed;
-      right: 146px;
+      right: 152px;
       bottom: 34px;
       width: 72px;
       height: 72px;
@@ -1648,7 +1648,7 @@
       #passTouchBtn {
         width: 62px;
         height: 62px;
-        right: calc(116px + env(safe-area-inset-right, 0px));
+        right: calc(122px + env(safe-area-inset-right, 0px));
         bottom: calc(20px + env(safe-area-inset-bottom, 0px));
         font-size: 11px;
       }
@@ -1915,33 +1915,6 @@
     #infectionHudBar.active {
       display: inline-flex;
     }
-    #feintTouchBtn {
-      position: fixed;
-      right: 104px;
-      bottom: 148px;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, rgba(148, 163, 184, 0.45), rgba(51, 65, 85, 0.25));
-      border: 2px solid #cbd5e1;
-      color: #fff;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 10px;
-      font-weight: 900;
-      pointer-events: auto;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      touch-action: none;
-    }
-    #feintTouchBtn.active {
-      display: flex;
-    }
-    #feintTouchBtn.cooldown {
-      opacity: 0.45;
-      border-color: #64748b;
-    }
     #replayControlsBar {
       position: fixed;
       top: calc(14px + env(safe-area-inset-top, 0px));
@@ -1962,13 +1935,6 @@
       display: inline-flex;
     }
     @media (max-width: 960px), (max-height: 540px) {
-      #feintTouchBtn {
-        width: 48px;
-        height: 48px;
-        right: calc(86px + env(safe-area-inset-right, 0px));
-        bottom: calc(114px + env(safe-area-inset-bottom, 0px));
-        font-size: 9px;
-      }
       #mutatorHudBar { top: calc(64px + env(safe-area-inset-top, 0px)); }
     }
 
@@ -2046,8 +2012,8 @@
     /* 緊急ダッシュ：スマホ用 DASH ボタン */
     #dashTouchBtn {
       position: fixed;
-      right: 26px;
-      bottom: 148px;
+      right: 32px;
+      bottom: 156px;
       width: 66px;
       height: 66px;
       border-radius: 50%;
@@ -2110,12 +2076,43 @@
       }
       .boss-hp-head { font-size: 9.5px; }
       .boss-hp-track { height: 8px; }
+      #parryTouchBtn {
+        width: 90px;
+        height: 90px;
+        right: calc(18px + env(safe-area-inset-right, 0px));
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        font-size: 14px;
+      }
       #dashTouchBtn {
-        width: 56px;
-        height: 56px;
-        right: calc(20px + env(safe-area-inset-right, 0px));
-        bottom: calc(114px + env(safe-area-inset-bottom, 0px));
+        width: 58px;
+        height: 58px;
+        right: calc(28px + env(safe-area-inset-right, 0px));
+        bottom: calc(118px + env(safe-area-inset-bottom, 0px));
         font-size: 10px;
+      }
+    }
+
+    @media (max-width: 600px) and (orientation: portrait) {
+      #parryTouchBtn {
+        width: 96px;
+        height: 96px;
+        right: calc(16px + env(safe-area-inset-right, 0px));
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        font-size: 15px;
+      }
+      #dashTouchBtn {
+        width: 58px;
+        height: 58px;
+        right: calc(28px + env(safe-area-inset-right, 0px));
+        bottom: calc(130px + env(safe-area-inset-bottom, 0px));
+        font-size: 10px;
+      }
+      #passTouchBtn {
+        width: 62px;
+        height: 62px;
+        right: calc(126px + env(safe-area-inset-right, 0px));
+        bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+        font-size: 11px;
       }
     }
 
@@ -2436,6 +2433,97 @@
       color: var(--text-sub);
       margin-bottom: 10px;
       line-height: 1.45;
+    }
+
+    /* キー設定（KEY BINDINGS）UI */
+    .keybind-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 480px) {
+      .keybind-grid { grid-template-columns: 1fr; }
+    }
+    .keybind-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: rgba(10, 18, 36, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      font-weight: 700;
+      color: #dbeafe;
+    }
+    .keybind-btn {
+      min-width: 72px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(0, 240, 255, 0.14);
+      border: 1.5px solid rgba(0, 240, 255, 0.55);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+      text-align: center;
+    }
+    .keybind-btn:hover {
+      background: rgba(0, 240, 255, 0.28);
+    }
+    .keybind-btn.listening {
+      background: rgba(255, 215, 0, 0.28);
+      border-color: #ffea00;
+      color: #ffea00;
+      animation: newRecordPulse 0.9s ease-in-out infinite;
+    }
+
+    /* チュートリアルコース選択モーダル */
+    #tutorialMenuOverlay {
+      z-index: 64;
+    }
+    .tut-course-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 12px;
+      text-align: left;
+    }
+    @media (max-width: 500px) {
+      .tut-course-grid { grid-template-columns: 1fr; }
+    }
+    .tut-course-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(12, 20, 42, 0.88);
+      border: 1.5px solid rgba(0, 240, 255, 0.3);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tut-course-card:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.12);
+      transform: translateY(-1px);
+    }
+    .tut-course-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+    .tut-course-desc {
+      font-size: 11px;
+      color: var(--text-sub);
+      line-height: 1.4;
+      margin-bottom: 5px;
+    }
+    .tut-course-keys {
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffea00;
     }
 
     /* 音ゲー風 判定タイミング調整・キャリブレーションUI */
@@ -2788,10 +2876,6 @@
   <!-- スマホ・タッチ端末用UI -->
   <div id="touchControls">
     <div id="touchHint">LEFT SIDE: DRAG TO MOVE</div>
-    <button id="feintTouchBtn" type="button">
-      <span>FEINT</span>
-      <span style="font-size:8px; opacity:0.85;">フェイント</span>
-    </button>
     <button id="dashTouchBtn" type="button">
       <span>DASH</span>
       <span id="dashTouchSub" style="font-size:9px; opacity:0.85;">回避</span>
@@ -2851,7 +2935,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.0.0</div>
+  <div id="appVersionBadge" class="font-cyber">v5.1.0</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -2924,7 +3008,7 @@
         </div>
       </div>
 
-      <div class="controls-info">
+      <div class="controls-info" id="titleControlsInfo">
         <div><strong>[移動]</strong> WASD / 矢印キー（スマホ: 画面左側ドラッグ）</div>
         <div><strong>[パリィ / スキル / ダッシュ]</strong> 左クリック・Space: パリィ ／ 右クリック・Shift: パス・ボススキル ／ E・C: 緊急ダッシュ ／ 1〜3・Q: コール</div>
         <div><strong>[ショートカット]</strong> <strong>Eキー</strong>: スタート ／ <strong>Rキー</strong>: リトライ ／ <strong>Fキー</strong>: 全画面切替</div>
@@ -3760,7 +3844,28 @@
         </div>
       </div>
 
+      <!-- キー設定（PCキーボードカスタム） -->
+      <div class="vs-section" style="margin-bottom: 12px; border-color: rgba(0, 240, 255, 0.35);">
+        <div class="vs-section-label font-cyber">
+          <span>⌨ キー設定 (KEY BINDINGS)</span>
+          <button type="button" class="vs-mini-btn font-cyber" id="btnResetKeybinds">↺ 初期設定に戻す</button>
+        </div>
+        <div class="timing-desc" style="margin-bottom:6px;">変更したいボタンをクリックして、割り当てたいキーを押してください（ESCでキャンセル）。</div>
+        <div class="keybind-grid" id="keybindGrid"></div>
+      </div>
+
       <button type="button" class="btn btn-primary font-cyber" id="btnCloseGfx">閉じる</button>
+    </div>
+  </div>
+
+  <!-- チュートリアル コース選択モーダル -->
+  <div id="tutorialMenuOverlay" class="overlay">
+    <div class="panel" style="max-width: 600px;">
+      <div class="mode-badge font-cyber" style="background: rgba(0,240,255,0.2); color: #00f0ff; margin-bottom: 4px;">INTERACTIVE TUTORIALS</div>
+      <h2 class="game-title font-cyber" style="font-size: 24px; margin-bottom: 4px;">📖 チュートリアル選択</h2>
+      <div class="game-subtitle" style="margin-bottom: 6px;">学びたい機能を選んで実戦練習しよう（設定中のキーが表示されます）</div>
+      <div class="tut-course-grid" id="tutCourseGrid"></div>
+      <button type="button" class="btn btn-secondary font-cyber" id="btnCloseTutMenu">閉じる</button>
     </div>
   </div>
 
@@ -3792,7 +3897,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.0.0';
+    const APP_VERSION = 'v5.1.0';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -4067,7 +4172,8 @@
         window.addEventListener('keydown', (e) => {
           const tag = document.activeElement ? document.activeElement.tagName : '';
           if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-          if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (typeof keybinds !== 'undefined' && keybinds.isCapturing) return;
+          if ((typeof keybinds !== 'undefined' ? keybinds.matches('fullscreen', e.code) : e.code === 'KeyF') && !e.ctrlKey && !e.metaKey && !e.altKey) {
             e.preventDefault();
             this.toggle();
             return;
@@ -4375,7 +4481,6 @@
         this.lastCallId = '';
         this.localDashSeq = 0;
         this.localBossSkillSeq = 0;
-        this.localFeintSeq = 0;
         this.lastWinnerId = '';
 
         // UI / Engine へのコールバック
@@ -5412,7 +5517,6 @@
         const hasCall = !!(extra && extra.callId);
         const hasDash = !!(extra && extra.dash);
         const hasBossSkill = !!(extra && extra.bossSkill);
-        const hasFeint = !!(extra && extra.feint);
         if (forceParry) {
           this.localParrySeq++;
           this.lastParryHit = !!(extra && extra.parryHit);
@@ -5423,8 +5527,6 @@
           this.localDashSeq++;
         } else if (hasBossSkill) {
           this.localBossSkillSeq++;
-        } else if (hasFeint) {
-          this.localFeintSeq++;
         } else if (hasCall) {
           this.localCallSeq++;
           this.lastCallId = String(extra.callId);
@@ -5457,7 +5559,6 @@
           callId: this.lastCallId || '',
           dashSeq: this.localDashSeq,
           bossSkillSeq: this.localBossSkillSeq,
-          feintSeq: this.localFeintSeq,
           ts: this.net.getServerTime()
         };
         if (rX !== null) {
@@ -5465,7 +5566,7 @@
           payload.y = rY;
         }
 
-        if (this.inputInFlight && (forceParry || hasCall || hasDash || hasBossSkill || hasFeint)) {
+        if (this.inputInFlight && (forceParry || hasCall || hasDash || hasBossSkill)) {
           // 進行中パケットがあってもパリィ入力は最新を予約して完了直後に即送出
           this.pendingInput = payload;
           return;
@@ -7319,6 +7420,132 @@
 
     /**
      * =========================================================================
+     * KeyBindingsManager: キーコンフィグ管理（localStorage保存・動的表示対応）
+     * =========================================================================
+     */
+    const DEFAULT_KEYBINDS = {
+      moveUp:     'KeyW',
+      moveDown:   'KeyS',
+      moveLeft:   'KeyA',
+      moveRight:  'KeyD',
+      parry:      'Space',
+      passSkill:  'ShiftLeft',
+      dash:       'KeyE',
+      call1:      'Digit1',
+      call2:      'Digit2',
+      call3:      'Digit3',
+      smartCall:  'KeyQ',
+      retry:      'KeyR',
+      fullscreen: 'KeyF'
+    };
+
+    const KEYBIND_LABELS = [
+      { id: 'moveUp',     label: '移動（上）' },
+      { id: 'moveDown',   label: '移動（下）' },
+      { id: 'moveLeft',   label: '移動（左）' },
+      { id: 'moveRight',  label: '移動（右）' },
+      { id: 'parry',      label: 'パリィ' },
+      { id: 'passSkill',  label: 'パス / ボススキル' },
+      { id: 'dash',       label: '緊急ダッシュ' },
+      { id: 'smartCall',  label: 'スマートコール' },
+      { id: 'call1',      label: 'コール1 / 観戦🔥' },
+      { id: 'call2',      label: 'コール2 / 観戦👏' },
+      { id: 'call3',      label: 'コール3 / 観戦😱' },
+      { id: 'retry',      label: 'リトライ' },
+      { id: 'fullscreen', label: '全画面切替' }
+    ];
+
+    function formatKeyCode(code) {
+      if (!code) return '---';
+      if (code === 'Space') return 'SPACE';
+      if (code === 'ShiftLeft' || code === 'ShiftRight') return 'SHIFT';
+      if (code === 'ControlLeft' || code === 'ControlRight') return 'CTRL';
+      if (code === 'AltLeft' || code === 'AltRight') return 'ALT';
+      if (code === 'ArrowUp') return '↑';
+      if (code === 'ArrowDown') return '↓';
+      if (code === 'ArrowLeft') return '←';
+      if (code === 'ArrowRight') return '→';
+      if (code === 'Enter') return 'ENTER';
+      if (code === 'Tab') return 'TAB';
+      if (code.startsWith('Key')) return code.slice(3);
+      if (code.startsWith('Digit')) return code.slice(5);
+      return code.toUpperCase();
+    }
+
+    class KeyBindingsManager {
+      constructor() {
+        this.storageKey = 'hyper_parry_bomb_keys_v1';
+        this.map = Object.assign({}, DEFAULT_KEYBINDS);
+        this.listeners = [];
+        this.isCapturing = false;
+        this.load();
+      }
+
+      load() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (const k of Object.keys(DEFAULT_KEYBINDS)) {
+              if (typeof parsed[k] === 'string' && parsed[k].length > 0) {
+                this.map[k] = parsed[k];
+              }
+            }
+          }
+        } catch {}
+      }
+
+      save() {
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(this.map));
+        } catch {}
+      }
+
+      set(action, code) {
+        if (!DEFAULT_KEYBINDS[action] || !code) return;
+        this.map[action] = code;
+        this.save();
+        this.notify();
+      }
+
+      reset() {
+        this.map = Object.assign({}, DEFAULT_KEYBINDS);
+        this.save();
+        this.notify();
+      }
+
+      get(action) {
+        return this.map[action] || DEFAULT_KEYBINDS[action];
+      }
+
+      label(action) {
+        return formatKeyCode(this.get(action));
+      }
+
+      matches(action, code) {
+        const bound = this.get(action);
+        if (code === bound) return true;
+        if ((bound === 'ShiftLeft' || bound === 'ShiftRight') && (code === 'ShiftLeft' || code === 'ShiftRight')) return true;
+        if (action === 'dash' && bound === 'KeyE' && code === 'KeyC') return true;
+        return false;
+      }
+
+      onChange(fn) {
+        if (typeof fn === 'function') this.listeners.push(fn);
+      }
+
+      notify() {
+        for (const fn of this.listeners) {
+          try { fn(this.map); } catch {}
+        }
+      }
+    }
+
+    const keybinds = new KeyBindingsManager();
+
+    /**
+     * =========================================================================
      * GameEngine: コア物理・AI・エフェクト・全画面アリーナ描画
      * =========================================================================
      */
@@ -7432,7 +7659,6 @@
         this.versusClientCallHandled = {};
         this.versusClientDashHandled = {};
         this.versusClientBossSkillHandled = {};
-        this.versusClientFeintHandled = {};
         this.versusHotPotato = false;
         this.versusVipMode = false;
         this.versusVipIds = [];
@@ -7441,6 +7667,8 @@
         this.versusMutators = [];
         this.replayFrames = [];
         this.replaySampleAccum = 0;
+        this.replayKoEffects = [];
+        this.replayTailTimer = 0;
         this.replay = { active: false, index: 0, accum: 0, onEnd: null };
         this.versusMatchFormat = 'normal';
         this.versusSeriesInfo = null;
@@ -7526,26 +7754,23 @@
         document.addEventListener('fullscreenchange', () => setTimeout(() => this.resize(), 60));
         document.addEventListener('webkitfullscreenchange', () => setTimeout(() => this.resize(), 60));
 
-        // キーボード
+        // キーボード（キーコンフィグ対応）
         window.addEventListener('keydown', (e) => {
+          if (keybinds.isCapturing) return;
           const tag = document.activeElement ? document.activeElement.tagName : '';
           if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
           this.keys[e.code] = true;
           if (this.state === 'playing') {
-            if (e.code === 'Space') {
+            if (keybinds.matches('parry', e.code)) {
               e.preventDefault();
               this.bgm.ensureStarted();
               this.triggerPlayerParry(false);
-            } else if ((e.code === 'KeyE' || e.code === 'KeyC') && !e.repeat && this.isDashEnabled()) {
+            } else if (keybinds.matches('dash', e.code) && !e.repeat && this.isDashEnabled()) {
               e.preventDefault();
               this.bgm.ensureStarted();
               this.triggerPlayerDash();
-            } else if ((e.code === 'KeyX' || e.code === 'ControlLeft' || e.code === 'ControlRight' || (e.code === 'KeyQ' && !this.isTeamBattle())) && !e.repeat && this.mode === 'versus') {
-              e.preventDefault();
-              this.bgm.ensureStarted();
-              this.triggerPlayerFeint();
-            } else if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && this.isTeamBattle()) {
+            } else if (keybinds.matches('passSkill', e.code) && (this.isTeamBattle() || this.isBossRaid())) {
               e.preventDefault();
               this.bgm.ensureStarted();
               if (this.player && this.player.isBoss) {
@@ -7554,14 +7779,14 @@
                 this.triggerPlayerParry(true);
               }
             } else if (!e.repeat && this.isSpectatingVersus()) {
-              if (e.code === 'Digit1') this.sendSpectatorReaction('🔥');
-              else if (e.code === 'Digit2') this.sendSpectatorReaction('👏');
-              else if (e.code === 'Digit3') this.sendSpectatorReaction('😱');
+              if (keybinds.matches('call1', e.code)) this.sendSpectatorReaction('🔥');
+              else if (keybinds.matches('call2', e.code)) this.sendSpectatorReaction('👏');
+              else if (keybinds.matches('call3', e.code)) this.sendSpectatorReaction('😱');
             } else if (this.isTeamBattle() && !e.repeat) {
-              if (e.code === 'Digit1') this.triggerQuickCall('nice');
-              else if (e.code === 'Digit2') this.triggerQuickCall('cover');
-              else if (e.code === 'Digit3') this.triggerQuickCall('pass');
-              else if (e.code === 'KeyQ') {
+              if (keybinds.matches('call1', e.code)) this.triggerQuickCall('nice');
+              else if (keybinds.matches('call2', e.code)) this.triggerQuickCall('cover');
+              else if (keybinds.matches('call3', e.code)) this.triggerQuickCall('pass');
+              else if (keybinds.matches('smartCall', e.code)) {
                 const smart = (this.player && (this.player.cooldown > 0 || (this.bomb && this.bomb.targetId === this.player.id))) ? 'cover' : 'pass';
                 this.triggerQuickCall(smart);
               }
@@ -7686,21 +7911,6 @@
             e.stopPropagation();
             this.bgm.ensureStarted();
             onPassOrSkill();
-          });
-        }
-
-        const feintBtn = document.getElementById('feintTouchBtn');
-        if (feintBtn) {
-          feintBtn.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            this.bgm.ensureStarted();
-            if (this.state === 'playing' && this.mode === 'versus') this.triggerPlayerFeint();
-          }, { passive: false });
-          feintBtn.addEventListener('mousedown', (e) => {
-            e.stopPropagation();
-            this.bgm.ensureStarted();
-            if (this.state === 'playing' && this.mode === 'versus') this.triggerPlayerFeint();
           });
         }
 
@@ -8125,8 +8335,6 @@
         if (iBar) iBar.classList.remove('active');
         const mBar = document.getElementById('mutatorHudBar');
         if (mBar) mBar.classList.remove('active');
-        const fBtn = document.getElementById('feintTouchBtn');
-        if (fBtn) fBtn.classList.remove('active');
         this.stopKillcamReplay(false);
         const sBar = document.getElementById('spectatorBar');
         if (sBar) sBar.classList.remove('active');
@@ -8153,9 +8361,10 @@
         this.versusClientCallHandled = {};
         this.versusClientDashHandled = {};
         this.versusClientBossSkillHandled = {};
-        this.versusClientFeintHandled = {};
         this.replayFrames = [];
         this.replaySampleAccum = 0;
+        this.replayKoEffects = [];
+        this.replayTailTimer = 0;
         this.stopKillcamReplay(false);
         if (this.versusMgr) {
           this.versusMgr.localParrySeq = 0;
@@ -8167,7 +8376,6 @@
           this.versusMgr.lastCallId = '';
           this.versusMgr.localDashSeq = 0;
           this.versusMgr.localBossSkillSeq = 0;
-          this.versusMgr.localFeintSeq = 0;
         }
         this.versusElimOrder = [];
         this.versusMatchEnded = false;
@@ -8422,8 +8630,6 @@
           const stObj = (this.versusMgr && this.versusMgr.roomStats && this.versusMgr.roomStats[r.id]) || null;
           f.isBounty = !!(stObj && Number(stObj.streak || 0) >= 2);
           f.bountyBonus = 0;
-          f.feintCooldown = 0;
-          f.feintFlash = 0;
           f.skin = r.skin || 'standard';
           f.parryFx = r.fx || 'neon';
           if (f.isBoss) {
@@ -8489,8 +8695,6 @@
           }
         }
         if (dBtn) dBtn.classList.toggle('active', this.isDashEnabled());
-        const fBtn = document.getElementById('feintTouchBtn');
-        if (fBtn) fBtn.classList.toggle('active', this.mode === 'versus');
         const iBar = document.getElementById('infectionHudBar');
         if (iBar) iBar.classList.toggle('active', this.versusInfectionMode);
         this.updateInfectionHud();
@@ -8548,11 +8752,11 @@
       }
 
       isBossRaid() {
-        return this.mode === 'versus' && !!this.versusBossRaid;
+        return (this.mode === 'versus' && !!this.versusBossRaid) || (this.mode === 'tutorial' && !!this.versusBossRaid);
       }
 
       isTeamBattle() {
-        return this.mode === 'versus' && (!!this.versusTeamMode || !!this.versusBossRaid || !!this.versusInfectionMode);
+        return (this.mode === 'versus' && (!!this.versusTeamMode || !!this.versusBossRaid || !!this.versusInfectionMode)) || (this.mode === 'tutorial' && (!!this.versusTeamMode || !!this.versusBossRaid));
       }
 
       hasMutator(id) {
@@ -8589,52 +8793,69 @@
         }
       }
 
-      triggerPlayerFeint() {
-        if (this.orientationPaused || this.countdownRemaining > 0 || this.wipeout.active) return;
-        if (this.mode !== 'versus' || !this.player || !this.player.alive) return;
-        if ((this.player.feintCooldown || 0) > 0 || this.player.cooldown > 0) return;
-
-        this.executeFighterFeint(this.player);
-        if (this.versusRole === 'client' && this.versusMgr) {
-          this.versusMgr.pushClientInput(
-            this.player._lastMx || 0, this.player._lastMy || 0, this.getPlayerAimDir(), false,
-            { x: this.player.x, y: this.player.y, vx: this.player.vx, vy: this.player.vy, feint: true }
-          );
+      pushReplayKoEffect(x, y, color, name, radius = 19) {
+        if (this.mode !== 'versus') return;
+        const shards = [];
+        for (let i = 0; i < 14; i++) {
+          const ang = (i / 14) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+          shards.push({
+            ang,
+            spd: 140 + Math.random() * 260,
+            size: 3 + Math.random() * 5,
+            col: i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? '#ff2a55' : (color || '#ff006e'))
+          });
         }
+        this.replayKoEffects.push({
+          x, y, color: color || '#ff2a55', name: String(name || 'K.O.'),
+          r: radius || 19, t: 0, maxT: 0.9, shards
+        });
+        this.replayTailTimer = Math.max(this.replayTailTimer || 0, 0.78);
       }
 
-      executeFighterFeint(f) {
-        if (!f || !f.alive || (f.feintCooldown || 0) > 0) return;
-        f.feintCooldown = 1.5;
-        f.feintFlash = 0.26;
-        this.sfx.playTargetSwitch();
-        this.shockwaves.push({ x: f.x, y: f.y, radius: 14, maxRadius: this.getFighterParryRadius(f) * 0.85, alpha: 0.72, color: '#e2e8f0' });
-        this.addFloatingText(f.x, f.y - 38, 'FEINT!', '#cbd5e1', 15);
-        if (this.mode === 'versus' && this.versusRole === 'host') {
-          this.emitVersusEvent({ type: 'feint', actorId: f.id, x: f.x, y: f.y });
-        }
-      }
+      recordReplayFrame(dt, allowDuringWipeout = false) {
+        if (this.mode !== 'versus' || this.state !== 'playing' || this.countdownRemaining > 0) return;
+        if (this.wipeout.active && !allowDuringWipeout) return;
 
-      recordReplayFrame(dt) {
-        if (this.mode !== 'versus' || this.state !== 'playing' || this.wipeout.active || this.countdownRemaining > 0) return;
+        for (let i = this.replayKoEffects.length - 1; i >= 0; i--) {
+          this.replayKoEffects[i].t += dt;
+          if (this.replayKoEffects[i].t >= this.replayKoEffects[i].maxT) {
+            this.replayKoEffects.splice(i, 1);
+          }
+        }
+
         this.replaySampleAccum += dt;
         if (this.replaySampleAccum < 0.033) return;
         this.replaySampleAccum = 0;
+
         this.replayFrames.push({
+          isKoMoment: this.replayKoEffects.some(k => k.t < 0.28),
+          flashAlpha: Math.min(0.45, this.flashAlpha || 0),
+          flashColor: this.flashColor || '#ff2a55',
+          shake: Math.min(18, this.shakePower || 0),
           fighters: this.fighters.map(f => ({
             x: f.x, y: f.y, r: f.radius, color: f.color, alive: f.alive,
+            skin: f.skin || 'standard', aim: f.aim || 0,
             name: f.isPlayer ? 'YOU' : f.name, isBoss: !!f.isBoss, isVip: !!f.isVip, isBounty: !!f.isBounty,
-            parryFlash: f.parryFlash || 0, feintFlash: f.feintFlash || 0, pRad: this.getFighterParryRadius(f)
+            parryFlash: f.parryFlash || 0, pRad: this.getFighterParryRadius(f)
           })),
           bombs: this.getActiveBombs().map(b => ({
             x: b.x, y: b.y, r: b.radius, kmh: this.getSpeedKmh(b),
             potatoTimer: b.potatoTimer || 0, trail: b.trail ? b.trail.slice(-8) : []
           })),
-          shockwaves: this.shockwaves.slice(-6).map(sw => ({
+          shockwaves: this.shockwaves.slice(-8).map(sw => ({
             x: sw.x, y: sw.y, radius: sw.radius, alpha: sw.alpha, color: sw.color
+          })),
+          particles: this.particles.slice(-42).map(p => ({
+            x: p.x, y: p.y, size: p.size, color: p.color, a: Math.max(0, p.life / (p.maxLife || 0.5))
+          })),
+          koEffects: this.replayKoEffects.map(k => ({
+            x: k.x, y: k.y, color: k.color, name: k.name, r: k.r, t: k.t, maxT: k.maxT, shards: k.shards
+          })),
+          texts: this.floatingTexts.slice(-6).map(ft => ({
+            x: ft.x, y: ft.y, text: ft.text, color: ft.color, size: ft.size, a: Math.max(0, ft.life / (ft.maxLife || 1))
           }))
         });
-        if (this.replayFrames.length > 96) this.replayFrames.shift();
+        if (this.replayFrames.length > 115) this.replayFrames.shift();
       }
 
       startKillcamReplay(onEnd = null) {
@@ -8668,8 +8889,12 @@
         const frame = this.replayFrames[idx];
         if (!frame) return;
 
+        const sh = frame.shake || 0;
+        const shX = sh > 0.5 ? (Math.random() - 0.5) * sh : 0;
+        const shY = sh > 0.5 ? (Math.random() - 0.5) * sh : 0;
+
         ctx.save();
-        ctx.translate(this.offsetX, this.offsetY);
+        ctx.translate(this.offsetX + shX, this.offsetY + shY);
         ctx.scale(this.scale, this.scale);
         this.drawArena(ctx);
         if (this.mode === 'versus') this.drawStageGimmicks(ctx);
@@ -8727,7 +8952,97 @@
           ctx.fill();
           ctx.restore();
         }
+        // パーティクル描画
+        if (frame.particles && frame.particles.length > 0) {
+          ctx.save();
+          for (const p of frame.particles) {
+            ctx.globalAlpha = p.a;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
+          }
+          ctx.restore();
+        }
+
+        // やられモーション（K.O.撃破演出：赤白点滅収縮＋破片飛散＋赤×＋K.O.!テキスト）
+        if (frame.koEffects && frame.koEffects.length > 0) {
+          for (const k of frame.koEffects) {
+            const p = Math.min(1, k.t / (k.maxT || 0.9));
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - p);
+            ctx.strokeStyle = '#ff2a55';
+            ctx.lineWidth = 6 * (1 - p * 0.6);
+            ctx.beginPath();
+            ctx.arc(k.x, k.y, k.r + p * 170, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (p < 0.45) {
+              const shrink = Math.max(0.05, 1 - p / 0.45);
+              const jx = (Math.random() - 0.5) * 14 * shrink;
+              const jy = (Math.random() - 0.5) * 14 * shrink;
+              ctx.globalAlpha = shrink;
+              ctx.fillStyle = Math.floor(k.t * 45) % 2 === 0 ? '#ffffff' : '#ff2a55';
+              ctx.beginPath();
+              ctx.arc(k.x + jx, k.y + jy, k.r * (1.25 * shrink), 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            for (const sd of k.shards) {
+              const dist = sd.spd * k.t * (1 - p * 0.35);
+              const sx = k.x + Math.cos(sd.ang) * dist;
+              const sy = k.y + Math.sin(sd.ang) * dist;
+              ctx.globalAlpha = Math.max(0, 1 - p * 1.05);
+              ctx.fillStyle = sd.col;
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.rotate(sd.ang + p * 7);
+              ctx.fillRect(-sd.size, -sd.size * 0.6, sd.size * 2, sd.size * 1.2);
+              ctx.restore();
+            }
+
+            const xAlpha = Math.max(0, 1 - p * 0.9);
+            const xSize = 18 + p * 24;
+            ctx.globalAlpha = xAlpha;
+            ctx.strokeStyle = '#ff2a55';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(k.x - xSize, k.y - xSize);
+            ctx.lineTo(k.x + xSize, k.y + xSize);
+            ctx.moveTo(k.x + xSize, k.y - xSize);
+            ctx.lineTo(k.x - xSize, k.y + xSize);
+            ctx.stroke();
+
+            ctx.font = `900 ${Math.round(28 + (1 - p) * 12)}px Orbitron, "Noto Sans JP", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#ff2a55';
+            ctx.fillText('K.O.!!', k.x, k.y - k.r - 24 - p * 26);
+            ctx.font = '800 13px "Noto Sans JP", Orbitron, sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(`${k.name} ELIMINATED`, k.x, k.y - k.r - 6 - p * 26);
+            ctx.restore();
+          }
+        }
+
+        if (frame.texts && frame.texts.length > 0) {
+          ctx.save();
+          ctx.textAlign = 'center';
+          for (const ft of frame.texts) {
+            ctx.globalAlpha = ft.a;
+            ctx.font = `900 ${ft.size || 18}px Orbitron, "Noto Sans JP", sans-serif`;
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, ft.x, ft.y);
+          }
+          ctx.restore();
+        }
+
         ctx.restore();
+
+        if (frame.flashAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = frame.flashAlpha;
+          ctx.fillStyle = frame.flashColor || '#ff2a55';
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
 
         ctx.save();
         ctx.strokeStyle = 'rgba(255, 42, 85, 0.78)';
@@ -8742,7 +9057,7 @@
       }
 
       isDashEnabled() {
-        return this.mode === 'versus' && !!this.versusDashEnabled;
+        return (this.mode === 'versus' || this.mode === 'tutorial') && !!this.versusDashEnabled;
       }
 
       isSameTeam(a, b) {
@@ -8806,10 +9121,10 @@
         if ((this.player.dashCooldown || 0) > 0) return;
 
         let dx = 0, dy = 0;
-        if (this.keys['KeyW'] || this.keys['ArrowUp']) dy -= 1;
-        if (this.keys['KeyS'] || this.keys['ArrowDown']) dy += 1;
-        if (this.keys['KeyA'] || this.keys['ArrowLeft']) dx -= 1;
-        if (this.keys['KeyD'] || this.keys['ArrowRight']) dx += 1;
+        if (this.keys[keybinds.get('moveUp')] || this.keys['ArrowUp']) dy -= 1;
+        if (this.keys[keybinds.get('moveDown')] || this.keys['ArrowDown']) dy += 1;
+        if (this.keys[keybinds.get('moveLeft')] || this.keys['ArrowLeft']) dx -= 1;
+        if (this.keys[keybinds.get('moveRight')] || this.keys['ArrowRight']) dx += 1;
         if (this.joystick.active) {
           dx += this.joystick.dx;
           dy += this.joystick.dy;
@@ -8837,6 +9152,9 @@
         this.sfx.playBlinkWarp();
         this.spawnParticles(f.x, f.y, 14, f.color || '#00ff88', 260);
         this.shockwaves.push({ x: f.x, y: f.y, radius: 10, maxRadius: 72, alpha: 0.85, color: f.color || '#00ff88' });
+        if (this.tutorial && this.tutorial.active && this.tutorial.course === 'dash' && f.isPlayer) {
+          this.tutorial.dashUsed = true;
+        }
         if (this.mode === 'versus' && this.versusRole === 'host') {
           this.emitVersusEvent({ type: 'dash', actorId: f.id, x: f.x, y: f.y, color: f.color });
         }
@@ -8875,6 +9193,9 @@
         this.flashAlpha = 0.22;
         this.flashColor = '#c084fc';
         this.addFloatingText(boss.x, boss.y - 48, '⚡ FAKE PULSE!!', '#e879f9', 24);
+        if (this.tutorial && this.tutorial.active && this.tutorial.course === 'boss' && this.tutorial.step === 1 && boss.isPlayer) {
+          this.completeTutorialStep('FAKE PULSE!! CLEAR!', 'ボススキル成功！次は挑戦者側でコンボスパイクを決めよう！', 1.35);
+        }
         if (this.mode === 'versus' && this.versusRole === 'host') {
           this.emitVersusEvent({ type: 'boss_fake_pulse', x: boss.x, y: boss.y, actorName: boss.name });
           this.broadcastVersusState(true);
@@ -9722,6 +10043,9 @@
         this.player.callColor = def.color;
         this.player.callTimer = 2.2;
         this.sfx.playTargetSwitch();
+        if (this.tutorial && this.tutorial.active && this.tutorial.course === 'team' && this.tutorial.step === 2) {
+          this.completeTutorialStep('NICE CALL!! CLEAR!', 'コール送信OK！次はダウンした味方の蘇生に挑戦しよう！');
+        }
 
         if (this.versusRole === 'host') {
           this.emitVersusEvent({ type: 'quick_call', actorId: this.player.id, callId: def.id });
@@ -10004,7 +10328,6 @@
             vp: !!f.isVip,
             inf: !!f.isInfected,
             bn: !!f.isBounty,
-            ff: Math.round((f.feintFlash || 0) * 100) / 100,
             bscd: Math.round((f.bossSkillCooldown || 0) * 10) / 10,
             dcd: Math.round((f.dashCooldown || 0) * 10) / 10,
             dt: Math.round((f.dashTimer || 0) * 100) / 100,
@@ -10114,7 +10437,6 @@
           f.isInfected = !!sf.inf;
           if (this.versusInfectionMode) f.color = f.isInfected ? '#c026d3' : '#00f0ff';
           f.isBounty = !!sf.bn;
-          f.feintFlash = Math.max(f.feintFlash || 0, Number(sf.ff || 0));
           if (f.isBoss) f.radius = 29;
           if (!f.isPlayer) {
             f.bossSkillCooldown = Number(sf.bscd || 0);
@@ -10370,6 +10692,8 @@
             this.addFloatingText(ev.x, ev.y - 36, 'MISS...', '#ff4d6d', 15);
           }
         } else if (ev.type === 'ko') {
+          const vf = this.fighters.find(x => x.id === ev.victimId);
+          this.pushReplayKoEffect(ev.x, ev.y, ev.color || (vf && vf.color) || '#ff2a55', vf ? (vf.isPlayer ? 'YOU' : vf.name) : 'K.O.', vf ? vf.radius : 19);
           this.sfx.playExplosion();
           this.shakePower = 22;
           this.flashAlpha = 0.4;
@@ -10626,14 +10950,6 @@
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 155, alpha: 1, color: '#ffea00' });
           this.spawnParticles(ev.x, ev.y, 20, ev.color || '#ffea00', 280);
           this.showBanner(`🎁 SPECTATOR DROP!! (${ev.actorName || 'SPECTATOR'})`);
-        } else if (ev.type === 'feint') {
-          if (ev.actorId !== myId) {
-            const af = this.fighters.find(x => x.id === ev.actorId);
-            if (af) af.feintFlash = 0.26;
-            this.sfx.playTargetSwitch();
-            this.shockwaves.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 74, alpha: 0.72, color: '#e2e8f0' });
-            this.addFloatingText(ev.x, ev.y - 38, 'FEINT!', '#cbd5e1', 15);
-          }
         } else if (ev.type === 'bounty_claim') {
           this.sfx.playRoundClear();
           this.shakePower = 18;
@@ -10795,8 +11111,6 @@
         if (iBar) iBar.classList.remove('active');
         const mBar = document.getElementById('mutatorHudBar');
         if (mBar) mBar.classList.remove('active');
-        const fBtn = document.getElementById('feintTouchBtn');
-        if (fBtn) fBtn.classList.remove('active');
         const sBar = document.getElementById('spectatorBar');
         if (sBar) sBar.classList.remove('active');
         this.spectatorReactions = [];
@@ -10808,7 +11122,7 @@
         }
       }
 
-      startTutorial() {
+      startTutorial(course = 'basic') {
         this.bgm.ensureStarted();
         this.bgm.setDucking(false);
         this.mode = 'tutorial';
@@ -10820,6 +11134,17 @@
         this.shockwaves = [];
         this.floatingTexts = [];
         this.items = [];
+        this.reviveZones = [];
+        this.bombs = [];
+        this.dashAfterimages = [];
+        this.versusTeamMode = (course === 'team');
+        this.versusBossRaid = (course === 'boss');
+        this.versusReviveEnabled = (course === 'team');
+        this.versusDashEnabled = (course === 'dash');
+        this.versusItemsEnabled = (course === 'items');
+        this.versusTeamCount = 2;
+        this.versusSharedStock = false;
+        this.versusFriendlyFire = false;
         this.hitstop = 0;
         this.slowmoTimer = 0;
         this.shakePower = 0;
@@ -10829,20 +11154,31 @@
         this.goBannerTimer = 0;
         this.roundBannerTimer = 0;
 
+        const maxStepsMap = { basic: 4, dash: 2, items: 3, team: 3, boss: 2 };
         this.tutorial = {
           active: true,
+          course,
+          totalSteps: maxStepsMap[course] || 4,
           step: 1,
           stepCleared: false,
           advanceTimer: 0,
           respawnTimer: 0,
           targetZone: null,
-          whiffDone: false
+          whiffDone: false,
+          dashUsed: false,
+          itemPicked: false
         };
 
         document.getElementById('hud').classList.remove('active');
         document.getElementById('hudLegend').classList.add('active');
         document.getElementById('tutorialBar').classList.add('active');
         document.getElementById('quitBtn').style.display = 'inline-flex';
+        const qBar = document.getElementById('quickCallBar');
+        if (qBar) qBar.classList.toggle('active', course === 'team');
+        const pBtn = document.getElementById('passTouchBtn');
+        if (pBtn) pBtn.classList.toggle('active', course === 'team' || course === 'boss');
+        const dBtn = document.getElementById('dashTouchBtn');
+        if (dBtn) dBtn.classList.toggle('active', course === 'dash');
         if (this.isTouchDevice || window.innerWidth <= 960 || window.innerHeight <= 540) {
           document.getElementById('touchControls').classList.add('active');
         } else {
@@ -10852,15 +11188,52 @@
         this.setupTutorialStep(1);
       }
 
+      getTutorialKeyHints() {
+        const isTouch = this.isTouchDevice || window.innerWidth <= 960;
+        const mv = isTouch
+          ? '画面左側ドラッグ'
+          : `[${keybinds.label('moveUp')}/${keybinds.label('moveLeft')}/${keybinds.label('moveDown')}/${keybinds.label('moveRight')}] / 矢印キー`;
+        const pr = isTouch ? '右下PARRYボタン' : `[${keybinds.label('parry')}] / 左クリック`;
+        const ps = isTouch ? 'PASS/SKILLボタン' : `[${keybinds.label('passSkill')}] / 右クリック`;
+        const ds = isTouch ? 'DASHボタン' : `[${keybinds.label('dash')}] キー`;
+        const cl = isTouch
+          ? '画面下のコールボタン'
+          : `[${keybinds.label('call1')}][${keybinds.label('call2')}][${keybinds.label('call3')}] / [${keybinds.label('smartCall')}]`;
+        return { mv, pr, ps, ds, cl };
+      }
+
+      completeTutorialStep(msg, nextDesc = '', delay = 1.15) {
+        if (!this.tutorial || this.tutorial.stepCleared) return;
+        this.tutorial.stepCleared = true;
+        this.bomb = null;
+        this.sfx.playRoundClear();
+        if (this.player) {
+          this.addFloatingText(this.player.x, this.player.y - 44, msg, '#00ff88', 22);
+          this.shockwaves.push({ x: this.player.x, y: this.player.y, radius: 14, maxRadius: 150, alpha: 1, color: '#00ff88' });
+        }
+        if (nextDesc) document.getElementById('tutDesc').textContent = nextDesc;
+        if (this.tutorial.step < this.tutorial.totalSteps) {
+          this.tutorial.advanceTimer = delay;
+        } else {
+          document.getElementById('tutActionRow').style.display = 'flex';
+        }
+      }
+
       setupTutorialStep(step) {
         if (!this.tutorial) return;
+        const course = this.tutorial.course || 'basic';
+        const total = this.tutorial.totalSteps || 4;
         this.tutorial.step = step;
         this.tutorial.stepCleared = false;
         this.tutorial.advanceTimer = 0;
         this.tutorial.respawnTimer = 0;
         this.tutorial.targetZone = null;
         this.tutorial.whiffDone = false;
+        this.tutorial.dashUsed = false;
+        this.tutorial.itemPicked = false;
         this.bomb = null;
+        this.items = [];
+        this.reviveZones = [];
 
         const cx = this.arenaW / 2;
         const cy = this.arenaH / 2;
@@ -10872,75 +11245,148 @@
           ? { x: cx, y: Math.max(170, cy - Math.min(240, this.arenaH * 0.20)) }
           : { x: Math.min(this.arenaW - 120, cx + Math.min(260, this.arenaW * 0.25)), y: cy };
 
-        if (!this.player || !this.player.alive) {
-          this.player = this.createFighter({
-            id: 'player',
-            name: 'YOU',
-            x: startPos.x,
-            y: startPos.y,
-            color: '#00f0ff',
-            isPlayer: true
-          });
-        } else {
-          this.player.x = startPos.x;
-          this.player.y = startPos.y;
+        this.player = this.createFighter({
+          id: 'player',
+          name: 'YOU',
+          x: startPos.x,
+          y: startPos.y,
+          color: '#00f0ff',
+          isPlayer: true
+        });
+        this.player.team = (course === 'team') ? 1 : (course === 'boss' ? (step === 1 ? 0 : 1) : -1);
+        this.player.isBoss = (course === 'boss' && step === 1);
+        if (this.player.isBoss) {
+          this.player.radius = 29;
+          this.player.color = '#d946ef';
         }
-        this.player.vx = 0;
-        this.player.vy = 0;
         this.player.cooldown = 0;
+        this.player.dashCooldown = 0;
+        this.player.bossSkillCooldown = 0;
+        this.player.heldItem = null;
+        this.player.wideParryTimer = 0;
+        this.player.barrierTimer = 0;
+        this.player.zeroCdTimer = 0;
         this.fighters = [this.player];
 
-        const isTouch = this.isTouchDevice || window.innerWidth <= 960;
-        const moveHint = isTouch ? '画面左側をドラッグ' : 'WASD / 矢印キー';
-        const parryHint = isTouch ? '右下PARRYボタン' : '左クリック / Space';
-
+        const kh = this.getTutorialKeyHints();
         const stepEl = document.getElementById('tutStepLabel');
         const titleEl = document.getElementById('tutTitle');
         const descEl = document.getElementById('tutDesc');
         const actionRow = document.getElementById('tutActionRow');
-        const dots = document.querySelectorAll('#tutDots .tut-dot');
+        const dotsWrap = document.getElementById('tutDots');
 
-        stepEl.textContent = `TUTORIAL ${step} / 4`;
-        dots.forEach((d, idx) => {
-          d.classList.remove('done', 'current');
-          if (idx + 1 < step) d.classList.add('done');
-          else if (idx + 1 === step) d.classList.add('current');
-        });
-        actionRow.style.display = step === 4 ? 'flex' : 'none';
+        const courseNames = { basic: 'BASIC', dash: 'DASH', items: 'ITEMS', team: 'TEAM', boss: 'BOSS' };
+        stepEl.textContent = `${courseNames[course] || 'TUTORIAL'} ${step} / ${total}`;
+        if (dotsWrap) {
+          dotsWrap.innerHTML = Array.from({ length: total }, (_, idx) => {
+            const cls = idx + 1 < step ? 'tut-dot done' : (idx + 1 === step ? 'tut-dot current' : 'tut-dot');
+            return `<span class="${cls}"></span>`;
+          }).join('');
+        }
+        actionRow.style.display = (course === 'basic' && step === 4) ? 'flex' : 'none';
 
-        if (step === 1) {
-          titleEl.textContent = 'STEP 1: 移動の練習';
-          descEl.textContent = `${moveHint} で、${isPortraitArena ? '上側' : '右側'}の光る目標エリアまで移動しよう！`;
-          this.tutorial.targetZone = { x: oppPos.x, y: oppPos.y, radius: 56 };
-        } else if (step === 2) {
-          titleEl.textContent = 'STEP 2: 通常パリィ';
-          descEl.textContent = `ボムが【緑色の枠（パリィ範囲）】に入ったら ${parryHint} で弾き返そう！`;
-          this.fighters.push(this.createFighter({
-            id: 'tut_dummy',
-            name: 'PRACTICE',
-            x: oppPos.x,
-            y: oppPos.y,
-            color: '#ff006e',
-            isPlayer: false,
-            skill: 0
-          }));
-          this.spawnTutorialBomb(195);
-        } else if (step === 3) {
-          titleEl.textContent = 'STEP 3: ジャストパリィ';
-          descEl.textContent = `内側の【金破線リング】まで引きつけて ${parryHint} を押すと超加速「JUST PARRY」になる！`;
-          this.fighters.push(this.createFighter({
-            id: 'tut_dummy',
-            name: 'PRACTICE',
-            x: oppPos.x,
-            y: oppPos.y,
-            color: '#ffaa00',
-            isPlayer: false,
-            skill: 0
-          }));
-          this.spawnTutorialBomb(205);
-        } else if (step === 4) {
-          titleEl.textContent = 'STEP 4: 空振りペナルティ';
-          descEl.textContent = `ボムが範囲外で ${parryHint} を押すと0.6秒の【赤いクールダウン】が発生！実際に押して確認するか「完了」を押そう。`;
+        if (course === 'basic') {
+          if (step === 1) {
+            titleEl.textContent = 'STEP 1: 移動の練習';
+            descEl.textContent = `${kh.mv} で、光る目標エリアまで移動しよう！`;
+            this.tutorial.targetZone = { x: oppPos.x, y: oppPos.y, radius: 56 };
+          } else if (step === 2) {
+            titleEl.textContent = 'STEP 2: 通常パリィ';
+            descEl.textContent = `ボムが【緑色の枠】に入ったら ${kh.pr} で弾き返そう！`;
+            this.fighters.push(this.createFighter({ id: 'tut_dummy', name: 'PRACTICE', x: oppPos.x, y: oppPos.y, color: '#ff006e', isPlayer: false, skill: 0 }));
+            this.spawnTutorialBomb(195);
+          } else if (step === 3) {
+            titleEl.textContent = 'STEP 3: ジャストパリィ';
+            descEl.textContent = `内側の【金破線リング】まで引きつけて ${kh.pr} を押すと超加速「JUST PARRY」になる！`;
+            this.fighters.push(this.createFighter({ id: 'tut_dummy', name: 'PRACTICE', x: oppPos.x, y: oppPos.y, color: '#ffaa00', isPlayer: false, skill: 0 }));
+            this.spawnTutorialBomb(205);
+          } else if (step === 4) {
+            titleEl.textContent = 'STEP 4: 空振りペナルティ';
+            descEl.textContent = `範囲外で ${kh.pr} を押すと0.6秒の【赤いクールダウン】が発生！押して確認するか「完了」を押そう。`;
+          }
+        } else if (course === 'dash') {
+          if (step === 1) {
+            titleEl.textContent = 'STEP 1: 緊急ダッシュで移動';
+            descEl.textContent = `${kh.mv} で方向を入れつつ ${kh.ds} を押すと高速ステップ！ダッシュを使って目標エリアに入ろう！`;
+            this.tutorial.targetZone = { x: oppPos.x, y: oppPos.y, radius: 60 };
+          } else if (step === 2) {
+            titleEl.textContent = 'STEP 2: ダッシュ＆パリィ連携';
+            descEl.textContent = `${kh.ds} で素早く位置調整して、飛んでくるボムを ${kh.pr} で弾き返そう！`;
+            this.fighters.push(this.createFighter({ id: 'tut_dummy', name: 'PRACTICE', x: oppPos.x, y: oppPos.y, color: '#ff006e', isPlayer: false, skill: 0 }));
+            this.spawnTutorialBomb(220);
+          }
+        } else if (course === 'items') {
+          const dummy = this.createFighter({ id: 'tut_dummy', name: 'TARGET', x: oppPos.x, y: oppPos.y, color: '#ff006e', isPlayer: false, skill: 0 });
+          this.fighters.push(dummy);
+          if (step === 1) {
+            titleEl.textContent = 'STEP 1: 射撃系アイテム (FAKE DROP)';
+            descEl.textContent = `${kh.mv} で中央のひし形【FAKE DROP】を拾い、${kh.pr} でボムを弾いて急ブレーキを発動しよう！`;
+            this.items.push({ id: 1, type: 'fake_drop', x: cx, y: cy, radius: 22, life: 99, spawnAnim: 0.4 });
+          } else if (step === 2) {
+            titleEl.textContent = 'STEP 2: バフ系アイテム (WIDE PARRY)';
+            descEl.textContent = `丸型【WIDE PARRY】を拾うと8秒間パリィ範囲が1.4倍！拾ってから ${kh.pr} で弾こう！`;
+            this.items.push({ id: 2, type: 'wide_parry', x: cx, y: cy, radius: 22, life: 99, spawnAnim: 0.4 });
+          } else if (step === 3) {
+            titleEl.textContent = 'STEP 3: 防御保険アイテム (BARRIER)';
+            descEl.textContent = `【BARRIER】を拾うと1回だけ直撃を自動パリィ！拾った後、あえてボムに当たって効果を確認しよう！`;
+            this.items.push({ id: 3, type: 'barrier', x: cx, y: cy, radius: 22, life: 99, spawnAnim: 0.4 });
+          }
+        } else if (course === 'team') {
+          const ally = this.createFighter({ id: 'tut_ally', name: 'ALLY', x: cx, y: Math.max(120, cy - 160), color: '#00d2ff', isPlayer: false, skill: 0 });
+          ally.team = 1;
+          const enemy = this.createFighter({ id: 'tut_enemy', name: 'ENEMY', x: oppPos.x, y: oppPos.y, color: '#ff2a55', isPlayer: false, skill: 0 });
+          enemy.team = 0;
+          this.fighters.push(ally, enemy);
+          if (step === 1) {
+            titleEl.textContent = 'STEP 1: 味方への安全パス';
+            descEl.textContent = `ボムが範囲に入ったら ${kh.ps} を押すと味方(ALLY)へ安全パス！受けた味方が弾くと超強力スパイクになる！`;
+            this.spawnTutorialBomb(190);
+          } else if (step === 2) {
+            titleEl.textContent = 'STEP 2: 連携コールを送ろう';
+            descEl.textContent = `${kh.cl} を押して味方にワンボタン連携コールを送ってみよう！`;
+          } else if (step === 3) {
+            titleEl.textContent = 'STEP 3: ハイリスク味方蘇生';
+            descEl.textContent = `${kh.mv} でダウンした味方の蘇生リング内に入り続け、ゲージを満タンにして蘇生しよう！`;
+            ally.alive = false;
+            this.reviveZones.push({
+              fighterId: ally.id, name: ally.name, team: 1,
+              x: cx, y: cy, progress: 0, duration: 2.2, reviverId: null
+            });
+          }
+        } else if (course === 'boss') {
+          const bBar = document.getElementById('bossHpBar');
+          if (bBar) bBar.classList.add('active');
+          if (step === 1) {
+            titleEl.textContent = 'STEP 1: ボス専用スキル (FAKE PULSE)';
+            descEl.textContent = `あなたが👑ボスです！ボム飛行中に ${kh.ps} を押すと全ボムを任意タイミングで急減速できる！押してみよう！`;
+            const ch = this.createFighter({ id: 'tut_ch', name: 'CHALLENGER', x: oppPos.x, y: oppPos.y, color: '#00d2ff', isPlayer: false, skill: 0 });
+            ch.team = 1;
+            this.fighters.push(ch);
+            this.player.lives = 4; this.player.maxLives = 4;
+            this.updateBossHpBar();
+            this.spawnTutorialBomb(185);
+            if (this.bomb) { this.bomb.targetId = ch.id; this.bomb.x = cx; this.bomb.y = cy; }
+          } else if (step === 2) {
+            titleEl.textContent = 'STEP 2: 挑戦者の連携コンボスパイク';
+            descEl.textContent = `味方からパスされた金色のボムを ${kh.pr} で弾くと【COMBO SPIKE】になりボスへ2ダメージ！弾き返そう！`;
+            const bossF = this.createFighter({ id: 'tut_boss', name: 'BOSS', x: oppPos.x, y: oppPos.y, color: '#d946ef', isPlayer: false, skill: 0 });
+            bossF.isBoss = true; bossF.team = 0; bossF.radius = 29; bossF.lives = 4; bossF.maxLives = 4;
+            const allyF = this.createFighter({ id: 'tut_ally2', name: 'ALLY', x: cx, y: Math.max(120, cy - 160), color: '#00d2ff', isPlayer: false, skill: 0 });
+            allyF.team = 1;
+            this.fighters.push(bossF, allyF);
+            this.updateBossHpBar();
+            this.spawnTutorialBomb(185);
+            if (this.bomb) {
+              this.bomb.isPass = true;
+              this.bomb.passTeam = 1;
+              this.bomb.passFromId = allyF.id;
+              this.bomb.x = allyF.x;
+              this.bomb.y = allyF.y + 30;
+              const ang = Math.atan2(this.player.y - this.bomb.y, this.player.x - this.bomb.x);
+              this.bomb.vx = Math.cos(ang) * 185;
+              this.bomb.vy = Math.sin(ang) * 185;
+            }
+          }
         }
       }
 
@@ -11268,7 +11714,7 @@
         }
 
         // チュートリアル STEP 4（空振りクールダウン体験）
-        if (this.tutorial && this.tutorial.active && this.tutorial.step === 4) {
+        if (this.tutorial && this.tutorial.active && this.tutorial.course === 'basic' && this.tutorial.step === 4) {
           this.player.cooldown = 0.6;
           this.sfx.playWhiff();
           this.addFloatingText(this.player.x, this.player.y - 36, 'COOLDOWN 0.6s!', '#ff4d6d', 16);
@@ -11562,27 +12008,40 @@
         }
         this.spawnParticles(b.x, b.y, isJust ? 36 : 16, isJust ? '#ffea00' : this.getBombColor(kmh), isJust ? 500 : 300);
 
-        if (fighter.isPlayer && this.tutorial && this.tutorial.active) {
-          if (this.tutorial.step === 2 && !this.tutorial.stepCleared) {
-            this.tutorial.stepCleared = true;
-            this.tutorial.advanceTimer = 1.1;
-            this.bomb = null;
-            this.sfx.playRoundClear();
-            this.addFloatingText(fighter.x, fighter.y - 44, 'NICE PARRY!! CLEAR!', '#00ff88', 22);
-            document.getElementById('tutDesc').textContent = 'ナイスパリィ！次はジャストパリィに挑戦しよう！';
-          } else if (this.tutorial.step === 3 && !this.tutorial.stepCleared) {
-            if (isJust) {
-              this.tutorial.stepCleared = true;
-              this.tutorial.advanceTimer = 1.25;
-              this.bomb = null;
-              this.sfx.playRoundClear();
-              this.addFloatingText(fighter.x, fighter.y - 44, 'PERFECT JUST PARRY!!', '#ffea00', 24);
-              document.getElementById('tutDesc').textContent = '完璧なジャストパリィ！最後は空振りペナルティを確認しよう！';
+        // チュートリアル進行判定（全5コース対応）
+        if (fighter.isPlayer && this.tutorial && this.tutorial.active && !this.tutorial.stepCleared) {
+          const c = this.tutorial.course || 'basic';
+          if (c === 'basic') {
+            if (this.tutorial.step === 2) {
+              this.completeTutorialStep('NICE PARRY!! CLEAR!', 'ナイスパリィ！次はジャストパリィに挑戦しよう！');
+            } else if (this.tutorial.step === 3) {
+              if (isJust) {
+                this.completeTutorialStep('PERFECT JUST PARRY!!', '完璧なジャストパリィ！最後は空振りペナルティを確認しよう！');
+              } else {
+                this.bomb = null;
+                this.tutorial.respawnTimer = 0.85;
+                this.addFloatingText(fighter.x, fighter.y - 42, 'もう少し引きつけて！金破線の内側で！', '#ffd700', 17);
+              }
+            }
+          } else if (c === 'dash' && this.tutorial.step === 2) {
+            this.completeTutorialStep('DASH PARRY!! COMPLETE!', '完璧！緊急ダッシュコースクリア！「完了」で戻ろう！');
+          } else if (c === 'items') {
+            if (this.tutorial.step === 1 && this.tutorial.itemPicked) {
+              this.completeTutorialStep('FAKE DROP SHOT!! CLEAR!', '射撃系アイテム成功！次はバフ系アイテムを拾ってみよう！', 1.2);
+            } else if (this.tutorial.step === 2 && this.tutorial.itemPicked) {
+              this.completeTutorialStep('WIDE PARRY!! CLEAR!', '範囲拡大を体感できた！次はBARRIERを試そう！', 1.2);
+            }
+          } else if (c === 'team' && this.tutorial.step === 1) {
+            if (doTeamPass) {
+              this.completeTutorialStep('TEAM PASS!! CLEAR!', '味方へのパス成功！次は連携コールを送ってみよう！', 1.2);
             } else {
               this.bomb = null;
               this.tutorial.respawnTimer = 0.85;
-              this.addFloatingText(fighter.x, fighter.y - 42, 'もう少し引きつけて！金破線の内側で！', '#ffd700', 17);
+              const kh = this.getTutorialKeyHints();
+              this.addFloatingText(fighter.x, fighter.y - 42, `${kh.ps} で味方にパスしよう！`, '#ffea00', 17);
             }
+          } else if (c === 'boss' && this.tutorial.step === 2) {
+            this.completeTutorialStep('COMBO SPIKE!! COMPLETE!', 'ボスに2ダメージのコンボスパイク成功！ボス戦コースクリア！');
           }
           return;
         }
@@ -11871,6 +12330,7 @@
         victim.alive = false;
         victim.isReviving = false;
         victim.lastManAwaken = false;
+        this.pushReplayKoEffect(victim.x, victim.y, victim.color, victim.isPlayer ? 'YOU' : victim.name, victim.radius);
         this.sfx.playExplosion();
         this.slowmoTimer = 0.55;
         this.shakePower = 24;
@@ -12195,7 +12655,9 @@
         this.bgTime += rawDt;
 
         if (this.replay && this.replay.active) {
-          this.replay.accum += rawDt * 0.4; // 0.4倍速スロー再生
+          const curF = this.replayFrames[Math.min(this.replayFrames.length - 1, Math.floor(this.replay.index))];
+          const speedScale = (curF && curF.isKoMoment) ? 0.22 : 0.42;
+          this.replay.accum += rawDt * speedScale;
           while (this.replay.accum >= 0.033) {
             this.replay.accum -= 0.033;
             this.replay.index++;
@@ -12273,6 +12735,12 @@
             w.glitchBars = this.generateWipeoutGlitchBars(10);
             this.shakePower = 12;
             this.sfx.playWipeoutCut(newCut);
+          }
+
+          // 決着直後のやられモーションをリプレイ末尾へ録画
+          if (this.replayTailTimer > 0) {
+            this.replayTailTimer = Math.max(0, this.replayTailTimer - rawDt);
+            this.recordReplayFrame(rawDt, true);
           }
 
           // 超スローモーションでパーティクルと衝撃波だけ微動させる
@@ -12361,10 +12829,10 @@
           if (this.player && this.player.alive) {
             if (this.player.cooldown > 0) this.player.cooldown = Math.max(0, this.player.cooldown - dt);
             let mx = 0, my = 0;
-            if (this.keys['KeyW'] || this.keys['ArrowUp']) my -= 1;
-            if (this.keys['KeyS'] || this.keys['ArrowDown']) my += 1;
-            if (this.keys['KeyA'] || this.keys['ArrowLeft']) mx -= 1;
-            if (this.keys['KeyD'] || this.keys['ArrowRight']) mx += 1;
+            if (this.keys[keybinds.get('moveUp')] || this.keys['ArrowUp']) my -= 1;
+            if (this.keys[keybinds.get('moveDown')] || this.keys['ArrowDown']) my += 1;
+            if (this.keys[keybinds.get('moveLeft')] || this.keys['ArrowLeft']) mx -= 1;
+            if (this.keys[keybinds.get('moveRight')] || this.keys['ArrowRight']) mx += 1;
             if (this.joystick.active) {
               mx += this.joystick.dx;
               my += this.joystick.dy;
@@ -12432,8 +12900,6 @@
           this.recordReplayFrame(dt);
           for (const f of this.fighters) {
             if (f.parryFlash > 0) f.parryFlash = Math.max(0, f.parryFlash - dt);
-            if (f.feintCooldown > 0) f.feintCooldown = Math.max(0, f.feintCooldown - dt);
-            if (f.feintFlash > 0) f.feintFlash = Math.max(0, f.feintFlash - dt);
             if (!f.isPlayer && f.alive) {
               this.moveFighter(f, dt);
               if (typeof f.targetX === 'number') {
@@ -12547,10 +13013,10 @@
         // プレイヤー移動
         if (this.player && this.player.alive) {
           let mx = 0, my = 0;
-          if (this.keys['KeyW'] || this.keys['ArrowUp']) my -= 1;
-          if (this.keys['KeyS'] || this.keys['ArrowDown']) my += 1;
-          if (this.keys['KeyA'] || this.keys['ArrowLeft']) mx -= 1;
-          if (this.keys['KeyD'] || this.keys['ArrowRight']) mx += 1;
+          if (this.keys[keybinds.get('moveUp')] || this.keys['ArrowUp']) my -= 1;
+          if (this.keys[keybinds.get('moveDown')] || this.keys['ArrowDown']) my += 1;
+          if (this.keys[keybinds.get('moveLeft')] || this.keys['ArrowLeft']) mx -= 1;
+          if (this.keys[keybinds.get('moveRight')] || this.keys['ArrowRight']) mx += 1;
 
           if (this.joystick.active) {
             mx += this.joystick.dx;
@@ -12715,12 +13181,6 @@
                   this.versusClientBossSkillHandled[f.id] = bsSeq;
                   this.executeBossFakePulse(f);
                 }
-                const fSeq = Number(inp.feintSeq || 0);
-                const fHandled = this.versusClientFeintHandled[f.id] || 0;
-                if (fSeq > fHandled) {
-                  this.versusClientFeintHandled[f.id] = fSeq;
-                  this.executeFighterFeint(f);
-                }
               } else {
                 f.vx *= Math.pow(0.001, dt);
                 f.vy *= Math.pow(0.001, dt);
@@ -12766,15 +13226,7 @@
           }
         }
 
-        // 全ファイターのフェイントCD/フラッシュ更新＆リプレイ録画
-        for (const f of this.fighters) {
-          if (f.feintCooldown > 0) f.feintCooldown = Math.max(0, f.feintCooldown - dt);
-          if (f.feintFlash > 0) f.feintFlash = Math.max(0, f.feintFlash - dt);
-        }
-        if (this.player) {
-          const fBtn = document.getElementById('feintTouchBtn');
-          if (fBtn) fBtn.classList.toggle('cooldown', (this.player.feintCooldown || 0) > 0);
-        }
+        // リプレイ録画
         this.recordReplayFrame(dt);
 
         // 感染モードタイマー進行（60秒経過で生存者側の勝利！）
@@ -12818,17 +13270,51 @@
           this.broadcastVersusState(false);
         }
 
-        // チュートリアル進行チェック
+        // チュートリアル進行チェック（全5コース対応）
         if (this.tutorial && this.tutorial.active) {
-          if (this.tutorial.step === 1 && !this.tutorial.stepCleared && this.tutorial.targetZone && this.player) {
+          const tc = this.tutorial.course || 'basic';
+          if (!this.tutorial.stepCleared && this.tutorial.targetZone && this.player) {
             const tz = this.tutorial.targetZone;
             if (Math.hypot(this.player.x - tz.x, this.player.y - tz.y) <= tz.radius) {
-              this.tutorial.stepCleared = true;
-              this.tutorial.advanceTimer = 0.95;
-              this.sfx.playRoundClear();
-              this.spawnParticles(tz.x, tz.y, 32, '#00ff88', 360);
-              this.shockwaves.push({ x: tz.x, y: tz.y, radius: 16, maxRadius: 140, alpha: 1, color: '#00ff88' });
-              this.addFloatingText(tz.x, tz.y - 40, 'GOOD!! 移動クリア！', '#00ff88', 22);
+              if (tc === 'dash' && !this.tutorial.dashUsed) {
+                const kh = this.getTutorialKeyHints();
+                this.addFloatingText(tz.x, tz.y - 40, `${kh.ds} でダッシュして入ろう！`, '#ffea00', 17);
+                this.player.x = Math.max(120, this.arenaW / 2 - 260);
+              } else {
+                this.completeTutorialStep('GOOD!! クリア！', tc === 'dash' ? 'ダッシュ成功！次はダッシュ＆パリィ連携だ！' : '移動クリア！次はパリィの練習だ！', 0.95);
+              }
+            }
+          }
+          if (tc === 'items' && !this.tutorial.stepCleared && this.player && this.items.length > 0) {
+            for (let i = this.items.length - 1; i >= 0; i--) {
+              const it = this.items[i];
+              if (Math.hypot(this.player.x - it.x, this.player.y - it.y) <= this.player.radius + it.radius + 8) {
+                this.items.splice(i, 1);
+                this.tutorial.itemPicked = true;
+                this.sfx.playItemPickup();
+                this.spawnParticles(it.x, it.y, 24, '#00ff88', 320);
+                if (it.type === 'fake_drop') {
+                  this.player.heldItem = 'fake_drop';
+                  this.addFloatingText(this.player.x, this.player.y - 36, 'FAKE DROP GET!', '#e879f9', 20);
+                } else if (it.type === 'wide_parry') {
+                  this.player.wideParryTimer = 8.0;
+                  this.addFloatingText(this.player.x, this.player.y - 36, 'WIDE PARRY 1.4x!', '#ffea00', 20);
+                } else if (it.type === 'barrier') {
+                  this.player.barrierTimer = 10.0;
+                  this.addFloatingText(this.player.x, this.player.y - 36, 'BARRIER ON! 当たってみよう！', '#22d3ee', 20);
+                }
+                this.spawnTutorialBomb(200);
+              }
+            }
+          }
+          if (tc === 'items' && this.tutorial.step === 3 && !this.tutorial.stepCleared && this.tutorial.itemPicked && this.player && this.player.barrierTimer <= 0) {
+            this.completeTutorialStep('BARRIER GUARD!! COMPLETE!', 'バリアの自動パリィ成功！アイテムコースクリア！');
+          }
+          if (tc === 'team' && this.tutorial.step === 3 && !this.tutorial.stepCleared) {
+            this.updateReviveZones(dt);
+            const ally = this.fighters.find(f => f.id === 'tut_ally');
+            if (ally && ally.alive) {
+              this.completeTutorialStep('ALLY REVIVED!! COMPLETE!', '味方蘇生に成功！チーム戦コースクリア！');
             }
           }
           if (this.tutorial.advanceTimer > 0) {
@@ -15106,16 +15592,6 @@
           ctx.stroke();
           ctx.restore();
         }
-        if (f.feintFlash > 0) {
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, f.feintFlash * 3.5);
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, pRad * (0.7 + (0.26 - f.feintFlash) * 1.1), 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
 
         // 名前ラベル（ボス・VIP・バウンティ・感染・チーム略称バッジ付き）
         const tPrefix = f.isBoss
@@ -16185,11 +16661,156 @@
         titleOverlay.classList.remove('active');
         game.startGame('survival');
       });
+      // キー設定UIレンダリング＆タイトル操作説明の動的更新
+      const keybindGrid = document.getElementById('keybindGrid');
+      const btnResetKeybinds = document.getElementById('btnResetKeybinds');
+      const titleControlsInfo = document.getElementById('titleControlsInfo');
+      const tutorialMenuOverlay = document.getElementById('tutorialMenuOverlay');
+      const tutCourseGrid = document.getElementById('tutCourseGrid');
+      const btnCloseTutMenu = document.getElementById('btnCloseTutMenu');
+      let capturingAction = null;
+
+      function updateDynamicKeyTexts() {
+        if (titleControlsInfo) {
+          const mv = `${keybinds.label('moveUp')}/${keybinds.label('moveLeft')}/${keybinds.label('moveDown')}/${keybinds.label('moveRight')} / 矢印キー`;
+          titleControlsInfo.innerHTML = `
+            <div><strong>[移動]</strong> ${mv}（スマホ: 画面左側ドラッグ）</div>
+            <div><strong>[パリィ / スキル / ダッシュ]</strong> 左クリック・${keybinds.label('parry')}: パリィ ／ 右クリック・${keybinds.label('passSkill')}: パス・ボススキル ／ ${keybinds.label('dash')}: 緊急ダッシュ ／ ${keybinds.label('call1')}〜${keybinds.label('call3')}・${keybinds.label('smartCall')}: コール</div>
+            <div><strong>[ショートカット]</strong> <strong>E</strong>: スタート ／ <strong>${keybinds.label('retry')}</strong>: リトライ ／ <strong>${keybinds.label('fullscreen')}</strong>: 全画面切替</div>
+            <div><strong>[ジャストパリィ]</strong> 当たる直前ギリギリで弾くと超加速＆カーブ弾道＆バイブ演出！</div>
+            <div style="color:#ff7b9c;">※範囲外で空振りすると0.6秒のクールダウンが発生します</div>
+          `;
+        }
+        const qBtns = document.querySelectorAll('#quickCallBar .quick-call-btn');
+        const qLabels = [
+          `👍 ナイス! [${keybinds.label('call1')}]`,
+          `🛡 カバー頼む! [${keybinds.label('call2')}]`,
+          `⚡ パス! [${keybinds.label('call3')}]`
+        ];
+        qBtns.forEach((b, i) => { if (qLabels[i]) b.textContent = qLabels[i]; });
+      }
+
+      function renderKeybindGrid() {
+        if (!keybindGrid) return;
+        keybindGrid.innerHTML = KEYBIND_LABELS.map(item => {
+          const isCap = capturingAction === item.id;
+          return `
+            <div class="keybind-item">
+              <span>${item.label}</span>
+              <button type="button" class="keybind-btn${isCap ? ' listening' : ''}" data-kb-action="${item.id}">
+                ${isCap ? 'PRESS KEY...' : keybinds.label(item.id)}
+              </button>
+            </div>
+          `;
+        }).join('');
+        keybindGrid.querySelectorAll('[data-kb-action]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            capturingAction = btn.dataset.kbAction;
+            keybinds.isCapturing = true;
+            renderKeybindGrid();
+          });
+        });
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (!capturingAction) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.code === 'Escape') {
+          capturingAction = null;
+          keybinds.isCapturing = false;
+          renderKeybindGrid();
+          return;
+        }
+        keybinds.set(capturingAction, e.code);
+        showToast(`⌨ キーを [${formatKeyCode(e.code)}] に変更しました`);
+        capturingAction = null;
+        keybinds.isCapturing = false;
+        renderKeybindGrid();
+      }, true);
+
+      if (btnResetKeybinds) {
+        btnResetKeybinds.addEventListener('click', () => {
+          capturingAction = null;
+          keybinds.isCapturing = false;
+          keybinds.reset();
+          renderKeybindGrid();
+          showToast('⌨ キー設定を初期設定に戻しました');
+        });
+      }
+      keybinds.onChange(() => {
+        updateDynamicKeyTexts();
+        renderTutorialCourseMenu();
+      });
+      renderKeybindGrid();
+      updateDynamicKeyTexts();
+
+      function renderTutorialCourseMenu() {
+        if (!tutCourseGrid) return;
+        const mv = `${keybinds.label('moveUp')}/${keybinds.label('moveLeft')}/${keybinds.label('moveDown')}/${keybinds.label('moveRight')}`;
+        const courses = [
+          {
+            id: 'basic',
+            title: '⚔ 基本操作 (4 STEP)',
+            desc: '移動・通常パリィ・ジャストパリィ・空振りクールダウンの基本を練習。',
+            keys: `使用キー: [${mv}] [${keybinds.label('parry')}] / 左クリック`
+          },
+          {
+            id: 'dash',
+            title: '💨 緊急ダッシュ (2 STEP)',
+            desc: '高速回避ステップで間合いを詰めたりボムをかわす操作を練習。',
+            keys: `使用キー: [${keybinds.label('dash')}] [${keybinds.label('parry')}]`
+          },
+          {
+            id: 'items',
+            title: '🎁 アイテム活用 (3 STEP)',
+            desc: 'FAKE DROP（射撃系）・WIDE PARRY（バフ系）・BARRIER（保険）を実戦体験。',
+            keys: `使用キー: [${mv}] [${keybinds.label('parry')}]`
+          },
+          {
+            id: 'team',
+            title: '🛡 チーム戦＆連携 (3 STEP)',
+            desc: '味方への安全パス・ワンボタン連携コール・ハイリスク味方蘇生を練習。',
+            keys: `使用キー: [${keybinds.label('passSkill')}] / 右クリック・[${keybinds.label('call1')}〜${keybinds.label('call3')}][${keybinds.label('smartCall')}]`
+          },
+          {
+            id: 'boss',
+            title: '👑 ボス戦 (2 STEP)',
+            desc: 'ボス専用の任意減速スキル「FAKE PULSE」と挑戦者の2ダメージ「COMBO SPIKE」を練習。',
+            keys: `使用キー: [${keybinds.label('passSkill')}] / 右クリック・[${keybinds.label('parry')}]`
+          }
+        ];
+        tutCourseGrid.innerHTML = courses.map(c => `
+          <div class="tut-course-card" data-tut-course="${c.id}">
+            <div class="tut-course-title">${c.title}</div>
+            <div class="tut-course-desc">${c.desc}</div>
+            <div class="tut-course-keys font-cyber">${c.keys}</div>
+          </div>
+        `).join('');
+        tutCourseGrid.querySelectorAll('[data-tut-course]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const cid = card.dataset.tutCourse;
+            if (tutorialMenuOverlay) tutorialMenuOverlay.classList.remove('active');
+            titleOverlay.classList.remove('active');
+            fullscreen.handleAutoTrigger();
+            orientation.setRequireLandscape(false);
+            game.startTutorial(cid);
+          });
+        });
+      }
+      renderTutorialCourseMenu();
+
+      if (btnCloseTutMenu) {
+        btnCloseTutMenu.addEventListener('click', () => {
+          if (tutorialMenuOverlay) tutorialMenuOverlay.classList.remove('active');
+        });
+      }
+
+      // チュートリアルコース選択モーダルを開く
       document.getElementById('btnStartTutorial').addEventListener('click', () => {
-        fullscreen.handleAutoTrigger();
-        orientation.setRequireLandscape(false);
-        titleOverlay.classList.remove('active');
-        game.startTutorial();
+        renderTutorialCourseMenu();
+        if (tutorialMenuOverlay) tutorialMenuOverlay.classList.add('active');
       });
 
       // チュートリアル スキップ・完了ボタン
@@ -17775,6 +18396,7 @@
           (iosInstallOverlay && iosInstallOverlay.classList.contains('active'))
         ) return;
 
+        if (keybinds.isCapturing) return;
         if (e.code === 'KeyE') {
           if (titleOverlay && titleOverlay.classList.contains('active')) {
             e.preventDefault();
@@ -17787,7 +18409,7 @@
             e.preventDefault();
             btnStartVersusMatch.click();
           }
-        } else if (e.code === 'KeyR') {
+        } else if (keybinds.matches('retry', e.code)) {
           if (resultOverlay && resultOverlay.classList.contains('active')) {
             e.preventDefault();
             document.getElementById('btnRetry').click();
