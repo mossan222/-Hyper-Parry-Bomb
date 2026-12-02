@@ -1404,6 +1404,161 @@
     .vs-chip-tag.you { background: rgba(0, 240, 255, 0.22); color: #00f0ff; }
     .vs-chip-tag.bot { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
 
+    /* チーム戦：上部スコアバー */
+    #teamScoreBar {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(6, 10, 22, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #teamScoreBar.active {
+      display: inline-flex;
+    }
+    .team-score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      border: 1.5px solid currentColor;
+      background: rgba(0, 0, 0, 0.45);
+    }
+    .team-score-pill.eliminated {
+      opacity: 0.35;
+      text-decoration: line-through;
+    }
+
+    /* チーム戦：スマホ用 PASS サブボタン ＆ 連携コールバー */
+    #passTouchBtn {
+      position: fixed;
+      right: 146px;
+      bottom: 34px;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 234, 0, 0.4), rgba(255, 130, 0, 0.22));
+      border: 2.5px solid var(--yellow);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      box-shadow: 0 0 18px rgba(255, 234, 0, 0.4);
+      pointer-events: auto;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    #passTouchBtn.active {
+      display: flex;
+    }
+    #passTouchBtn:active, #passTouchBtn.pressed {
+      transform: scale(0.92);
+    }
+    #quickCallBar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 62;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    #quickCallBar.active {
+      display: flex;
+    }
+    .quick-call-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(8, 14, 28, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      color: #e6f6ff;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .quick-call-btn:active {
+      transform: scale(0.94);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    /* ロビー：自分のチーム選択ボタン群 */
+    .vs-team-picker {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+    .vs-team-picker.active {
+      display: flex;
+    }
+    .vs-team-btn-group {
+      display: inline-flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .vs-team-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 900;
+      background: rgba(10, 16, 32, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .vs-team-btn.selected {
+      color: #fff;
+      box-shadow: 0 0 12px currentColor;
+    }
+    @media (max-width: 960px), (max-height: 540px) {
+      #passTouchBtn {
+        width: 62px;
+        height: 62px;
+        right: calc(116px + env(safe-area-inset-right, 0px));
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        font-size: 11px;
+      }
+      #teamScoreBar {
+        top: calc(38px + env(safe-area-inset-top, 0px));
+        padding: 3px 9px;
+        gap: 5px;
+      }
+      .team-score-pill {
+        font-size: 10px;
+        padding: 1px 7px;
+      }
+      #quickCallBar {
+        bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+      }
+      .quick-call-btn {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
+    }
+
     /* 観戦バナー */
     #spectateBanner {
       position: fixed;
@@ -1894,9 +2049,23 @@
     <span class="legend-item"><span class="legend-swatch just"></span>[金破線] ジャスト判定</span>
   </div>
 
+  <!-- チーム戦 上部スコアバー -->
+  <div id="teamScoreBar" class="font-cyber"></div>
+
+  <!-- チーム戦 ワンボタン連携コールバー -->
+  <div id="quickCallBar">
+    <button type="button" class="quick-call-btn" data-call="nice">👍 ナイス! [1]</button>
+    <button type="button" class="quick-call-btn" data-call="cover">🛡 カバー頼む! [2]</button>
+    <button type="button" class="quick-call-btn" data-call="pass">⚡ パス! [3]</button>
+  </div>
+
   <!-- スマホ・タッチ端末用UI -->
   <div id="touchControls">
     <div id="touchHint">LEFT SIDE: DRAG TO MOVE</div>
+    <button id="passTouchBtn" type="button">
+      <span>PASS</span>
+      <span style="font-size:9px; opacity:0.85;">味方へ</span>
+    </button>
     <button id="parryTouchBtn" type="button">
       <span>PARRY</span>
       <span style="font-size:10px; opacity:0.8; margin-top:2px;">TAP</span>
@@ -1929,7 +2098,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.9.0</div>
+  <div id="appVersionBadge" class="font-cyber">v3.0.0</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -2004,7 +2173,7 @@
 
       <div class="controls-info">
         <div><strong>[移動]</strong> WASD / 矢印キー（スマホ: 画面左側ドラッグ）</div>
-        <div><strong>[パリィ]</strong> 左クリック / Space（スマホ: 右下PARRYボタン）</div>
+        <div><strong>[パリィ / パス]</strong> 左クリック・Space: パリィ ／ 右クリック・Shift: 味方へパス ／ 1〜3・Q: 連携コール</div>
         <div><strong>[ショートカット]</strong> <strong>Eキー</strong>: スタート ／ <strong>Rキー</strong>: リトライ ／ <strong>Fキー</strong>: 全画面切替</div>
         <div><strong>[ジャストパリィ]</strong> 当たる直前ギリギリで弾くと超加速＆カーブ弾道＆バイブ演出！</div>
         <div style="color:#ff7b9c;">※範囲外で空振りすると0.6秒のクールダウンが発生します</div>
@@ -2163,11 +2332,15 @@
         <button type="button" class="btn btn-secondary font-cyber" id="btnShareInviteLink" style="padding: 9px 12px; font-size: 12px; border-color: rgba(0,240,255,0.45); color: #00f0ff;">📤 リンクを共有</button>
       </div>
 
-      <!-- 名前変更（ロビー内でも変更可能） -->
+      <!-- 名前変更＆チーム選択（ロビー内） -->
       <div class="vs-section" style="padding: 9px 12px;">
         <div class="submit-box" style="margin: 0; align-items: center;">
           <input type="text" id="lobbyNameInput" class="name-input" maxlength="12" placeholder="あなたの名前" style="padding: 7px 10px; font-size: 13px;" />
           <button type="button" class="icon-btn active-accent font-cyber" id="btnLobbySaveName" style="padding: 8px 12px;">名前変更</button>
+        </div>
+        <div class="vs-team-picker" id="lobbyMyTeamPicker">
+          <span style="font-size: 11px; font-weight: 800; color: #cbd5e1;">自分のチーム選択:</span>
+          <div class="vs-team-btn-group" id="lobbyMyTeamBtns"></div>
         </div>
       </div>
 
@@ -2196,6 +2369,47 @@
           </label>
         </div>
         <div class="vs-setting-row">
+          <span>チーム戦 (TEAM BATTLE)</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="lobbyTeamMode" />
+            <span id="lobbyTeamModeLabel">OFF（個人戦）</span>
+          </label>
+        </div>
+        <div id="lobbyTeamSubSettings" style="display:none; padding: 4px 0 4px 10px; border-left: 2px solid rgba(0,240,255,0.35); margin-bottom: 4px;">
+          <div class="vs-setting-row">
+            <span>チーム数 (2〜4)</span>
+            <select id="lobbyTeamCount" class="vs-select font-cyber">
+              <option value="2" selected>2 TEAMS (RED vs BLUE)</option>
+              <option value="3">3 TEAMS</option>
+              <option value="4">4 TEAMS</option>
+            </select>
+          </div>
+          <div class="vs-setting-row">
+            <span>チーム分け</span>
+            <div style="display:inline-flex; gap:6px; align-items:center;">
+              <select id="lobbyTeamAssign" class="vs-select font-cyber">
+                <option value="manual" selected>手動選択</option>
+                <option value="random">ランダム</option>
+              </select>
+              <button type="button" class="vs-mini-btn font-cyber" id="btnShuffleTeams" title="全参加者をランダム均等分け">🎲 シャッフル</button>
+            </div>
+          </div>
+          <div class="vs-setting-row">
+            <span>フレンドリーファイア (味方被弾)</span>
+            <label class="vs-toggle">
+              <input type="checkbox" id="lobbyFriendlyFire" />
+              <span id="lobbyFriendlyFireLabel">OFF（安全）</span>
+            </label>
+          </div>
+          <div class="vs-setting-row">
+            <span>ハイリスク味方蘇生</span>
+            <label class="vs-toggle">
+              <input type="checkbox" id="lobbyReviveEnabled" checked />
+              <span id="lobbyReviveLabel">ON（4秒・鈍足＆狙われやすい）</span>
+            </label>
+          </div>
+        </div>
+        <div class="vs-setting-row">
           <span>残機制 (ストック制)</span>
           <label class="vs-toggle">
             <input type="checkbox" id="lobbyStockMode" />
@@ -2211,6 +2425,13 @@
             <option value="6">6 LIVES</option>
             <option value="7">7 LIVES</option>
           </select>
+        </div>
+        <div class="vs-setting-row" id="lobbySharedStockRow" style="display:none;">
+          <span>チーム共有残機 (ストックシェア)</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="lobbySharedStock" />
+            <span id="lobbySharedStockLabel">OFF（個人残機）</span>
+          </label>
         </div>
         <div class="vs-setting-row">
           <span>常時当たり判定 (流れ弾モード)</span>
@@ -2312,7 +2533,7 @@
   <!-- ONLINE VERSUS アイテム一覧・効果説明モーダル -->
   <div id="itemGuideOverlay" class="overlay">
     <div class="panel" style="max-width: 660px;">
-      <div class="mode-badge font-cyber" style="background: rgba(232,121,249,0.2); color: #f0abfc; margin-bottom: 4px;">ONLINE VERSUS // ALL 9 ITEMS</div>
+      <div class="mode-badge font-cyber" style="background: rgba(232,121,249,0.2); color: #f0abfc; margin-bottom: 4px;">ONLINE VERSUS // ALL 11 ITEMS</div>
       <h2 class="game-title font-cyber" style="font-size: 24px; margin-bottom: 2px;">ITEM GUIDE</h2>
       <div class="game-subtitle" style="margin-bottom: 6px;">ひし形＝次のパリィで発動 ／ 丸＝拾った瞬間に発動</div>
 
@@ -2455,7 +2676,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.9.0';
+    const APP_VERSION = 'v3.0.0';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -2851,6 +3072,19 @@
       '#ff7b00', '#38bdf8', '#f43f5e', '#84cc16', '#e879f9'
     ];
 
+    const TEAM_DEFS = [
+      { id: 0, name: 'RED',    short: 'R', color: '#ff2a55', bg: 'rgba(255,42,85,0.22)' },
+      { id: 1, name: 'BLUE',   short: 'B', color: '#00d2ff', bg: 'rgba(0,210,255,0.22)' },
+      { id: 2, name: 'YELLOW', short: 'Y', color: '#ffea00', bg: 'rgba(255,234,0,0.22)' },
+      { id: 3, name: 'GREEN',  short: 'G', color: '#00ff88', bg: 'rgba(0,255,136,0.22)' }
+    ];
+
+    const QUICK_CALLS = {
+      nice:  { id: 'nice',  text: 'ナイス！👍',   color: '#00ff88' },
+      cover: { id: 'cover', text: 'カバー頼む！🛡', color: '#ff5ca8' },
+      pass:  { id: 'pass',  text: 'パス！⚡',     color: '#ffea00' }
+    };
+
     const VERSUS_ITEMS = {
       fake_drop: {
         id: 'fake_drop', label: 'FAKE DROP', short: '⚡FAKE DROP', color: '#e879f9', bg: 'rgba(168,85,247,0.35)',
@@ -2905,6 +3139,18 @@
         cat: 'instant', catLabel: '即時発動', icon: 'x2',
         catchphrase: 'CHAOS DOUBLE', cutinSub: 'ボム2個同時出現！',
         desc: '誰か1人がK.O.されるまで、アリーナ上のボムが一時的に2個に増加！多人数戦が一気にカオス化。'
+      },
+      team_barrier: {
+        id: 'team_barrier', label: 'TEAM BARRIER', short: 'T-BARRIER', color: '#00f0ff', bg: 'rgba(0,240,255,0.32)',
+        cat: 'buff', catLabel: 'チーム戦専用・6秒間', icon: '🛡+', teamOnly: true,
+        catchphrase: 'ALLIED AEGIS', cutinSub: '味方全員にシールド付与！',
+        desc: '【チーム戦専用】拾うと生存中の味方全員に6秒間のバリアを展開！チーム全員の直撃を1回ずつ自動パリィで防ぐ。'
+      },
+      sync_target: {
+        id: 'sync_target', label: 'SYNC TARGET', short: 'SYNC!', color: '#ff3864', bg: 'rgba(255,56,100,0.35)',
+        cat: 'instant', catLabel: 'チーム戦専用・即時', icon: '⌖', teamOnly: true,
+        catchphrase: 'FOCUS FIRE!!', cutinSub: '敵1人へ全ボム集中砲火！',
+        desc: '【チーム戦専用】敵チームの1人をロックオンし、稼働中の全ボムのターゲットをその敵に集中させて加速する！'
       }
     };
     const VERSUS_ITEM_KEYS = Object.keys(VERSUS_ITEMS);
@@ -2941,6 +3187,9 @@
         this.lastParryHit = false;
         this.lastParryJust = false;
         this.lastParryHitCount = -1;
+        this.lastParryIsPass = false;
+        this.localCallSeq = 0;
+        this.lastCallId = '';
 
         // UI / Engine へのコールバック
         this.onLobbyUpdate = null;
@@ -3035,6 +3284,12 @@
           hostId: this.myId,
           maxPlayers: 4,
           fillBots: true,
+          teamMode: false,
+          teamCount: 2,
+          teamAssign: 'manual',
+          sharedStock: false,
+          friendlyFire: false,
+          reviveEnabled: true,
           stockMode: false,
           stockCount: 3,
           alwaysHit: false,
@@ -3048,6 +3303,7 @@
         const playerObj = {
           id: this.myId,
           name: cleanName,
+          team: 0,
           joinedAt: now,
           connected: true
         };
@@ -3098,9 +3354,22 @@
             return { ok: false, error: `このルームは満員です（${existingCount}/${maxP}人）` };
           }
 
+          const tc = Math.max(2, Math.min(4, Number((roomVal.meta && roomVal.meta.teamCount) || 2)));
+          const counts = new Array(tc).fill(0);
+          Object.values(curPlayers).forEach((pl) => {
+            if (pl && pl.id !== this.myId) {
+              const t = Math.max(0, Math.min(tc - 1, Number(pl.team || 0)));
+              counts[t]++;
+            }
+          });
+          let bestTeam = 0;
+          for (let ti = 1; ti < tc; ti++) {
+            if (counts[ti] < counts[bestTeam]) bestTeam = ti;
+          }
           const playerObj = {
             id: this.myId,
             name: cleanName,
+            team: bestTeam,
             joinedAt: Date.now(),
             connected: true
           };
@@ -3240,7 +3509,31 @@
         this.refs = [];
       }
 
-      updateHostSettings({ maxPlayers, fillBots, stockMode, stockCount, alwaysHit, itemsEnabled, itemSpawnRate, enabledItems }) {
+      setMyTeam(teamId) {
+        if (!this.roomId || !this.net.db) return;
+        const tc = Math.max(2, Math.min(4, Number((this.meta && this.meta.teamCount) || 2)));
+        const t = Math.max(0, Math.min(tc - 1, Math.floor(Number(teamId || 0))));
+        this.net.db.ref(`rooms/${this.roomId}/players/${this.myId}/team`).set(t).catch(() => {});
+      }
+
+      shufflePlayerTeams() {
+        if (!this.isHost || !this.roomId || !this.net.db) return;
+        const tc = Math.max(2, Math.min(4, Number((this.meta && this.meta.teamCount) || 2)));
+        const ids = Object.keys(this.players || {});
+        for (let i = ids.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
+        }
+        const updates = {};
+        ids.forEach((id, idx) => {
+          updates[`players/${id}/team`] = idx % tc;
+        });
+        if (Object.keys(updates).length > 0) {
+          this.net.db.ref(`rooms/${this.roomId}`).update(updates).catch(() => {});
+        }
+      }
+
+      updateHostSettings({ maxPlayers, fillBots, teamMode, teamCount, teamAssign, sharedStock, friendlyFire, reviveEnabled, stockMode, stockCount, alwaysHit, itemsEnabled, itemSpawnRate, enabledItems }) {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const patch = {};
         if (typeof maxPlayers === 'number') {
@@ -3248,6 +3541,24 @@
         }
         if (typeof fillBots === 'boolean') {
           patch.fillBots = fillBots;
+        }
+        if (typeof teamMode === 'boolean') {
+          patch.teamMode = teamMode;
+        }
+        if (typeof teamCount === 'number') {
+          patch.teamCount = Math.max(2, Math.min(4, Math.floor(teamCount)));
+        }
+        if (teamAssign === 'manual' || teamAssign === 'random') {
+          patch.teamAssign = teamAssign;
+        }
+        if (typeof sharedStock === 'boolean') {
+          patch.sharedStock = sharedStock;
+        }
+        if (typeof friendlyFire === 'boolean') {
+          patch.friendlyFire = friendlyFire;
+        }
+        if (typeof reviveEnabled === 'boolean') {
+          patch.reviveEnabled = reviveEnabled;
         }
         if (typeof stockMode === 'boolean') {
           patch.stockMode = stockMode;
@@ -3281,6 +3592,23 @@
         const nextMatchId = (this.meta ? Number(this.meta.matchId || 0) : 0) + 1;
         this.latestResults = null;
         try {
+          if (this.meta && this.meta.teamMode && this.meta.teamAssign === 'random') {
+            const tc = Math.max(2, Math.min(4, Number(this.meta.teamCount || 2)));
+            const ids = Object.keys(this.players || {});
+            for (let i = ids.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
+            }
+            const tUpdates = {};
+            ids.forEach((id, idx) => {
+              const assigned = idx % tc;
+              tUpdates[`players/${id}/team`] = assigned;
+              if (this.players[id]) this.players[id].team = assigned;
+            });
+            if (Object.keys(tUpdates).length > 0) {
+              await roomRef.update(tUpdates);
+            }
+          }
           await roomRef.child('inputs').remove();
           await roomRef.child('results').remove();
           await roomRef.child('state').remove();
@@ -3330,11 +3658,16 @@
           this.inputInFlight = false;
         }
 
+        const hasCall = !!(extra && extra.callId);
         if (forceParry) {
           this.localParrySeq++;
           this.lastParryHit = !!(extra && extra.parryHit);
           this.lastParryJust = !!(extra && extra.parryJust);
           this.lastParryHitCount = (extra && typeof extra.hitCount === 'number') ? extra.hitCount : -1;
+          this.lastParryIsPass = !!(extra && extra.isPass);
+        } else if (hasCall) {
+          this.localCallSeq++;
+          this.lastCallId = String(extra.callId);
         } else {
           if (this.inputInFlight) return;
           const minInterval = moved ? 50 : 260;
@@ -3359,6 +3692,9 @@
           parryHit: !!this.lastParryHit,
           parryJust: !!this.lastParryJust,
           parryHitCount: this.lastParryHitCount,
+          parryIsPass: !!this.lastParryIsPass,
+          callSeq: this.localCallSeq,
+          callId: this.lastCallId || '',
           ts: this.net.getServerTime()
         };
         if (rX !== null) {
@@ -3366,7 +3702,7 @@
           payload.y = rY;
         }
 
-        if (this.inputInFlight && forceParry) {
+        if (this.inputInFlight && (forceParry || hasCall)) {
           // 進行中パケットがあってもパリィ入力は最新を予約して完了直後に即送出
           this.pendingInput = payload;
           return;
@@ -5316,6 +5652,15 @@
         this.versusStockMode = false;
         this.versusStockCount = 1;
         this.versusAlwaysHit = false;
+        this.versusTeamMode = false;
+        this.versusTeamCount = 2;
+        this.versusSharedStock = false;
+        this.versusFriendlyFire = false;
+        this.versusReviveEnabled = true;
+        this.teamStocks = {};
+        this.teamInitialSizes = {};
+        this.reviveZones = [];
+        this.versusClientCallHandled = {};
         this.versusItemsEnabled = true;
         this.versusItemSpawnRate = 'normal';
         this.versusEnabledItemKeys = VERSUS_ITEM_KEYS.slice();
@@ -5367,10 +5712,24 @@
           if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
           this.keys[e.code] = true;
-          if (this.state === 'playing' && e.code === 'Space') {
-            e.preventDefault();
-            this.bgm.ensureStarted();
-            this.triggerPlayerParry();
+          if (this.state === 'playing') {
+            if (e.code === 'Space') {
+              e.preventDefault();
+              this.bgm.ensureStarted();
+              this.triggerPlayerParry(false);
+            } else if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && this.isTeamBattle()) {
+              e.preventDefault();
+              this.bgm.ensureStarted();
+              this.triggerPlayerParry(true);
+            } else if (this.isTeamBattle() && !e.repeat) {
+              if (e.code === 'Digit1') this.triggerQuickCall('nice');
+              else if (e.code === 'Digit2') this.triggerQuickCall('cover');
+              else if (e.code === 'Digit3') this.triggerQuickCall('pass');
+              else if (e.code === 'KeyQ') {
+                const smart = (this.player && (this.player.cooldown > 0 || (this.bomb && this.bomb.targetId === this.player.id))) ? 'cover' : 'pass';
+                this.triggerQuickCall(smart);
+              }
+            }
           }
         });
         window.addEventListener('keyup', (e) => {
@@ -5383,10 +5742,18 @@
           this.mouse.x = (e.clientX - rect.left - this.offsetX) / this.scale;
           this.mouse.y = (e.clientY - rect.top - this.offsetY) / this.scale;
         });
+        this.canvas.addEventListener('contextmenu', (e) => {
+          if (this.state === 'playing' && this.isTeamBattle()) e.preventDefault();
+        });
         this.canvas.addEventListener('mousedown', (e) => {
-          if (e.button === 0 && this.state === 'playing') {
+          if (this.state !== 'playing') return;
+          if (e.button === 0) {
             this.bgm.ensureStarted();
-            this.triggerPlayerParry();
+            this.triggerPlayerParry(false);
+          } else if (e.button === 2 && this.isTeamBattle()) {
+            e.preventDefault();
+            this.bgm.ensureStarted();
+            this.triggerPlayerParry(true);
           }
         });
 
@@ -5457,7 +5824,33 @@
         parryBtn.addEventListener('mousedown', (e) => {
           e.stopPropagation();
           this.bgm.ensureStarted();
-          if (this.state === 'playing') this.triggerPlayerParry();
+          if (this.state === 'playing') this.triggerPlayerParry(false);
+        });
+
+        const passBtn = document.getElementById('passTouchBtn');
+        if (passBtn) {
+          passBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            this.bgm.ensureStarted();
+            passBtn.classList.add('pressed');
+            if (this.state === 'playing') this.triggerPlayerParry(true);
+          }, { passive: false });
+          passBtn.addEventListener('touchend', () => passBtn.classList.remove('pressed'));
+          passBtn.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+            this.bgm.ensureStarted();
+            if (this.state === 'playing') this.triggerPlayerParry(true);
+          });
+        }
+
+        document.querySelectorAll('#quickCallBar .quick-call-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (this.state === 'playing' && this.isTeamBattle()) {
+              this.triggerQuickCall(btn.dataset.call);
+            }
+          });
         });
       }
 
@@ -5777,6 +6170,10 @@
         this.versusEventQueue = [];
         this.items = [];
         this.itemBeams = [];
+        this.reviveZones = [];
+        this.teamStocks = {};
+        this.teamInitialSizes = {};
+        this.versusTeamMode = false;
         this.extraBomb = null;
         this.cutin = null;
         this.resetWipeout();
@@ -5786,6 +6183,12 @@
         document.getElementById('touchControls').classList.remove('active');
         document.getElementById('tutorialBar').classList.remove('active');
         document.getElementById('spectateBanner').classList.remove('active');
+        const tBar = document.getElementById('teamScoreBar');
+        if (tBar) tBar.classList.remove('active');
+        const qBar = document.getElementById('quickCallBar');
+        if (qBar) qBar.classList.remove('active');
+        const pBtn = document.getElementById('passTouchBtn');
+        if (pBtn) pBtn.classList.remove('active');
         document.getElementById('quitBtn').style.display = 'none';
         this.resize();
       }
@@ -5805,28 +6208,43 @@
         this.localPendingKo = null;
         this.localPredictedParryAt = 0;
         this.versusClientParryHandled = {};
+        this.versusClientCallHandled = {};
         if (this.versusMgr) {
           this.versusMgr.localParrySeq = 0;
           this.versusMgr.lastParryHit = false;
           this.versusMgr.lastParryJust = false;
           this.versusMgr.lastParryHitCount = -1;
+          this.versusMgr.lastParryIsPass = false;
+          this.versusMgr.localCallSeq = 0;
+          this.versusMgr.lastCallId = '';
         }
         this.versusElimOrder = [];
         this.versusMatchEnded = false;
         this.versusResultsCache = null;
+        this.versusTeamMode = !!(meta && meta.teamMode);
+        this.versusTeamCount = Math.max(2, Math.min(4, Math.floor(Number((meta && meta.teamCount) || 2))));
         this.versusStockMode = !!(meta && meta.stockMode);
         this.versusStockCount = this.versusStockMode
           ? Math.max(3, Math.min(7, Math.floor(Number((meta && meta.stockCount) || 3))))
           : 1;
+        this.versusSharedStock = !!(this.versusTeamMode && this.versusStockMode && meta && meta.sharedStock);
+        this.versusFriendlyFire = !!(this.versusTeamMode && meta && meta.friendlyFire);
+        this.versusReviveEnabled = !!(this.versusTeamMode && (!meta || meta.reviveEnabled !== false));
         this.versusAlwaysHit = !!(meta && meta.alwaysHit);
         this.versusItemsEnabled = meta ? (meta.itemsEnabled !== false) : true;
         this.versusItemSpawnRate = (meta && meta.itemSpawnRate === 'high') ? 'high' : 'normal';
         const enabledMap = (meta && meta.enabledItems && typeof meta.enabledItems === 'object') ? meta.enabledItems : null;
-        this.versusEnabledItemKeys = enabledMap
-          ? VERSUS_ITEM_KEYS.filter(k => enabledMap[k] !== false)
-          : VERSUS_ITEM_KEYS.slice();
+        this.versusEnabledItemKeys = VERSUS_ITEM_KEYS.filter(k => {
+          if (enabledMap && enabledMap[k] === false) return false;
+          const def = VERSUS_ITEMS[k];
+          if (def && def.teamOnly && !this.versusTeamMode) return false;
+          return true;
+        });
         this.items = [];
         this.itemBeams = [];
+        this.reviveZones = [];
+        this.teamStocks = {};
+        this.teamInitialSizes = {};
         this.extraBomb = null;
         this.itemSeq = 0;
         this.itemSpawnTimer = this.versusItemSpawnRate === 'high' ? 2.0 : 4.5;
@@ -5876,14 +6294,21 @@
           Number(a.joinedAt || 0) - Number(b.joinedAt || 0)
         );
 
+        const tc = this.versusTeamCount;
+        const teamCounts = new Array(tc).fill(0);
         const roster = [];
         realPlayers.slice(0, maxPlayers).forEach((p, idx) => {
+          const assignedTeam = this.versusTeamMode
+            ? Math.max(0, Math.min(tc - 1, Math.floor(Number(p.team != null ? p.team : (idx % tc)))))
+            : -1;
+          if (assignedTeam >= 0) teamCounts[assignedTeam]++;
           roster.push({
             id: p.id,
             name: String(p.name || `P${idx + 1}`).slice(0, 12),
             isBot: false,
             isMe: p.id === versusMgr.myId,
-            color: VERSUS_COLORS[idx % VERSUS_COLORS.length]
+            team: assignedTeam,
+            color: assignedTeam >= 0 ? TEAM_DEFS[assignedTeam].color : VERSUS_COLORS[idx % VERSUS_COLORS.length]
           });
         });
 
@@ -5891,14 +6316,36 @@
           let botNum = 1;
           while (roster.length < maxPlayers) {
             const idx = roster.length;
+            let botTeam = -1;
+            if (this.versusTeamMode) {
+              // 最も人数の少ないチームにBOTを自動均等配置
+              botTeam = 0;
+              for (let ti = 1; ti < tc; ti++) {
+                if (teamCounts[ti] < teamCounts[botTeam]) botTeam = ti;
+              }
+              teamCounts[botTeam]++;
+            }
             roster.push({
               id: `bot_${botNum}`,
               name: `BOT-${botNum}`,
               isBot: true,
               isMe: false,
-              color: VERSUS_COLORS[idx % VERSUS_COLORS.length]
+              team: botTeam,
+              color: botTeam >= 0 ? TEAM_DEFS[botTeam].color : VERSUS_COLORS[idx % VERSUS_COLORS.length]
             });
             botNum++;
+          }
+        }
+
+        // チーム戦時はチームごとにまとまって円周上に配置
+        if (this.versusTeamMode) {
+          roster.sort((a, b) => a.team - b.team);
+          for (let ti = 0; ti < tc; ti++) {
+            const cnt = roster.filter(r => r.team === ti).length;
+            if (cnt > 0) {
+              this.teamInitialSizes[ti] = cnt;
+              if (this.versusSharedStock) this.teamStocks[ti] = this.versusStockCount;
+            }
           }
         }
 
@@ -5922,15 +6369,22 @@
           });
           f.isBot = r.isBot;
           f.isHuman = !r.isBot;
+          f.team = r.team;
           f.aim = Math.atan2(cy - f.y, cx - f.x);
           f.kills = 0;
           f.combo = 0;
           f.maxCombo = 0;
           f.maxSpeed = 0;
           f.elimOrder = 0;
-          f.lives = this.versusStockCount;
-          f.maxLives = this.versusStockCount;
+          f.lives = this.versusSharedStock ? 1 : this.versusStockCount;
+          f.maxLives = this.versusSharedStock ? 1 : this.versusStockCount;
           f.invulnTimer = 0;
+          f.reviveCount = 0;
+          f.isReviving = false;
+          f.lastManAwaken = false;
+          f.callText = '';
+          f.callColor = r.color;
+          f.callTimer = 0;
           f.heldItem = null;
           f.wideParryTimer = 0;
           f.barrierTimer = 0;
@@ -5941,10 +6395,21 @@
           if (r.isMe) this.player = f;
         });
 
+        // チーム戦UI表示
+        const tBar = document.getElementById('teamScoreBar');
+        const qBar = document.getElementById('quickCallBar');
+        const pBtn = document.getElementById('passTouchBtn');
+        if (tBar) tBar.classList.toggle('active', this.versusTeamMode);
+        if (qBar) qBar.classList.toggle('active', this.versusTeamMode);
+        if (pBtn) pBtn.classList.toggle('active', this.versusTeamMode);
+        this.updateTeamScoreBar();
+
         this.bomb = null;
-        const baseBanner = this.versusStockMode
-          ? `STOCK BATTLE (${this.versusStockCount} LIVES) // ${this.fighters.length}P!`
-          : `LAST ONE STANDING // ${this.fighters.length}P BATTLE!`;
+        const baseBanner = this.versusTeamMode
+          ? `TEAM BATTLE (${tc} TEAMS${this.versusSharedStock ? '・SHARED STOCK' : ''})`
+          : (this.versusStockMode
+            ? `STOCK BATTLE (${this.versusStockCount} LIVES) // ${this.fighters.length}P!`
+            : `LAST ONE STANDING // ${this.fighters.length}P BATTLE!`);
         this.showBanner(this.versusAlwaysHit ? `⚡ ALL-HIT // ${baseBanner}` : baseBanner);
         this.startCountdown();
         this.updateHUD();
@@ -5975,27 +6440,220 @@
         return list;
       }
 
+      isTeamBattle() {
+        return this.mode === 'versus' && !!this.versusTeamMode;
+      }
+
+      isSameTeam(a, b) {
+        if (!this.isTeamBattle() || !a || !b) return false;
+        return typeof a.team === 'number' && a.team >= 0 && a.team === b.team;
+      }
+
       getFighterParryRadius(f) {
         if (!f) return 86;
-        return f.parryRadius * (f.wideParryTimer > 0 ? 1.4 : 1.0);
+        let mult = f.wideParryTimer > 0 ? 1.4 : 1.0;
+        if (f.lastManAwaken) mult *= 1.2;
+        return f.parryRadius * mult;
       }
 
       getFighterJustRadius(f) {
         if (!f) return 48;
-        return f.justRadius * (f.wideParryTimer > 0 ? 1.4 : 1.0);
+        let mult = f.wideParryTimer > 0 ? 1.4 : 1.0;
+        if (f.lastManAwaken) mult *= 1.2;
+        return f.justRadius * mult;
+      }
+
+      getFighterMaxCooldown(f) {
+        if (!f) return 0.6;
+        // 蘇生チャージ中はハイリスクペナルティとしてクールダウンが重くなる
+        if (f.isReviving) return 1.0;
+        if (f.lastManAwaken) return 0.38;
+        return f.maxCooldown || 0.6;
       }
 
       isAlwaysHitActive() {
         return this.mode === 'versus' && !!this.versusAlwaysHit;
       }
 
+      /**
+       * ボムがファイターに「直撃ダメージ」を与えうるか
+       */
+      canBombDamageFighter(b, f) {
+        if (!b || !f || !f.alive) return false;
+        // パス弾は味方チームには絶対に当たらない（安全トス）
+        if (b.isPass && this.isTeamBattle() && b.passTeam === f.team) return false;
+        if (b.targetId === f.id) return true;
+        if (!this.isAlwaysHitActive()) return false;
+        // 自分が弾いた直後(0.28秒間)は自爆防止
+        if (b.lastHitterId === f.id && (b.hitGraceTimer || 0) > 0) return false;
+        // フレンドリーファイアOFF時は、味方が弾いたボムの流れ弾はすり抜ける
+        if (this.isTeamBattle() && !this.versusFriendlyFire && b.lastHitterTeam === f.team) return false;
+        return true;
+      }
+
+      /**
+       * ファイターがこのボムを「パリィ（迎撃・受け取り・カバー）」できるか
+       */
       canBombThreatenFighter(b, f) {
         if (!b || !f || !f.alive) return false;
         if (b.targetId === f.id) return true;
-        if (!this.isAlwaysHitActive()) return false;
-        // 自分が弾いた直後(0.28秒間)は自爆・二重パリィを防止
-        if (b.lastHitterId === f.id && (b.hitGraceTimer || 0) > 0) return false;
-        return true;
+        // チーム戦：味方からのパス弾は受け取り可能（スパイク連携）
+        if (b.isPass && this.isTeamBattle() && b.passTeam === f.team && b.passFromId !== f.id) return true;
+        // チーム戦：味方が狙われているボムを割り込んで「カバーパリィ」可能
+        if (this.isTeamBattle() && !b.isPass && b.targetId) {
+          const t = this.fighters.find(x => x.id === b.targetId && x.alive);
+          if (t && this.isSameTeam(t, f)) {
+            if (b.lastHitterId === f.id && (b.hitGraceTimer || 0) > 0) return false;
+            return true;
+          }
+        }
+        return this.canBombDamageFighter(b, f);
+      }
+
+      triggerQuickCall(callId) {
+        if (!this.isTeamBattle() || !this.player || !this.player.alive) return;
+        const def = QUICK_CALLS[callId];
+        if (!def) return;
+        this.player.callText = def.text;
+        this.player.callColor = def.color;
+        this.player.callTimer = 2.2;
+        this.sfx.playTargetSwitch();
+
+        if (this.versusRole === 'host') {
+          this.emitVersusEvent({ type: 'quick_call', actorId: this.player.id, callId: def.id });
+          this.broadcastVersusState(true);
+        } else if (this.versusRole === 'client' && this.versusMgr) {
+          this.versusMgr.pushClientInput(
+            this.player._lastMx || 0,
+            this.player._lastMy || 0,
+            this.player.aim || 0,
+            false,
+            { x: this.player.x, y: this.player.y, vx: this.player.vx, vy: this.player.vy, callId: def.id }
+          );
+        }
+      }
+
+      updateTeamScoreBar() {
+        const bar = document.getElementById('teamScoreBar');
+        if (!bar || !this.isTeamBattle()) return;
+        const pills = [];
+        for (let ti = 0; ti < this.versusTeamCount; ti++) {
+          const members = this.fighters.filter(f => f.team === ti);
+          if (members.length === 0) continue;
+          const aliveCnt = members.filter(f => f.alive).length;
+          const def = TEAM_DEFS[ti];
+          const valText = this.versusSharedStock
+            ? `♥${Number(this.teamStocks[ti] || 0)}`
+            : `${aliveCnt}/${members.length}`;
+          const isElim = aliveCnt === 0 || (this.versusSharedStock && Number(this.teamStocks[ti] || 0) <= 0);
+          pills.push(`<span class="team-score-pill${isElim ? ' eliminated' : ''}" style="color:${def.color};">${def.name} ${valText}</span>`);
+        }
+        const nextHtml = pills.join('<span style="color:#64748b; font-size:10px;">vs</span>');
+        if (this._lastTeamBarHtml !== nextHtml) {
+          this._lastTeamBarHtml = nextHtml;
+          bar.innerHTML = nextHtml;
+        }
+      }
+
+      updateLastManAwakening() {
+        if (!this.isTeamBattle()) return;
+        for (let ti = 0; ti < this.versusTeamCount; ti++) {
+          const initSize = this.teamInitialSizes[ti] || 0;
+          const aliveMembers = this.fighters.filter(f => f.team === ti && f.alive);
+          const shouldAwaken = (initSize >= 2 && aliveMembers.length === 1);
+          for (const f of this.fighters) {
+            if (f.team !== ti) continue;
+            const prev = !!f.lastManAwaken;
+            f.lastManAwaken = shouldAwaken && f.alive;
+            if (!prev && f.lastManAwaken) {
+              this.sfx.playOverdrive();
+              this.shockwaves.push({ x: f.x, y: f.y, radius: 18, maxRadius: 210, alpha: 1, color: '#ffea00' });
+              this.spawnParticles(f.x, f.y, 28, '#ffea00', 400);
+              this.addFloatingText(f.x, f.y - 44, '⚡ LAST MAN AWAKEN!!', '#ffea00', 22);
+              if (this.versusRole === 'host') {
+                this.emitVersusEvent({ type: 'last_man_awaken', actorId: f.id, x: f.x, y: f.y });
+              }
+            }
+          }
+        }
+      }
+
+      updateReviveZones(dt) {
+        if (!this.isTeamBattle() || !this.versusReviveEnabled || this.reviveZones.length === 0) {
+          for (const f of this.fighters) f.isReviving = false;
+          return;
+        }
+        // 全員の蘇生中フラグを一旦リセット
+        for (const f of this.fighters) f.isReviving = false;
+
+        let changed = false;
+        for (let i = this.reviveZones.length - 1; i >= 0; i--) {
+          const z = this.reviveZones[i];
+          const downed = this.fighters.find(f => f.id === z.fighterId);
+          // 既に復活済み・またはチーム全滅ならマーカー削除
+          const teamAlive = this.fighters.filter(f => f.team === z.team && f.alive);
+          if (!downed || downed.alive || teamAlive.length === 0 || (this.versusSharedStock && Number(this.teamStocks[z.team] || 0) <= 0)) {
+            this.reviveZones.splice(i, 1);
+            changed = true;
+            continue;
+          }
+
+          // 同じチームの生存味方が半径54px以内にいればチャージ進行
+          const reviver = teamAlive.find(f => Math.hypot(f.x - z.x, f.y - z.y) <= 54);
+          if (reviver) {
+            reviver.isReviving = true;
+            z.reviverId = reviver.id;
+            z.progress = Math.min(1, z.progress + dt / Math.max(2.5, z.duration));
+
+            // 蘇生完了！
+            if (z.progress >= 1) {
+              downed.alive = true;
+              downed.x = z.x;
+              downed.y = z.y;
+              downed.vx = 0;
+              downed.vy = 0;
+              downed.lives = 1;
+              downed.cooldown = 0;
+              downed.invulnTimer = 1.6;
+              downed.reviveCount = (downed.reviveCount || 0) + 1;
+              downed.elimOrder = 0;
+              reviver.isReviving = false;
+              this.reviveZones.splice(i, 1);
+              changed = true;
+
+              const tCol = (TEAM_DEFS[downed.team] && TEAM_DEFS[downed.team].color) || '#00ff88';
+              this.sfx.playRoundClear();
+              this.shakePower = 14;
+              this.flashAlpha = 0.22;
+              this.flashColor = tCol;
+              this.shockwaves.push({ x: downed.x, y: downed.y, radius: 14, maxRadius: 200, alpha: 1, color: tCol });
+              this.shockwaves.push({ x: downed.x, y: downed.y, radius: 8, maxRadius: 130, alpha: 0.95, color: '#ffffff' });
+              this.spawnParticles(downed.x, downed.y, 34, tCol, 420);
+              this.addFloatingText(downed.x, downed.y - 36, `✨ ${downed.name} REVIVED!!`, '#00ff88', 22);
+
+              // 復活したのが自分なら観戦バナーを消す
+              if (downed.isPlayer) {
+                document.getElementById('spectateBanner').classList.remove('active');
+              }
+
+              this.emitVersusEvent({
+                type: 'revived',
+                actorId: downed.id,
+                name: downed.name,
+                color: tCol,
+                x: downed.x,
+                y: downed.y
+              });
+              this.updateLastManAwakening();
+              this.updateTeamScoreBar();
+            }
+          } else {
+            z.reviverId = null;
+            // 離れると急速にゲージが減る（ハイリスク設計）
+            z.progress = Math.max(0, z.progress - dt * 0.35);
+          }
+        }
+        if (changed) this.broadcastVersusState(true);
       }
 
       getTimingOffsetSec() {
@@ -6082,7 +6740,11 @@
           fdTimer: Math.round((b.fakeDropTimer || 0) * 100) / 100,
           st: !!b.stealthActive,
           od: !!b.overdriveActive,
-          bl: b.blinkTimer > 0
+          bl: b.blinkTimer > 0,
+          ps: !!b.isPass,
+          pt: b.isPass ? (b.passTeam ?? -1) : -1,
+          pf: b.isPass ? (b.passFromId || '') : '',
+          lht: typeof b.lastHitterTeam === 'number' ? b.lastHitterTeam : -1
         };
       }
 
@@ -6099,8 +6761,16 @@
           bomb: this.serializeBomb(this.bomb),
           extraBomb: this.serializeBomb(this.extraBomb),
           items: this.serializeItemsMap(),
+          teamStocks: this.versusSharedStock ? this.teamStocks : null,
+          revives: this.reviveZones.length ? this.reviveZones.map(z => ({
+            fid: z.fighterId, n: z.name, t: z.team,
+            x: Math.round(z.x), y: Math.round(z.y),
+            p: Math.round(z.progress * 100) / 100,
+            act: !!z.reviverId
+          })) : null,
           fighters: this.fighters.map(f => ({
             id: f.id,
+            t: typeof f.team === 'number' ? f.team : -1,
             x: Math.round(f.x * 10) / 10,
             y: Math.round(f.y * 10) / 10,
             vx: Math.round(f.vx || 0),
@@ -6108,6 +6778,8 @@
             alive: !!f.alive,
             lives: f.lives || 0,
             inv: Math.round((f.invulnTimer || 0) * 10) / 10,
+            aw: !!f.lastManAwaken,
+            rv: !!f.isReviving,
             cooldown: Math.round(f.cooldown * 100) / 100,
             parryFlash: Math.round(f.parryFlash * 100) / 100,
             aim: Math.round((f.aim || 0) * 100) / 100,
@@ -6197,9 +6869,15 @@
             f.targetY = Number(sf.y || 0);
           }
           f.alive = !!sf.alive;
+          if (typeof sf.t === 'number' && sf.t >= 0) {
+            f.team = sf.t;
+            if (TEAM_DEFS[sf.t]) f.color = TEAM_DEFS[sf.t].color;
+          }
           if (sf.lives !== undefined) f.lives = Number(sf.lives);
-          if (this.versusStockMode && !f.maxLives) f.maxLives = this.versusStockCount;
+          if (this.versusStockMode && !this.versusSharedStock && !f.maxLives) f.maxLives = this.versusStockCount;
           f.invulnTimer = Number(sf.inv || 0);
+          f.lastManAwaken = !!sf.aw;
+          f.isReviving = !!sf.rv;
           // 自機クールダウンはローカル先行表示と自然に同期
           const hostCd = Number(sf.cooldown || 0);
           if (!f.isPlayer || hostCd > f.cooldown + 0.08 || hostCd === 0) {
@@ -6216,6 +6894,20 @@
           f.barrierTimer = Number(sf.br || 0);
           f.zeroCdTimer = Number(sf.zc || 0);
         });
+
+        // チーム共有残機＆蘇生ゾーン同期
+        if (this.versusSharedStock && st.teamStocks && typeof st.teamStocks === 'object') {
+          this.teamStocks = Object.assign({}, st.teamStocks);
+        }
+        if (this.versusTeamMode) {
+          const rawRev = Array.isArray(st.revives) ? st.revives : (st.revives ? Object.values(st.revives) : []);
+          this.reviveZones = rawRev.filter(Boolean).map(z => ({
+            fighterId: z.fid, name: z.n || 'ALLY', team: Number(z.t || 0),
+            x: Number(z.x || 0), y: Number(z.y || 0),
+            progress: Number(z.p || 0), reviverId: z.act ? 'active' : null
+          }));
+          this.updateTeamScoreBar();
+        }
 
         // フィールド上のアイテム同期（state.items ＆ 独立 items ノードの両方に対応）
         if (st.items !== undefined) {
@@ -6276,6 +6968,10 @@
               stealthActive: !!sb.st,
               overdriveActive: !!sb.od,
               blinkTimer: sb.bl ? 0.08 : 0,
+              isPass: !!sb.ps,
+              passTeam: typeof sb.pt === 'number' ? sb.pt : -1,
+              passFromId: sb.pf || null,
+              lastHitterTeam: typeof sb.lht === 'number' ? sb.lht : -1,
               localParryGuardUntil: 0,
               localParryGuardHitCount: -1,
               trail: [],
@@ -6312,6 +7008,10 @@
           cur.stealthActive = !!sb.st;
           cur.overdriveActive = !!sb.od;
           cur.blinkTimer = sb.bl ? 0.08 : 0;
+          cur.isPass = !!sb.ps;
+          cur.passTeam = typeof sb.pt === 'number' ? sb.pt : -1;
+          cur.passFromId = sb.pf || null;
+          cur.lastHitterTeam = typeof sb.lht === 'number' ? sb.lht : -1;
 
           if (jumped) {
             // BLINKワープなど大幅な位置変化時のみ即スナップ
@@ -6500,6 +7200,68 @@
           this.spawnParticles(ev.x, ev.y, 16, '#00f0ff', 320);
           this.addFloatingText(ev.x, ev.y - 38, 'FAKE DROP!!', '#e879f9', 25);
           this.triggerItemCutin('fake_drop', ev.actorName, ev.actorColor);
+        } else if (ev.type === 'combo_spike') {
+          this.sfx.playOverdrive();
+          this.shakePower = 24;
+          this.flashAlpha = 0.34;
+          this.flashColor = '#ffea00';
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 18, maxRadius: 245, alpha: 1, color: '#ffea00' });
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 12, maxRadius: 170, alpha: 0.95, color: ev.color || '#00f0ff' });
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 8, maxRadius: 110, alpha: 0.95, color: '#ffffff' });
+          this.spawnParticles(ev.x, ev.y, 40, '#ffea00', 540);
+          this.addFloatingText(ev.x, ev.y - 46, '⚡ COMBO SPIKE!!', '#ffea00', 25);
+        } else if (ev.type === 'nice_cover') {
+          this.sfx.playRoundClear();
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 16, maxRadius: 180, alpha: 1, color: '#00ff88' });
+          this.addFloatingText(ev.x, ev.y - 48, '🛡 NICE COVER!!', '#00ff88', 22);
+        } else if (ev.type === 'team_pass') {
+          this.sfx.playTargetSwitch();
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 12, maxRadius: 125, alpha: 0.9, color: '#ffea00' });
+          this.addFloatingText(ev.x, ev.y - 38, '⚡ TEAM PASS!', '#ffea00', 18);
+        } else if (ev.type === 'revived') {
+          this.sfx.playRoundClear();
+          this.shakePower = 14;
+          this.flashAlpha = 0.22;
+          this.flashColor = ev.color || '#00ff88';
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 200, alpha: 1, color: ev.color || '#00ff88' });
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 8, maxRadius: 130, alpha: 0.95, color: '#ffffff' });
+          this.spawnParticles(ev.x, ev.y, 34, ev.color || '#00ff88', 420);
+          this.addFloatingText(ev.x, ev.y - 36, `✨ ${ev.name || 'ALLY'} REVIVED!!`, '#00ff88', 22);
+          if (ev.actorId === myId) {
+            document.getElementById('spectateBanner').classList.remove('active');
+          }
+        } else if (ev.type === 'last_man_awaken') {
+          this.sfx.playOverdrive();
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 18, maxRadius: 210, alpha: 1, color: '#ffea00' });
+          this.spawnParticles(ev.x, ev.y, 28, '#ffea00', 400);
+          this.addFloatingText(ev.x, ev.y - 44, '⚡ LAST MAN AWAKEN!!', '#ffea00', 22);
+        } else if (ev.type === 'team_barrier') {
+          this.sfx.playBarrierBreak();
+          this.shakePower = 14;
+          this.flashAlpha = 0.22;
+          this.flashColor = '#00f0ff';
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 18, maxRadius: 240, alpha: 1, color: '#00f0ff' });
+          this.triggerItemCutin('team_barrier', ev.actorName, ev.actorColor);
+        } else if (ev.type === 'sync_target') {
+          this.sfx.playOverdrive();
+          this.shakePower = 18;
+          this.flashAlpha = 0.25;
+          this.flashColor = '#ff3864';
+          if (typeof ev.toX === 'number' && typeof ev.toY === 'number') {
+            this.itemBeams.push({ x1: ev.x, y1: ev.y, x2: ev.toX, y2: ev.toY, color: '#ff3864', width: 12, life: 0.48, maxLife: 0.48 });
+            this.shockwaves.push({ x: ev.toX, y: ev.toY, radius: 14, maxRadius: 220, alpha: 1, color: '#ff3864' });
+            this.addFloatingText(ev.toX, ev.toY - 40, '⌖ FOCUS FIRE!!', '#ff3864', 24);
+          }
+          this.triggerItemCutin('sync_target', ev.actorName, ev.actorColor);
+        } else if (ev.type === 'quick_call') {
+          const def = QUICK_CALLS[ev.callId];
+          const actor = this.fighters.find(f => f.id === ev.actorId);
+          if (def && actor) {
+            actor.callText = def.text;
+            actor.callColor = def.color;
+            actor.callTimer = 2.2;
+            if (actor.id !== myId) this.sfx.playTargetSwitch();
+          }
         } else if (ev.type === 'wipeout') {
           document.getElementById('spectateBanner').classList.remove('active');
           this.triggerWipeout(
@@ -6513,16 +7275,19 @@
       }
 
       buildVersusStandings(winner) {
-        // 最後に生き残った1人が確実に1位、2位以降は長く生き残った順（脱落が遅かった順）
         const survivor = winner || this.fighters.find(f => f.alive) || null;
+        const winTeam = (this.isTeamBattle() && survivor && typeof survivor.team === 'number') ? survivor.team : -1;
         const winnerId = survivor ? survivor.id : '';
         const list = this.fighters.map(f => {
-          const isWinner = (f.id === winnerId) || !!f.alive;
+          const isWinner = this.isTeamBattle()
+            ? (f.team === winTeam)
+            : ((f.id === winnerId) || !!f.alive);
           return {
             id: f.id,
             name: f.name,
+            team: typeof f.team === 'number' ? f.team : -1,
             isBot: !!f.isBot,
-            alive: isWinner,
+            alive: !!f.alive,
             isWinner,
             lives: f.lives || 0,
             maxLives: f.maxLives || 1,
@@ -6534,15 +7299,20 @@
         });
         list.sort((a, b) => {
           if (a.isWinner !== b.isWinner) return a.isWinner ? -1 : 1;
+          if (a.alive !== b.alive) return a.alive ? -1 : 1;
           if (b.elimOrder !== a.elimOrder) return b.elimOrder - a.elimOrder;
           return b.kills - a.kills;
         });
         const champ = list[0] || survivor;
+        const winTeamName = (winTeam >= 0 && TEAM_DEFS[winTeam]) ? `${TEAM_DEFS[winTeam].name} TEAM` : '';
         return {
           matchId: this.versusMatchId,
+          teamMode: this.isTeamBattle(),
+          winnerTeam: winTeam,
           winnerId: champ ? champ.id : '',
-          winnerName: champ ? champ.name : 'WINNER',
+          winnerName: winTeamName || (champ ? champ.name : 'WINNER'),
           stockMode: !!this.versusStockMode,
+          sharedStock: !!this.versusSharedStock,
           stockCount: this.versusStockCount || 1,
           standings: list,
           timestamp: Date.now()
@@ -6556,6 +7326,12 @@
         document.getElementById('hudLegend').classList.remove('active');
         document.getElementById('touchControls').classList.remove('active');
         document.getElementById('spectateBanner').classList.remove('active');
+        const tBar = document.getElementById('teamScoreBar');
+        if (tBar) tBar.classList.remove('active');
+        const qBar = document.getElementById('quickCallBar');
+        if (qBar) qBar.classList.remove('active');
+        const pBtn = document.getElementById('passTouchBtn');
+        if (pBtn) pBtn.classList.remove('active');
         document.getElementById('quitBtn').style.display = 'none';
 
         const res = this.versusResultsCache || (this.versusMgr && this.versusMgr.latestResults) || this.buildVersusStandings(this.fighters.find(f => f.alive));
@@ -6831,7 +7607,11 @@
         const alive = this.fighters.filter(f => f.alive);
         const nonInvuln = alive.filter(f => !(f.invulnTimer > 0));
         const pool = nonInvuln.length > 0 ? nonInvuln : alive;
-        const target = pool[Math.floor(Math.random() * pool.length)];
+        const revivers = pool.filter(f => f.isReviving);
+        // ハイリスク蘇生：蘇生チャージ中のプレイヤーがいれば75%の確率で優先ロックオン！
+        const target = (revivers.length > 0 && Math.random() < 0.75)
+          ? revivers[Math.floor(Math.random() * revivers.length)]
+          : pool[Math.floor(Math.random() * pool.length)];
         const angle = Math.random() * Math.PI * 2;
         const initSpeed = 280 + Math.min(120, (this.stage - 1) * 20);
 
@@ -6919,7 +7699,7 @@
         return '#00f0ff';                 // シアン
       }
 
-      triggerPlayerParry() {
+      triggerPlayerParry(isPass = false) {
         if (this.orientationPaused || this.countdownRemaining > 0 || this.wipeout.active) return;
         if (!this.player || !this.player.alive || this.nextRoundTimer > 0) return;
         if (this.player.cooldown > 0) return;
@@ -6976,7 +7756,7 @@
               this.player.cooldown = 0;
               this.addFloatingText(this.player.x, this.player.y - 36, 'ZERO CD!', '#4ade80', 14);
             } else {
-              this.player.cooldown = 0.6;
+              this.player.cooldown = this.getFighterMaxCooldown(this.player);
               this.sfx.playWhiff();
               this.addFloatingText(this.player.x, this.player.y - 36, 'MISS...', '#ff4d6d', 15);
             }
@@ -6994,7 +7774,8 @@
                 vy: this.player.vy,
                 parryHit,
                 parryJust,
-                hitCount: curHitCount
+                hitCount: curHitCount,
+                isPass: !!isPass
               }
             );
           }
@@ -7014,10 +7795,10 @@
           return;
         }
 
-        this.tryFighterParry(this.player);
+        this.tryFighterParry(this.player, null, !!isPass);
       }
 
-      tryFighterParry(fighter, remoteInp = null) {
+      tryFighterParry(fighter, remoteInp = null, isPass = false) {
         const bombs = this.getActiveBombs();
         if (!fighter || !fighter.alive || bombs.length === 0 || fighter.cooldown > 0) return;
 
@@ -7062,7 +7843,8 @@
           if (rescuedLocal) {
             this.localPendingKo = null;
           }
-          this.executeParry(fighter, isJust, chosenBomb);
+          const reqPass = !!isPass || !!(remoteInp && remoteInp.parryIsPass);
+          this.executeParry(fighter, isJust, chosenBomb, reqPass);
         } else {
           // ZERO CD 効果中は空振りペナルティなし！
           if (fighter.zeroCdTimer > 0) {
@@ -7072,8 +7854,8 @@
             }
             return;
           }
-          // 空振りペナルティ（0.6秒クールダウン）
-          fighter.cooldown = 0.6;
+          // 空振りペナルティ（覚醒時は短縮、蘇生中はペナルティ増）
+          fighter.cooldown = this.getFighterMaxCooldown(fighter);
           if (fighter.isPlayer) {
             this.sfx.playWhiff();
             this.addFloatingText(fighter.x, fighter.y - 36, 'MISS...', '#ff4d6d', 15);
@@ -7084,46 +7866,107 @@
         }
       }
 
-      executeParry(fighter, isJust, targetBomb = null) {
+      executeParry(fighter, isJust, targetBomb = null, isPassRequest = false) {
         this.versusPendingKo = null;
         this.localPendingKo = null;
         const b = targetBomb || this.bomb;
         if (!b) return;
 
-        // 射撃系アイテムの発動チェック
+        const prevTarget = b.targetId ? this.fighters.find(f => f.id === b.targetId && f.alive) : null;
+        const isComboSpike = !!(this.isTeamBattle() && b.isPass && b.passTeam === fighter.team && b.passFromId !== fighter.id);
+        const isNiceCover = !!(this.isTeamBattle() && !b.isPass && prevTarget && prevTarget.id !== fighter.id && this.isSameTeam(prevTarget, fighter));
+
+        // 射撃系アイテムの発動チェック（パス時は消費しない）
         let usedShotItem = null;
-        if (this.mode === 'versus' && fighter.heldItem) {
+        const allies = this.isTeamBattle()
+          ? this.fighters.filter(f => f.alive && f.id !== fighter.id && this.isSameTeam(f, fighter))
+          : [];
+        const doTeamPass = !!(isPassRequest && this.isTeamBattle() && allies.length > 0 && !isComboSpike);
+
+        if (this.mode === 'versus' && fighter.heldItem && !doTeamPass) {
           usedShotItem = fighter.heldItem;
           fighter.heldItem = null;
         }
 
-        const baseBoost = isJust ? 115 : 68;
+        const baseBoost = isComboSpike ? (isJust ? 210 : 155) : (doTeamPass ? 45 : (isJust ? 115 : 68));
         const isOverdrive = usedShotItem === 'overdrive';
         const speedBoost = isOverdrive ? baseBoost * 3 : baseBoost;
-        b.speed = Math.min(isOverdrive ? 1680 : 1450, b.speed + speedBoost);
+        const maxSpdCap = (isOverdrive || isComboSpike) ? 1680 : 1450;
+        b.speed = Math.min(maxSpdCap, b.speed + speedBoost);
 
-        const others = this.fighters.filter(f => f.alive && f.id !== fighter.id);
-        let nextTarget = null;
         const fighterAim = fighter.isPlayer ? this.getPlayerAimDir() : (typeof fighter.aim === 'number' ? fighter.aim : 0);
-        if (others.length > 0) {
-          if ((fighter.isPlayer || fighter.isHuman) && others.length > 1) {
-            others.sort((a, c) => {
-              const da = Math.atan2(a.y - fighter.y, a.x - fighter.x);
-              const dc = Math.atan2(c.y - fighter.y, c.x - fighter.x);
-              const diffA = Math.abs(Math.atan2(Math.sin(da - fighterAim), Math.cos(da - fighterAim)));
-              const diffC = Math.abs(Math.atan2(Math.sin(dc - fighterAim), Math.cos(dc - fighterAim)));
-              return diffA - diffC;
-            });
-            nextTarget = others[0];
-          } else {
-            nextTarget = others[Math.floor(Math.random() * others.length)];
+        let nextTarget = null;
+        if (doTeamPass) {
+          allies.sort((a, c) => {
+            const da = Math.atan2(a.y - fighter.y, a.x - fighter.x);
+            const dc = Math.atan2(c.y - fighter.y, c.x - fighter.x);
+            const diffA = Math.abs(Math.atan2(Math.sin(da - fighterAim), Math.cos(da - fighterAim)));
+            const diffC = Math.abs(Math.atan2(Math.sin(dc - fighterAim), Math.cos(dc - fighterAim)));
+            return diffA - diffC;
+          });
+          nextTarget = allies[0];
+        } else {
+          const others = this.fighters.filter(f =>
+            f.alive && f.id !== fighter.id && (!this.isTeamBattle() || !this.isSameTeam(f, fighter))
+          );
+          if (others.length > 0) {
+            // ハイリスク蘇生：BOTが弾くとき、蘇生チャージ中の敵がいたら優先的に狙い撃ち！
+            const revEnemies = others.filter(f => f.isReviving);
+            if (!fighter.isHuman && revEnemies.length > 0 && Math.random() < 0.78) {
+              nextTarget = revEnemies[Math.floor(Math.random() * revEnemies.length)];
+            } else if ((fighter.isPlayer || fighter.isHuman) && others.length > 1) {
+              others.sort((a, c) => {
+                const da = Math.atan2(a.y - fighter.y, a.x - fighter.x);
+                const dc = Math.atan2(c.y - fighter.y, c.x - fighter.x);
+                const diffA = Math.abs(Math.atan2(Math.sin(da - fighterAim), Math.cos(da - fighterAim)));
+                const diffC = Math.abs(Math.atan2(Math.sin(dc - fighterAim), Math.cos(dc - fighterAim)));
+                return diffA - diffC;
+              });
+              nextTarget = others[0];
+            } else {
+              nextTarget = others[Math.floor(Math.random() * others.length)];
+            }
           }
         }
 
         b.targetId = nextTarget ? nextTarget.id : fighter.id;
         b.lastHitterId = fighter.id;
+        b.lastHitterTeam = typeof fighter.team === 'number' ? fighter.team : -1;
+        b.isPass = doTeamPass;
+        b.passTeam = doTeamPass ? fighter.team : -1;
+        b.passFromId = doTeamPass ? fighter.id : null;
+        b.passTimer = doTeamPass ? 1.8 : 0;
         b.hitGraceTimer = 0.28;
         b.hitCount = (b.hitCount || 0) + 1;
+
+        if (isComboSpike) {
+          this.sfx.playOverdrive();
+          this.shakePower = 24;
+          this.flashAlpha = 0.34;
+          this.flashColor = '#ffea00';
+          this.shockwaves.push({ x: b.x, y: b.y, radius: 18, maxRadius: 245, alpha: 1, color: '#ffea00' });
+          this.shockwaves.push({ x: b.x, y: b.y, radius: 12, maxRadius: 170, alpha: 0.95, color: fighter.color });
+          this.shockwaves.push({ x: b.x, y: b.y, radius: 8, maxRadius: 110, alpha: 0.95, color: '#ffffff' });
+          this.spawnParticles(b.x, b.y, 40, '#ffea00', 540);
+          this.addFloatingText(fighter.x, fighter.y - 46, '⚡ COMBO SPIKE!!', '#ffea00', 25);
+          if (this.mode === 'versus' && this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'combo_spike', x: b.x, y: b.y, color: fighter.color });
+          }
+        } else if (isNiceCover) {
+          this.sfx.playRoundClear();
+          this.shockwaves.push({ x: b.x, y: b.y, radius: 16, maxRadius: 180, alpha: 1, color: '#00ff88' });
+          this.addFloatingText(fighter.x, fighter.y - 48, '🛡 NICE COVER!!', '#00ff88', 22);
+          if (this.mode === 'versus' && this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'nice_cover', x: b.x, y: b.y });
+          }
+        } else if (doTeamPass) {
+          this.sfx.playTargetSwitch();
+          this.shockwaves.push({ x: b.x, y: b.y, radius: 12, maxRadius: 125, alpha: 0.9, color: '#ffea00' });
+          this.addFloatingText(fighter.x, fighter.y - 38, '⚡ TEAM PASS!', '#ffea00', 18);
+          if (this.mode === 'versus' && this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'team_pass', x: b.x, y: b.y });
+          }
+        }
         b.fakeDropTimer = 0;
         b.fakeDropArmed = false;
         b.fakeDropOwnerId = null;
@@ -7313,8 +8156,55 @@
           return;
         }
 
-        // オンライン対戦・残機制（ホスト権威）：残機が2以上なら1機消費して無敵リスポーン
-        if (this.mode === 'versus' && this.versusRole === 'host' && this.versusStockMode && (victim.lives || 1) > 1) {
+        // オンライン対戦・チーム共有残機（ホスト権威）
+        if (this.mode === 'versus' && this.versusRole === 'host' && this.versusSharedStock && typeof victim.team === 'number' && victim.team >= 0) {
+          const curTeamStock = Number(this.teamStocks[victim.team] || 0);
+          const killerBomb = hitBomb || ((this.extraBomb && this.extraBomb.targetId === victim.id) ? this.extraBomb : this.bomb);
+          this.extraBomb = null;
+          if (killerBomb && killerBomb.lastHitterId && killerBomb.lastHitterId !== victim.id) {
+            const killer = this.fighters.find(f => f.id === killerBomb.lastHitterId);
+            if (killer && !this.isSameTeam(killer, victim)) killer.kills = (killer.kills || 0) + 1;
+          }
+          const nextStock = Math.max(0, curTeamStock - 1);
+          this.teamStocks[victim.team] = nextStock;
+          this.updateTeamScoreBar();
+
+          if (nextStock > 0) {
+            victim.cooldown = 0;
+            victim.invulnTimer = 1.6;
+            this.sfx.playExplosion();
+            this.slowmoTimer = 0.35;
+            this.shakePower = 18;
+            this.flashAlpha = 0.30;
+            this.flashColor = '#ff7b00';
+            this.shockwaves.push({ x: victim.x, y: victim.y, radius: 12, maxRadius: 185, alpha: 1, color: '#ff7b00' });
+            this.spawnParticles(victim.x, victim.y, 34, victim.color, 440);
+            this.addFloatingText(victim.x, victim.y - 24, `TEAM STOCK -1 (残 ${nextStock})`, '#ffea00', 22);
+            this.emitVersusEvent({
+              type: 'stock_loss',
+              victimId: victim.id,
+              livesLeft: nextStock,
+              x: victim.x, y: victim.y, color: victim.color
+            });
+            this.spawnBomb();
+            this.broadcastVersusState(true);
+            this.updateHUD();
+            return;
+          } else {
+            // 共有残機が0になったらそのチーム全員を脱落させる
+            for (const tm of this.fighters) {
+              if (tm.team === victim.team && tm.alive && tm.id !== victim.id) {
+                tm.alive = false;
+                tm.lives = 0;
+                this.versusElimOrder.push(tm.id);
+                tm.elimOrder = this.versusElimOrder.length;
+              }
+            }
+          }
+        }
+
+        // オンライン対戦・個人残機制（ホスト権威）：残機が2以上なら1機消費して無敵リスポーン
+        if (this.mode === 'versus' && this.versusRole === 'host' && this.versusStockMode && !this.versusSharedStock && (victim.lives || 1) > 1) {
           victim.lives = (victim.lives || 1) - 1;
           victim.cooldown = 0;
           victim.invulnTimer = 1.6;
@@ -7322,7 +8212,9 @@
           this.extraBomb = null;
           if (killerBomb && killerBomb.lastHitterId && killerBomb.lastHitterId !== victim.id) {
             const killer = this.fighters.find(f => f.id === killerBomb.lastHitterId);
-            if (killer) killer.kills = (killer.kills || 0) + 1;
+            if (killer && (!this.isTeamBattle() || !this.isSameTeam(killer, victim))) {
+              killer.kills = (killer.kills || 0) + 1;
+            }
           }
 
           this.sfx.playExplosion();
@@ -7352,6 +8244,8 @@
 
         victim.lives = 0;
         victim.alive = false;
+        victim.isReviving = false;
+        victim.lastManAwaken = false;
         this.sfx.playExplosion();
         this.slowmoTimer = 0.55;
         this.shakePower = 24;
@@ -7366,7 +8260,7 @@
         this.spawnParticles(victim.x, victim.y, 26, '#ffea00', 380);
         this.addFloatingText(victim.x, victim.y - 20, 'K.O.!', '#ff2a55', 30);
 
-        // オンライン対戦（ホスト権威）のK.O.処理＆最終決着WIPEOUT
+        // オンライン対戦（ホスト権威）のK.O.処理＆ハイリスク蘇生マーカー＆最終決着WIPEOUT
         if (this.mode === 'versus' && this.versusRole === 'host') {
           this.versusElimOrder.push(victim.id);
           victim.elimOrder = this.versusElimOrder.length;
@@ -7377,7 +8271,9 @@
           // K.O.加算（最後にボムを弾いた相手）
           if (killerBomb && killerBomb.lastHitterId && killerBomb.lastHitterId !== victim.id) {
             const killer = this.fighters.find(f => f.id === killerBomb.lastHitterId);
-            if (killer) killer.kills = (killer.kills || 0) + 1;
+            if (killer && (!this.isTeamBattle() || !this.isSameTeam(killer, victim))) {
+              killer.kills = (killer.kills || 0) + 1;
+            }
           }
 
           const aliveList = this.fighters.filter(f => f.alive);
@@ -7389,15 +8285,45 @@
             color: victim.color
           });
 
-          if (victim.isPlayer && aliveList.length > 1) {
+          // チーム戦：生存チーム数を判定
+          const aliveTeams = this.isTeamBattle()
+            ? Array.from(new Set(aliveList.map(f => f.team).filter(t => typeof t === 'number' && t >= 0)))
+            : [];
+          const isMatchOver = this.isTeamBattle() ? (aliveTeams.length <= 1) : (aliveList.length <= 1);
+
+          // ハイリスク味方蘇生マーカー生成（味方がまだ残っていて試合継続中の場合）
+          if (!isMatchOver && this.isTeamBattle() && this.versusReviveEnabled && !this.versusSharedStock) {
+            const sameTeamAlive = aliveList.some(f => f.team === victim.team);
+            if (sameTeamAlive) {
+              const revDur = 4.0 + (victim.reviveCount || 0) * 1.5;
+              this.reviveZones.push({
+                fighterId: victim.id,
+                name: victim.name,
+                team: victim.team,
+                x: victim.x,
+                y: victim.y,
+                progress: 0,
+                duration: revDur,
+                reviverId: null
+              });
+            }
+          }
+
+          this.updateLastManAwakening();
+          this.updateTeamScoreBar();
+
+          if (victim.isPlayer && !isMatchOver) {
             const specEl = document.getElementById('spectateBanner');
-            specEl.textContent = `👁 SPECTATING // 観戦中（残り ${aliveList.length} 人）`;
+            specEl.textContent = this.versusReviveEnabled && this.isTeamBattle() && !this.versusSharedStock
+              ? `👁 DOWN // 味方の蘇生を待機中（残り ${aliveList.length} 人）`
+              : `👁 SPECTATING // 観戦中（残り ${aliveList.length} 人）`;
             specEl.classList.add('active');
           }
 
-          if (aliveList.length <= 1 && !this.versusMatchEnded) {
+          if (isMatchOver && !this.versusMatchEnded) {
             this.versusMatchEnded = true;
             this.bomb = null;
+            this.reviveZones = [];
             document.getElementById('spectateBanner').classList.remove('active');
             const winner = aliveList[0] || victim;
             const resultsObj = this.buildVersusStandings(winner);
@@ -7406,7 +8332,7 @@
             this.emitVersusEvent({
               type: 'wipeout',
               winnerId: winner.id,
-              winnerName: winner.name,
+              winnerName: resultsObj.winnerName,
               winnerX: winner.x,
               winnerY: winner.y,
               winnerColor: winner.color,
@@ -7418,9 +8344,13 @@
               this.versusMgr.pushHostResults(resultsObj);
             }
 
-            this.triggerWipeout(winner, { x: victim.x, y: victim.y }, () => {
-              this.finishOnlineVersusLocal();
-            });
+            this.triggerWipeout(
+              { id: winner.id, name: resultsObj.winnerName, x: winner.x, y: winner.y, color: winner.color },
+              { x: victim.x, y: victim.y },
+              () => {
+                this.finishOnlineVersusLocal();
+              }
+            );
           } else {
             this.spawnBomb();
             this.broadcastVersusState(true);
@@ -7710,7 +8640,7 @@
               my += this.joystick.dy;
             }
             const len = Math.hypot(mx, my);
-            const moveSpeed = 350;
+            const moveSpeed = this.player.isReviving ? 195 : 350;
             if (len > 0.05) {
               const norm = Math.min(1, len);
               mx = (mx / len) * norm;
@@ -7766,12 +8696,13 @@
             }
           }
 
-          // 全ファイターのバフ＆無敵タイマーをローカルでも滑らかに減少
+          // 全ファイターのバフ・無敵・コールタイマーをローカルでも滑らかに減少
           for (const f of this.fighters) {
             if (f.wideParryTimer > 0) f.wideParryTimer = Math.max(0, f.wideParryTimer - dt);
             if (f.barrierTimer > 0) f.barrierTimer = Math.max(0, f.barrierTimer - dt);
             if (f.zeroCdTimer > 0) f.zeroCdTimer = Math.max(0, f.zeroCdTimer - dt);
             if (f.invulnTimer > 0) f.invulnTimer = Math.max(0, f.invulnTimer - dt);
+            if (f.callTimer > 0) f.callTimer = Math.max(0, f.callTimer - dt);
           }
 
           // ボム（メイン＋エクストラ）もクライアント側で60fpsローカル計算し、ホスト座標へ滑らか補正
@@ -7863,7 +8794,7 @@
           }
 
           const len = Math.hypot(mx, my);
-          const moveSpeed = 350;
+          const moveSpeed = this.player.isReviving ? 195 : 350;
           if (len > 0.05) {
             const norm = Math.min(1, len);
             this.player.vx = (mx / len) * moveSpeed * norm;
@@ -7907,6 +8838,7 @@
           if (f.barrierTimer > 0) f.barrierTimer = Math.max(0, f.barrierTimer - dt);
           if (f.zeroCdTimer > 0) f.zeroCdTimer = Math.max(0, f.zeroCdTimer - dt);
           if (f.invulnTimer > 0) f.invulnTimer = Math.max(0, f.invulnTimer - dt);
+          if (f.callTimer > 0) f.callTimer = Math.max(0, f.callTimer - dt);
           if (!f.isPlayer && f.alive) {
             if (this.mode === 'versus' && this.versusRole === 'host' && f.isHuman) {
               // リモートプレイヤーが途中切断した場合は脱落扱い
@@ -7960,8 +8892,20 @@
                 if (pSeq > handled) {
                   this.versusClientParryHandled[f.id] = pSeq;
                   if (this.countdownRemaining <= 0 && !this.wipeout.active) {
-                    this.tryFighterParry(f, inp);
+                    this.tryFighterParry(f, inp, !!inp.parryIsPass);
                   }
+                }
+                const cSeq = Number(inp.callSeq || 0);
+                const cHandled = this.versusClientCallHandled[f.id] || 0;
+                if (cSeq > cHandled && inp.callId && QUICK_CALLS[inp.callId]) {
+                  this.versusClientCallHandled[f.id] = cSeq;
+                  const cDef = QUICK_CALLS[inp.callId];
+                  f.callText = cDef.text;
+                  f.callColor = cDef.color;
+                  f.callTimer = 2.2;
+                  this.sfx.playTargetSwitch();
+                  this.emitVersusEvent({ type: 'quick_call', actorId: f.id, callId: cDef.id });
+                  this.broadcastVersusState(true);
                 }
               } else {
                 f.vx *= Math.pow(0.001, dt);
@@ -7982,8 +8926,9 @@
           this.updateBomb(dt, this.extraBomb);
         }
 
-        // オンライン対戦ホスト：アイテム出現・拾得管理 ＆ 約20Hz状態同期
+        // オンライン対戦ホスト：ハイリスク蘇生・アイテム出現管理 ＆ 約20Hz状態同期
         if (this.mode === 'versus' && this.versusRole === 'host' && !this.versusMatchEnded) {
+          this.updateReviveZones(dt);
           this.updateVersusItems(dt);
           this.broadcastVersusState(false);
         }
@@ -8338,6 +9283,47 @@
             this.triggerItemCutin('double_bomb', fighter.name, fighter.color);
             this.emitVersusEvent({ type: 'double_bomb', x: cx, y: cy, actorName: fighter.name, actorColor: fighter.color });
           }
+        } else if (def.id === 'team_barrier') {
+          const allies = this.fighters.filter(f => f.alive && (f.id === fighter.id || this.isSameTeam(f, fighter)));
+          for (const ally of allies) {
+            ally.barrierTimer = Math.max(ally.barrierTimer || 0, 6.0);
+            this.shockwaves.push({ x: ally.x, y: ally.y, radius: 16, maxRadius: 170, alpha: 1, color: '#00f0ff' });
+            this.spawnParticles(ally.x, ally.y, 20, '#00f0ff', 320);
+          }
+          this.sfx.playBarrierBreak();
+          this.shakePower = 14;
+          this.flashAlpha = 0.22;
+          this.flashColor = '#00f0ff';
+          this.triggerItemCutin('team_barrier', fighter.name, fighter.color);
+          this.emitVersusEvent({ type: 'team_barrier', x: fighter.x, y: fighter.y, actorName: fighter.name, actorColor: fighter.color });
+        } else if (def.id === 'sync_target') {
+          const enemies = this.fighters.filter(f => f.alive && f.id !== fighter.id && (!this.isTeamBattle() || !this.isSameTeam(f, fighter)));
+          if (enemies.length > 0) {
+            const focus = enemies[Math.floor(Math.random() * enemies.length)];
+            for (const b of this.getActiveBombs()) {
+              b.targetId = focus.id;
+              b.isPass = false;
+              b.passTeam = -1;
+              b.speed = Math.min(1550, b.speed + 90);
+              b.chaseTime = 0;
+              b.chaseWarned = false;
+            }
+            this.sfx.playOverdrive();
+            this.shakePower = 18;
+            this.flashAlpha = 0.25;
+            this.flashColor = '#ff3864';
+            this.itemBeams.push({ x1: fighter.x, y1: fighter.y, x2: focus.x, y2: focus.y, color: '#ff3864', width: 12, life: 0.48, maxLife: 0.48 });
+            this.shockwaves.push({ x: focus.x, y: focus.y, radius: 14, maxRadius: 220, alpha: 1, color: '#ff3864' });
+            this.spawnParticles(focus.x, focus.y, 34, '#ff3864', 440);
+            this.addFloatingText(focus.x, focus.y - 40, '⌖ FOCUS FIRE!!', '#ff3864', 24);
+            this.triggerItemCutin('sync_target', fighter.name, fighter.color);
+            this.emitVersusEvent({
+              type: 'sync_target',
+              x: fighter.x, y: fighter.y,
+              toX: focus.x, toY: focus.y,
+              actorName: fighter.name, actorColor: fighter.color
+            });
+          }
         }
       }
 
@@ -8468,7 +9454,19 @@
           }
         }
 
-        const speedMult = (b.fakeDropTimer > 0) ? 0.1 : 1.0;
+        // チームパス弾：味方に受け取りやすいよう少し減速＆1.8秒経過で敵へ自動再ターゲット
+        if (b.isPass) {
+          b.passTimer = (b.passTimer || 0) - dt;
+          if (b.passTimer <= 0) {
+            b.isPass = false;
+            b.passTeam = -1;
+            const enemies = this.fighters.filter(f => f.alive && f.team !== b.lastHitterTeam);
+            if (enemies.length > 0) {
+              b.targetId = enemies[Math.floor(Math.random() * enemies.length)].id;
+            }
+          }
+        }
+        const speedMult = (b.fakeDropTimer > 0) ? 0.1 : (b.isPass ? 0.72 : 1.0);
         if (b.fakeDropTimer > 0) {
           b.fakeDropTimer = Math.max(0, b.fakeDropTimer - dt);
         }
@@ -8533,8 +9531,8 @@
 
         // 直撃判定（常時当たり判定モードでは狙われていないプレイヤーにも当たり判定を適用）
         const hitCandidates = this.isAlwaysHitActive()
-          ? this.fighters.filter(f => f.alive && !(f.invulnTimer > 0) && this.canBombThreatenFighter(b, f))
-          : (target && target.alive && !(target.invulnTimer > 0) ? [target] : []);
+          ? this.fighters.filter(f => f.alive && !(f.invulnTimer > 0) && this.canBombDamageFighter(b, f))
+          : (target && target.alive && !(target.invulnTimer > 0) && this.canBombDamageFighter(b, target) ? [target] : []);
 
         for (const victim of hitCandidates) {
           const dist = Math.hypot(b.x - victim.x, b.y - victim.y);
@@ -8728,7 +9726,12 @@
           ctx.restore();
         }
 
-        // フィールドアイテム描画（FAKE DROP）
+        // ハイリスク味方蘇生ゾーン描画
+        if (this.reviveZones.length > 0) {
+          this.drawReviveZones(ctx);
+        }
+
+        // フィールドアイテム描画
         if (this.items.length > 0) {
           this.drawItems(ctx);
         }
@@ -9467,14 +10470,53 @@
           ctx.restore();
         }
 
-        // 名前ラベル（自機は常に YOU、他プレイヤーおよびBOTはその名前を表示）
-        const displayLabel = f.isPlayer ? 'YOU' : f.name;
+        // ラストマン覚醒オーラ
+        if (f.lastManAwaken) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius + 13 + Math.sin(this.bgTime * 18) * 3, 0, Math.PI * 2);
+          ctx.strokeStyle = '#ffea00';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([7, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // 名前ラベル（チーム戦時はチーム略称バッジ付き）
+        const tPrefix = (this.isTeamBattle() && typeof f.team === 'number' && TEAM_DEFS[f.team])
+          ? `[${TEAM_DEFS[f.team].short}] `
+          : '';
+        const displayLabel = tPrefix + (f.isPlayer ? 'YOU' : f.name);
         ctx.font = '700 12px Orbitron, "Noto Sans JP", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = f.isPlayer
-          ? (isTargeted ? '#ff5c8a' : '#00f0ff')
-          : 'rgba(255, 255, 255, 0.9)';
+          ? (isTargeted ? '#ff5c8a' : (this.isTeamBattle() ? f.color : '#00f0ff'))
+          : (this.isTeamBattle() ? f.color : 'rgba(255, 255, 255, 0.9)');
         ctx.fillText(displayLabel, f.x, f.y - f.radius - 10);
+
+        // 連携コール吹き出し
+        if (f.callTimer > 0 && f.callText) {
+          ctx.save();
+          const ca = Math.min(1, f.callTimer * 2);
+          ctx.globalAlpha = ca;
+          ctx.font = '900 12px "Noto Sans JP", Orbitron, sans-serif';
+          const tw = ctx.measureText(f.callText).width + 16;
+          const bx = f.x - tw / 2;
+          const by = f.y - f.radius - 46;
+          ctx.fillStyle = 'rgba(6, 12, 26, 0.92)';
+          ctx.strokeStyle = f.callColor || '#00f0ff';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(bx, by, tw, 22, 8) : ctx.rect(bx, by, tw, 22);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = f.callColor || '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(f.callText, f.x, by + 11);
+          ctx.restore();
+        }
 
         // 残機制の残り残機インジケーター（名前の真上にドット表示）
         if (this.mode === 'versus' && this.versusStockMode && (f.maxLives || this.versusStockCount) > 1) {
@@ -9551,6 +10593,8 @@
         if (f.wideParryTimer > 0) statusTags.push({ text: `WIDE ${Math.ceil(f.wideParryTimer)}s`, color: '#ffea00' });
         if (f.barrierTimer > 0) statusTags.push({ text: `🛡 ${Math.ceil(f.barrierTimer)}s`, color: '#22d3ee' });
         if (f.zeroCdTimer > 0) statusTags.push({ text: `∞CD ${Math.ceil(f.zeroCdTimer)}s`, color: '#4ade80' });
+        if (f.lastManAwaken) statusTags.push({ text: '⚡ AWAKEN', color: '#ffea00' });
+        if (f.isReviving) statusTags.push({ text: '⚠ REVIVING', color: '#ff2a55' });
 
         if (statusTags.length > 0) {
           ctx.save();
@@ -9564,6 +10608,54 @@
         }
 
         ctx.restore();
+      }
+
+      drawReviveZones(ctx) {
+        for (const z of this.reviveZones) {
+          const tDef = TEAM_DEFS[z.team] || TEAM_DEFS[0];
+          const isCharging = !!z.reviverId;
+          const r = 52;
+          ctx.save();
+          ctx.translate(z.x, z.y);
+
+          // 蘇生エリア外枠（チャージ中は敵に目立つ赤×チーム色の警告ビーコン！）
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fillStyle = isCharging ? 'rgba(255, 42, 85, 0.16)' : 'rgba(255, 255, 255, 0.05)';
+          ctx.fill();
+          ctx.setLineDash([8, 6]);
+          ctx.strokeStyle = isCharging ? '#ff2a55' : tDef.color;
+          ctx.lineWidth = isCharging ? 3.5 : 2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 蘇生進捗ゲージ円弧
+          if (z.progress > 0.01) {
+            ctx.beginPath();
+            ctx.arc(0, 0, r + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, z.progress));
+            ctx.strokeStyle = '#00ff88';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+          }
+
+          // 中央ダウン十字マーク
+          ctx.strokeStyle = tDef.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-8, 0); ctx.lineTo(8, 0);
+          ctx.moveTo(0, -8); ctx.lineTo(0, 8);
+          ctx.stroke();
+
+          // ラベル
+          ctx.font = '900 10.5px Orbitron, "Noto Sans JP", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isCharging ? '#ffea00' : tDef.color;
+          ctx.fillText(
+            isCharging ? `⚠ REVIVING ${Math.round(z.progress * 100)}%` : `✚ REVIVE: ${z.name}`,
+            0, r + 18
+          );
+          ctx.restore();
+        }
       }
 
       drawItems(ctx) {
@@ -9782,6 +10874,22 @@
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
         ctx.fill();
+
+        // チームパス弾：味方に安全な金色リング＆PASS表示
+        if (b.isPass && !isStealth) {
+          ctx.save();
+          ctx.globalAlpha = 0.9;
+          ctx.strokeStyle = '#ffea00';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius + 9 + Math.sin(this.bgTime * 24) * 2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.font = '900 10px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffea00';
+          ctx.fillText('PASS', b.x, b.y - b.radius - 12);
+          ctx.restore();
+        }
 
         // 常時当たり判定モード：誰でも被弾する危険オーラリング
         if (this.isAlwaysHitActive() && !isStealth) {
@@ -10595,6 +11703,21 @@
       const lobbyMaxPlayers = document.getElementById('lobbyMaxPlayers');
       const lobbyFillBots = document.getElementById('lobbyFillBots');
       const lobbyFillBotsLabel = document.getElementById('lobbyFillBotsLabel');
+      const lobbyTeamMode = document.getElementById('lobbyTeamMode');
+      const lobbyTeamModeLabel = document.getElementById('lobbyTeamModeLabel');
+      const lobbyTeamSubSettings = document.getElementById('lobbyTeamSubSettings');
+      const lobbyTeamCount = document.getElementById('lobbyTeamCount');
+      const lobbyTeamAssign = document.getElementById('lobbyTeamAssign');
+      const btnShuffleTeams = document.getElementById('btnShuffleTeams');
+      const lobbyFriendlyFire = document.getElementById('lobbyFriendlyFire');
+      const lobbyFriendlyFireLabel = document.getElementById('lobbyFriendlyFireLabel');
+      const lobbyReviveEnabled = document.getElementById('lobbyReviveEnabled');
+      const lobbyReviveLabel = document.getElementById('lobbyReviveLabel');
+      const lobbySharedStockRow = document.getElementById('lobbySharedStockRow');
+      const lobbySharedStock = document.getElementById('lobbySharedStock');
+      const lobbySharedStockLabel = document.getElementById('lobbySharedStockLabel');
+      const lobbyMyTeamPicker = document.getElementById('lobbyMyTeamPicker');
+      const lobbyMyTeamBtns = document.getElementById('lobbyMyTeamBtns');
       const lobbyStockMode = document.getElementById('lobbyStockMode');
       const lobbyStockModeLabel = document.getElementById('lobbyStockModeLabel');
       const lobbyStockCountRow = document.getElementById('lobbyStockCountRow');
@@ -10673,8 +11796,14 @@
 
         const maxP = Math.max(2, Math.min(10, Number(meta.maxPlayers || 4)));
         const fillBots = !!meta.fillBots;
+        const teamOn = !!meta.teamMode;
+        const teamCnt = Math.max(2, Math.min(4, Math.floor(Number(meta.teamCount || 2))));
+        const teamAssign = meta.teamAssign === 'random' ? 'random' : 'manual';
+        const ffOn = !!meta.friendlyFire;
+        const reviveOn = meta.reviveEnabled !== false;
         const stockOn = !!meta.stockMode;
         const stockCnt = Math.max(3, Math.min(7, Math.floor(Number(meta.stockCount || 3))));
+        const sharedStockOn = !!(teamOn && stockOn && meta.sharedStock);
         const alwaysHitOn = !!meta.alwaysHit;
         const itemsOn = meta.itemsEnabled !== false;
         const itemRate = meta.itemSpawnRate === 'high' ? 'high' : 'normal';
@@ -10692,10 +11821,22 @@
           lobbyMaxPlayers.value = String(maxP);
           lobbyFillBots.checked = fillBots;
           lobbyFillBotsLabel.textContent = fillBots ? 'ON（空き枠をBOTで埋める）' : 'OFF（実プレイヤーのみ）';
+          if (lobbyTeamMode) lobbyTeamMode.checked = teamOn;
+          if (lobbyTeamModeLabel) lobbyTeamModeLabel.textContent = teamOn ? `ON（${teamCnt}チーム戦）` : 'OFF（個人戦）';
+          if (lobbyTeamSubSettings) lobbyTeamSubSettings.style.display = teamOn ? 'block' : 'none';
+          if (lobbyTeamCount) lobbyTeamCount.value = String(teamCnt);
+          if (lobbyTeamAssign) lobbyTeamAssign.value = teamAssign;
+          if (lobbyFriendlyFire) lobbyFriendlyFire.checked = ffOn;
+          if (lobbyFriendlyFireLabel) lobbyFriendlyFireLabel.textContent = ffOn ? 'ON（味方弾も被弾）' : 'OFF（安全）';
+          if (lobbyReviveEnabled) lobbyReviveEnabled.checked = reviveOn;
+          if (lobbyReviveLabel) lobbyReviveLabel.textContent = reviveOn ? 'ON（4秒・鈍足＆狙われやすい）' : 'OFF（蘇生なし）';
           if (lobbyStockMode) lobbyStockMode.checked = stockOn;
           if (lobbyStockModeLabel) lobbyStockModeLabel.textContent = stockOn ? `ON（残機 ${stockCnt}機）` : 'OFF（1発K.O.）';
           if (lobbyStockCountRow) lobbyStockCountRow.style.display = stockOn ? 'flex' : 'none';
           if (lobbyStockCount) lobbyStockCount.value = String(stockCnt);
+          if (lobbySharedStockRow) lobbySharedStockRow.style.display = (teamOn && stockOn) ? 'flex' : 'none';
+          if (lobbySharedStock) lobbySharedStock.checked = sharedStockOn;
+          if (lobbySharedStockLabel) lobbySharedStockLabel.textContent = sharedStockOn ? 'ON（チーム全員で共有）' : 'OFF（個人残機）';
           if (lobbyAlwaysHit) lobbyAlwaysHit.checked = alwaysHitOn;
           if (lobbyAlwaysHitLabel) lobbyAlwaysHitLabel.textContent = alwaysHitOn ? 'ON（流れ弾でも被弾！）' : 'OFF（ターゲットのみ）';
           lobbyItemsEnabled.checked = itemsOn;
@@ -10722,9 +11863,10 @@
           const itemSummary = activeItemCount > 0
             ? `ON (${activeItemCount}種 / 出現率:${itemRateLabel})`
             : 'OFF';
-          const ruleSummary = (stockOn ? `残機制 (${stockCnt}機)` : '1発K.O.') + (alwaysHitOn ? '・常時被弾' : '');
+          const teamSummary = teamOn ? `${teamCnt}チーム戦${sharedStockOn ? '(共有残機)' : ''}${reviveOn && !sharedStockOn ? '・蘇生ON' : ''}` : '個人戦';
+          const ruleSummary = `${teamSummary} / ` + (stockOn ? `残機${stockCnt}` : '1発K.O.') + (alwaysHitOn ? '・常時被弾' : '');
           lobbyClientSettingsInfo.innerHTML =
-            `最大人数: <strong>${maxP}人</strong> ／ ルール: <strong>${ruleSummary}</strong> ／ BOT埋め: <strong>${fillBots ? 'ON' : 'OFF'}</strong> ／ アイテム: <strong>${itemSummary}</strong> — ホストの試合開始を待機中...`;
+            `最大人数: <strong>${maxP}人</strong> ／ <strong>${ruleSummary}</strong> ／ BOT: <strong>${fillBots ? 'ON' : 'OFF'}</strong> ／ アイテム: <strong>${itemSummary}</strong>`;
         }
 
         const realList = Object.values(playersMap || {}).sort((a, b) =>
@@ -10768,7 +11910,77 @@
             botIdx++;
           }
         }
-        lobbyPlayerList.innerHTML = chips.join('');
+        // 自分のチーム選択ボタン（チーム戦ONかつ手動選択時に表示）
+        if (lobbyMyTeamPicker && lobbyMyTeamBtns) {
+          const showPicker = teamOn && teamAssign === 'manual';
+          lobbyMyTeamPicker.classList.toggle('active', showPicker);
+          if (showPicker) {
+            const myPlayer = playersMap && playersMap[versus.myId];
+            const myTeam = myPlayer ? Math.max(0, Math.min(teamCnt - 1, Number(myPlayer.team || 0))) : 0;
+            lobbyMyTeamBtns.innerHTML = TEAM_DEFS.slice(0, teamCnt).map((td) => {
+              const sel = td.id === myTeam;
+              return `<button type="button" class="vs-team-btn font-cyber${sel ? ' selected' : ''}" data-team="${td.id}" style="border-color:${td.color}; color:${sel ? '#fff' : td.color}; background:${sel ? td.bg : 'rgba(10,16,32,0.85)'};">${td.name}</button>`;
+            }).join('');
+            lobbyMyTeamBtns.querySelectorAll('.vs-team-btn').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                versus.setMyTeam(parseInt(btn.dataset.team, 10));
+              });
+            });
+          }
+        }
+
+        // チーム戦ON時はチップにチーム色バッジを付与
+        if (teamOn) {
+          const realListTeam = Object.values(playersMap || {}).sort((a, b) => Number(a.joinedAt || 0) - Number(b.joinedAt || 0));
+          const tCounts = new Array(teamCnt).fill(0);
+          const teamChips = [];
+          realListTeam.forEach((p, idx) => {
+            const tId = Math.max(0, Math.min(teamCnt - 1, Number(p.team != null ? p.team : (idx % teamCnt))));
+            tCounts[tId]++;
+            const td = TEAM_DEFS[tId];
+            const isMe = p.id === versus.myId;
+            const isH = p.id === meta.hostId;
+            const tags = [`<span class="vs-chip-tag font-cyber" style="background:${td.bg}; color:${td.color};">${td.name}</span>`];
+            if (isH) tags.push('<span class="vs-chip-tag host font-cyber">HOST</span>');
+            if (isMe) tags.push('<span class="vs-chip-tag you font-cyber">YOU</span>');
+            teamChips.push(`
+              <div class="vs-player-chip${isMe ? ' is-me' : ''}" style="border-color:${td.color}88;">
+                <div class="vs-chip-left">
+                  <span class="vs-chip-dot" style="background:${td.color};"></span>
+                  <span class="vs-chip-name">${escHtml(p.name)}</span>
+                </div>
+                <div style="display:flex; gap:4px;">${tags.join('')}</div>
+              </div>
+            `);
+          });
+          if (fillBots) {
+            let botIdx = 1;
+            for (let i = realListTeam.length; i < maxP; i++) {
+              let bt = 0;
+              for (let ti = 1; ti < teamCnt; ti++) {
+                if (tCounts[ti] < tCounts[bt]) bt = ti;
+              }
+              tCounts[bt]++;
+              const td = TEAM_DEFS[bt];
+              teamChips.push(`
+                <div class="vs-player-chip is-bot" style="border-color:${td.color}66;">
+                  <div class="vs-chip-left">
+                    <span class="vs-chip-dot" style="background:${td.color}; opacity:0.8;"></span>
+                    <span class="vs-chip-name">BOT-${botIdx}</span>
+                  </div>
+                  <div style="display:flex; gap:4px;">
+                    <span class="vs-chip-tag font-cyber" style="background:${td.bg}; color:${td.color};">${td.name}</span>
+                    <span class="vs-chip-tag bot font-cyber">BOT</span>
+                  </div>
+                </div>
+              `);
+              botIdx++;
+            }
+          }
+          lobbyPlayerList.innerHTML = teamChips.join('');
+        } else {
+          lobbyPlayerList.innerHTML = chips.join('');
+        }
       }
 
       function showVersusResult(res) {
@@ -10790,7 +12002,8 @@
           const rank = idx + 1;
           const isMe = item.id === versus.myId;
           const isSurvivor = rank === 1 || !!item.isWinner || !!item.alive;
-          const nameLabel = escHtml(item.name) + (isMe ? ' (YOU)' : '') + (item.isBot ? ' [BOT]' : '');
+          const tBadge = (res.teamMode && typeof item.team === 'number' && TEAM_DEFS[item.team]) ? `<span style="color:${TEAM_DEFS[item.team].color}; font-weight:900;">[${TEAM_DEFS[item.team].short}]</span> ` : '';
+          const nameLabel = tBadge + escHtml(item.name) + (isMe ? ' (YOU)' : '') + (item.isBot ? ' [BOT]' : '');
           const statusLabel = isSurvivor ? (res.stockMode ? `🏆 残${Number(item.lives || 1)}機` : '🏆 生存') : 'K.O.';
           return `
             <tr class="rank-${rank}">
@@ -10966,6 +12179,42 @@
       lobbyFillBots.addEventListener('change', () => {
         versus.updateHostSettings({ fillBots: lobbyFillBots.checked });
       });
+      if (lobbyTeamMode) {
+        lobbyTeamMode.addEventListener('change', () => {
+          versus.updateHostSettings({ teamMode: lobbyTeamMode.checked });
+        });
+      }
+      if (lobbyTeamCount) {
+        lobbyTeamCount.addEventListener('change', () => {
+          versus.updateHostSettings({ teamCount: parseInt(lobbyTeamCount.value, 10) });
+        });
+      }
+      if (lobbyTeamAssign) {
+        lobbyTeamAssign.addEventListener('change', () => {
+          versus.updateHostSettings({ teamAssign: lobbyTeamAssign.value });
+        });
+      }
+      if (btnShuffleTeams) {
+        btnShuffleTeams.addEventListener('click', () => {
+          versus.shufflePlayerTeams();
+          showToast('チームをランダムにシャッフルしました！');
+        });
+      }
+      if (lobbyFriendlyFire) {
+        lobbyFriendlyFire.addEventListener('change', () => {
+          versus.updateHostSettings({ friendlyFire: lobbyFriendlyFire.checked });
+        });
+      }
+      if (lobbyReviveEnabled) {
+        lobbyReviveEnabled.addEventListener('change', () => {
+          versus.updateHostSettings({ reviveEnabled: lobbyReviveEnabled.checked });
+        });
+      }
+      if (lobbySharedStock) {
+        lobbySharedStock.addEventListener('change', () => {
+          versus.updateHostSettings({ sharedStock: lobbySharedStock.checked });
+        });
+      }
       if (lobbyStockMode) {
         lobbyStockMode.addEventListener('change', () => {
           versus.updateHostSettings({
