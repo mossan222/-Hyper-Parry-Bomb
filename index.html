@@ -2935,7 +2935,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.1</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.2</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -3897,7 +3897,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.1';
+    const APP_VERSION = 'v5.2.2';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -11232,7 +11232,10 @@
         this.tutorial.whiffDone = false;
         this.tutorial.dashUsed = false;
         this.tutorial.itemPicked = false;
-        this.bomb = null;
+        this.bombs = [];
+        this.itemBeams = [];
+        this.localPendingKo = null;
+        this.versusPendingKo = null;
         this.items = [];
         this.reviveZones = [];
 
@@ -11329,7 +11332,7 @@
         } else if (course === 'items') {
           // 全11アイテムを順番に実戦体験（すべて実際にボムを弾いて効果を確認！）
           const itemSteps = [
-            { type: 'fake_drop',    title: '1/11 FAKE DROP (射撃系)',    desc: `${kh.mv} で【FAKE DROP】を拾い、${kh.pr} でボムを弾こう！敵の直前で0.4秒急ブレーキ！`, autoParry: false },
+            { type: 'fake_drop',    title: '1/11 FAKE DROP (射撃系)',    desc: `${kh.mv} で手前の【FAKE DROP】を拾い、${kh.pr} でボムを弾こう！敵の直前で0.4秒急ブレーキ！`, autoParry: false },
             { type: 'overdrive',    title: '2/11 OVERDRIVE (射撃系)',    desc: `【OVERDRIVE】を拾って ${kh.pr} でボムを弾こう！加速3倍の炎ショットが敵へ飛ぶ！`, autoParry: false },
             { type: 'stealth',      title: '3/11 STEALTH (射撃系)',      desc: `【STEALTH】を拾って ${kh.pr} でボムを弾こう！透明化して敵の直前で突然出現する！`, autoParry: false },
             { type: 'blink_shot',   title: '4/11 BLINK SHOT (射撃系)',   desc: `【BLINK SHOT】を拾って ${kh.pr} でボムを弾こう！敵の手前へ瞬間ワープして襲う！`, autoParry: false },
@@ -11356,8 +11359,9 @@
             this.fighters.push(makeDummy({ id: 'tut_dummy', name: 'TARGET', x: oppPos.x, y: oppPos.y, color: '#ff006e', tutAutoParry: cfg.autoParry }));
           }
 
-          const itemX = cfg.nearPlayer ? (startPos.x + (cx - startPos.x) * 0.38) : cx;
-          const itemY = cfg.nearPlayer ? (startPos.y + (cy - startPos.y) * 0.38) : cy;
+          // 全11アイテム共通でプレイヤーのすぐ手前に配置
+          const itemX = startPos.x + (cx - startPos.x) * 0.38;
+          const itemY = startPos.y + (cy - startPos.y) * 0.38;
           this.tutorial.itemSpawnInfo = {
             id: step,
             type: cfg.type,
@@ -12168,6 +12172,14 @@
         // チュートリアル中は被弾してもゲームオーバーにせず優しく再挑戦（ダミー被弾時は派手に撃破演出！）
         if (this.tutorial && this.tutorial.active) {
           if (victim.isPlayer) {
+            if (this.tutorial.stepCleared) {
+              if (hitBomb) {
+                this.bombs = this.bombs.filter(bm => bm !== hitBomb);
+              } else {
+                this.bombs = [];
+              }
+              return;
+            }
             this.sfx.playWhiff();
             this.shakePower = 10;
             this.flashAlpha = 0.2;
@@ -13475,7 +13487,12 @@
           if (this.tutorial.advanceTimer > 0) {
             this.tutorial.advanceTimer -= rawDt;
             if (this.tutorial.advanceTimer <= 0) {
+              // 次のステップへ進む前に既に発射されている玉・予約タイマーを完全リセット
+              this.bombs = [];
+              this.itemBeams = [];
+              this.tutorial.respawnTimer = 0;
               this.setupTutorialStep(this.tutorial.step + 1);
+              return;
             }
           }
           // アイテムチュートリアル：バフ系アイテムの効果が切れたのに未クリアならアイテムを自動復活
@@ -13491,7 +13508,7 @@
               this.addFloatingText(this.player.x, this.player.y - 36, '時間切れ！アイテム復活！', '#ffea00', 16);
             }
           }
-          if (this.tutorial.respawnTimer > 0) {
+          if (!this.tutorial.stepCleared && this.tutorial.respawnTimer > 0) {
             this.tutorial.respawnTimer -= rawDt;
             if (this.tutorial.respawnTimer <= 0) {
               if (tc === 'items' && this.tutorial.itemSpawnInfo) {
