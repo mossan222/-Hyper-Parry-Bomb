@@ -2114,6 +2114,14 @@
         bottom: calc(26px + env(safe-area-inset-bottom, 0px));
         font-size: 11px;
       }
+      #quickCallBar {
+        left: calc(10px + env(safe-area-inset-left, 0px));
+        transform: none;
+        bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+        flex-wrap: wrap;
+        max-width: calc(100vw - 140px);
+        gap: 4px;
+      }
     }
 
     /* 観戦者リアクション＆お助け介入バー */
@@ -2935,7 +2943,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.2</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.3</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -3897,7 +3905,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.2';
+    const APP_VERSION = 'v5.2.3';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -11295,6 +11303,7 @@
         const makeDummy = (opts) => {
           const d = this.createFighter(Object.assign({ isPlayer: false, skill: 0 }, opts));
           d.tutAutoParry = !!opts.tutAutoParry;
+          d.tutOnlyReceivePass = !!opts.tutOnlyReceivePass;
           if (typeof opts.team === 'number') d.team = opts.team;
           return d;
         };
@@ -11378,7 +11387,10 @@
             this.spawnExtraBomb(this.player.id);
           }
         } else if (course === 'team') {
-          const ally = makeDummy({ id: 'tut_ally', name: 'ALLY', x: cx, y: Math.max(120, cy - 160), color: '#00d2ff', team: 1, tutAutoParry: true });
+          const teamAllyPos = isPortraitArena
+            ? { x: Math.max(84, cx - 150), y: Math.min(this.arenaH - 185, startPos.y - 80) }
+            : { x: Math.max(140, cx - 70), y: Math.max(120, cy - 175) };
+          const ally = makeDummy({ id: 'tut_ally', name: 'ALLY', x: teamAllyPos.x, y: teamAllyPos.y, color: '#00d2ff', team: 1, tutAutoParry: true, tutOnlyReceivePass: true });
           const enemy = makeDummy({ id: 'tut_enemy', name: 'ENEMY', x: oppPos.x, y: oppPos.y, color: '#ff2a55', team: 0, tutAutoParry: false });
           this.fighters.push(ally, enemy);
           if (step === 1) {
@@ -11414,7 +11426,10 @@
             descEl.textContent = `味方からパスされた金色のボムを ${kh.pr} で弾くと【COMBO SPIKE】になりボスへ2ダメージ！弾き返そう！`;
             const bossF = makeDummy({ id: 'tut_boss', name: 'BOSS', x: oppPos.x, y: oppPos.y, color: '#d946ef', team: 0, tutAutoParry: false });
             bossF.isBoss = true; bossF.radius = 29; bossF.lives = 4; bossF.maxLives = 4;
-            const allyF = makeDummy({ id: 'tut_ally2', name: 'ALLY', x: cx, y: Math.max(120, cy - 160), color: '#00d2ff', team: 1, tutAutoParry: true });
+            const bossAllyPos = isPortraitArena
+              ? { x: Math.max(84, cx - 150), y: Math.min(this.arenaH - 185, startPos.y - 120) }
+              : { x: Math.max(140, cx - 70), y: Math.max(120, cy - 175) };
+            const allyF = makeDummy({ id: 'tut_ally2', name: 'ALLY', x: bossAllyPos.x, y: bossAllyPos.y, color: '#00d2ff', team: 1, tutAutoParry: true, tutOnlyReceivePass: true });
             this.fighters.push(bossF, allyF);
             this.updateBossHpBar();
             this.spawnTutorialBomb(185);
@@ -11422,9 +11437,9 @@
               this.bomb.isPass = true;
               this.bomb.passTeam = 1;
               this.bomb.passFromId = allyF.id;
-              this.bomb.x = allyF.x;
-              this.bomb.y = allyF.y + 30;
-              const ang = Math.atan2(this.player.y - this.bomb.y, this.player.x - this.bomb.x);
+              const ang = Math.atan2(this.player.y - allyF.y, this.player.x - allyF.x);
+              this.bomb.x = allyF.x + Math.cos(ang) * 32;
+              this.bomb.y = allyF.y + Math.sin(ang) * 32;
               this.bomb.vx = Math.cos(ang) * 185;
               this.bomb.vy = Math.sin(ang) * 185;
             }
@@ -13583,6 +13598,7 @@
           if (cpu.tutAutoParry && cpu.cooldown <= 0) {
             const pRad = this.getFighterParryRadius(cpu);
             for (const b of this.getActiveBombs()) {
+              if (cpu.tutOnlyReceivePass && (!b.isPass || b.passFromId === cpu.id)) continue;
               if (!this.canBombThreatenFighter(b, cpu)) continue;
               const d = Math.hypot(b.x - cpu.x, b.y - cpu.y);
               if (d <= pRad * 0.85 + b.radius) {
