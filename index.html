@@ -2968,7 +2968,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.6</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.7</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -3967,7 +3967,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.6';
+    const APP_VERSION = 'v5.2.7';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -9220,8 +9220,10 @@
       executeFighterDash(f, dirAngle) {
         if (!f || !f.alive || (f.dashCooldown || 0) > 0) return;
 
-        // 敵の弾のギリギリ近くで回避したら「JUST DODGE」発動！一瞬の無敵時間でボムを貫通（すり抜け）する
+        // 敵の弾のギリギリ近くで回避したら「JUST DODGE」発動！
+        // 一瞬の無敵時間でボムを貫通（すり抜け）し、さらにボムが0.5秒間ターゲットを見失う
         let isJustDodge = false;
+        const dodgedBombs = [];
         const justDodgeBase = Math.max(92, this.getFighterParryRadius(f) * 1.05);
         for (const b of this.getActiveBombs()) {
           if (!this.canBombDamageFighter(b, f) && b.targetId !== f.id) continue;
@@ -9232,13 +9234,18 @@
             (this.versusPendingKo && this.versusPendingKo.fighterId === f.id && this.versusPendingKo.bomb === b);
           if (isPendingThis || d <= justDodgeBase + b.radius) {
             isJustDodge = true;
+            dodgedBombs.push(b);
             if (f.isPlayer && this.localPendingKo && this.localPendingKo.bomb === b) {
               this.localPendingKo = null;
             }
             if (this.versusPendingKo && this.versusPendingKo.fighterId === f.id && this.versusPendingKo.bomb === b) {
               this.versusPendingKo = null;
             }
-            break;
+          }
+        }
+        if (isJustDodge) {
+          for (const db of dodgedBombs) {
+            db.lostTargetTimer = 0.5;
           }
         }
 
@@ -10391,6 +10398,7 @@
           hitCount: b.hitCount || 0,
           fdArmed: !!b.fakeDropArmed,
           fdTimer: Math.round((b.fakeDropTimer || 0) * 100) / 100,
+          lt: Math.round((b.lostTargetTimer || 0) * 100) / 100,
           st: !!b.stealthActive,
           od: !!b.overdriveActive,
           bl: b.blinkTimer > 0,
@@ -10739,6 +10747,7 @@
           cur.hitCount = sbHit;
           cur.fakeDropArmed = !!sb.fdArmed;
           cur.fakeDropTimer = Math.max(0, Number(sb.fdTimer || 0) - leadSec);
+          cur.lostTargetTimer = Math.max(0, Number(sb.lt || 0) - leadSec);
           cur.stealthActive = !!sb.st;
           cur.overdriveActive = !!sb.od;
           cur.blinkTimer = sb.bl ? 0.08 : 0;
@@ -11484,7 +11493,7 @@
             this.spawnTutorialBomb(220);
           } else if (step === 3) {
             titleEl.textContent = 'STEP 3: ジャスト回避（無敵貫通）';
-            descEl.textContent = `ボムがすぐ近くに来た瞬間に ${kh.ds} で回避すると一瞬無敵になり、ボムが自分を貫通するぞ！試してみよう！`;
+            descEl.textContent = `ボムがすぐ近くに来た瞬間に ${kh.ds} で回避すると一瞬無敵で貫通し、玉が0.5秒間ターゲットを見失うぞ！試してみよう！`;
             this.fighters.push(makeDummy({ id: 'tut_dummy', name: 'PRACTICE', x: oppPos.x, y: oppPos.y, color: '#00f0ff', tutAutoParry: true }));
             this.spawnTutorialBomb(210);
           }
@@ -12104,6 +12113,7 @@
         }
 
         b.targetId = nextTarget ? nextTarget.id : fighter.id;
+        b.lostTargetTimer = 0;
         b.lastHitterId = fighter.id;
         b.lastHitterTeam = typeof fighter.team === 'number' ? fighter.team : -1;
         b.isPass = doTeamPass;
@@ -13215,8 +13225,9 @@
 
           // ボム（メイン＋エクストラ）もクライアント側で60fpsローカル計算し、ホスト座標へ滑らか補正
           for (const b of this.getActiveBombs()) {
+            if (b.lostTargetTimer > 0) b.lostTargetTimer = Math.max(0, b.lostTargetTimer - dt);
             const bTarget = this.fighters.find(f => f.id === b.targetId && f.alive);
-            if (bTarget && b.speed > 0) {
+            if (bTarget && b.speed > 0 && !(b.lostTargetTimer > 0)) {
               const desiredAngle = Math.atan2(bTarget.y - b.y, bTarget.x - b.x);
               const currentAngle = Math.atan2(b.vy, b.vx);
               const diff = Math.atan2(Math.sin(desiredAngle - currentAngle), Math.cos(desiredAngle - currentAngle));
@@ -14139,8 +14150,14 @@
           }
         }
 
+        // ジャスト回避によるターゲット見失いタイマー（0.5秒間ホーミング停止して直進）
+        const isTargetLost = (b.lostTargetTimer || 0) > 0;
+        if (isTargetLost) {
+          b.lostTargetTimer = Math.max(0, b.lostTargetTimer - dt);
+        }
+
         // BLINK SHOT ワープ発動（弾いた0.09秒後にターゲットの手前へ瞬間移動）
-        if (b.blinkTimer > 0 && target && target.alive) {
+        if (!isTargetLost && b.blinkTimer > 0 && target && target.alive) {
           b.blinkTimer -= dt;
           if (b.blinkTimer <= 0) {
             b.blinkTimer = 0;
@@ -14177,7 +14194,7 @@
           }
         }
 
-        if (target) {
+        if (target && !isTargetLost) {
           // 無限逃げ対策：一定時間(3秒)パリィされずに追いかけ続けると徐々にスピード＆旋回力が上昇
           const isTutorial = !!(this.tutorial && this.tutorial.active);
           if (!isTutorial && this.countdownRemaining <= 0 && !(b.fakeDropTimer > 0)) {
@@ -14484,9 +14501,9 @@
           ctx.restore();
         }
 
-        // ロックオンライン（メインボム＋DOUBLE BOMB、STEALTH中は非表示）
+        // ロックオンライン（メインボム＋DOUBLE BOMB、STEALTH中・見失い中は非表示）
         for (const b of this.getActiveBombs()) {
-          if (b.stealthActive) continue;
+          if (b.stealthActive || (b.lostTargetTimer || 0) > 0) continue;
           const target = this.fighters.find(f => f.id === b.targetId && f.alive);
           if (target) {
             ctx.save();
@@ -16470,6 +16487,24 @@
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.radius * 0.5, 0, Math.PI * 2);
         ctx.fill();
+
+        // ジャスト回避でターゲットを見失っている間の視覚演出（? LOST）
+        if ((b.lostTargetTimer || 0) > 0 && !isStealth) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius + 9, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '900 12px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText('? LOST', b.x, b.y - b.radius - 12);
+          ctx.restore();
+        }
 
         // ホットポテト（時限爆弾）残り秒数表示
         if (this.versusHotPotato && (b.potatoTimer || 0) > 0 && !isStealth) {
