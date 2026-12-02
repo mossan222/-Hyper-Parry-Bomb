@@ -120,9 +120,8 @@
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.08em;
-      background: rgba(8, 12, 24, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(6px);
+      background: rgba(8, 12, 24, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       pointer-events: none;
     }
     #networkBadge .dot {
@@ -152,11 +151,10 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(8, 14, 28, 0.86);
+      background: rgba(8, 14, 28, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 10px;
       padding: 5px 9px;
-      backdrop-filter: blur(6px);
     }
 
     .icon-btn {
@@ -224,11 +222,10 @@
     }
 
     .hud-box {
-      background: rgba(6, 10, 22, 0.78);
+      background: rgba(6, 10, 22, 0.88);
       border: 1px solid rgba(0, 240, 255, 0.3);
       border-radius: 10px;
       padding: 5px 11px;
-      backdrop-filter: blur(6px);
       min-width: 78px;
     }
     .hud-label {
@@ -257,9 +254,8 @@
       gap: 14px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(6, 10, 22, 0.78);
+      background: rgba(6, 10, 22, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(6px);
       font-size: 11px;
       font-weight: 700;
       color: #d7e6ff;
@@ -1017,10 +1013,9 @@
       width: min(520px, calc(100vw - 24px));
       padding: 10px 14px;
       border-radius: 14px;
-      background: rgba(8, 14, 30, 0.9);
+      background: rgba(8, 14, 30, 0.94);
       border: 1.5px solid rgba(0, 240, 255, 0.55);
       box-shadow: 0 0 24px rgba(0, 240, 255, 0.24);
-      backdrop-filter: blur(8px);
       text-align: center;
     }
     #tutorialBar.active {
@@ -1260,6 +1255,91 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
+    /* アイテム図鑑・説明モーダル */
+    #itemGuideOverlay {
+      z-index: 58;
+    }
+    .item-guide-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      text-align: left;
+      max-height: 54dvh;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin: 10px 0 12px;
+    }
+    @media (min-width: 620px), (max-height: 540px) {
+      .item-guide-list {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .item-guide-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(12, 20, 40, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .item-guide-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      border: 2px solid #fff;
+      margin-top: 2px;
+    }
+    .item-guide-icon.cat-shot {
+      border-radius: 7px;
+      transform: rotate(45deg) scale(0.84);
+    }
+    .item-guide-icon.cat-shot > span {
+      transform: rotate(-45deg);
+      display: inline-block;
+    }
+    .item-guide-icon.cat-buff,
+    .item-guide-icon.cat-instant {
+      border-radius: 50%;
+    }
+    .item-guide-body {
+      min-width: 0;
+      flex: 1;
+    }
+    .item-guide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .item-guide-name {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .item-guide-cat {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .item-guide-desc {
+      font-size: 11.5px;
+      color: #d7e6ff;
+      line-height: 1.45;
+    }
     .vs-player-list {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -1418,6 +1498,89 @@
       color: rgba(139, 163, 199, 0.85);
       pointer-events: none;
       line-height: 1.2;
+    }
+
+    /* FPSカウンター表示 */
+    #fpsBadge {
+      position: fixed;
+      left: calc(68px + env(safe-area-inset-left, 0px));
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 65;
+      display: none;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--green);
+      background: rgba(6, 10, 22, 0.84);
+      border: 1px solid rgba(0, 255, 136, 0.35);
+      border-radius: 6px;
+      padding: 1px 6px;
+      pointer-events: none;
+      line-height: 1.2;
+    }
+    #fpsBadge.active {
+      display: inline-block;
+    }
+
+    /* 軽量設定時はオーバーレイのぼかしも無効化 */
+    body.gfx-no-blur .overlay,
+    body.gfx-no-blur #rotateOverlay {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: rgba(4, 7, 16, 0.92);
+    }
+
+    /* グラフィック設定モーダル */
+    #gfxOverlay {
+      z-index: 80;
+    }
+    .gfx-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 480px) {
+      .gfx-preset-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .gfx-preset-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      background: rgba(15, 24, 48, 0.8);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .gfx-preset-btn span.sub {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .gfx-preset-btn:hover {
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    .gfx-preset-btn.active {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.28);
+    }
+    .gfx-preset-btn.active span.sub {
+      color: #a5f3fc;
+    }
+    .gfx-hint {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+      line-height: 1.45;
     }
 
     /* =========================================================================
@@ -1627,6 +1790,7 @@
         <span class="dot"></span>
         <span id="networkBadgeText">CHECKING...</span>
       </div>
+      <button class="icon-btn font-cyber" id="btnOpenGfx" title="グラフィック・軽量化設定">⚙ GFX</button>
       <button class="icon-btn font-cyber" id="btnFullscreen" title="フルスクリーン切替 (Fキー)">⛶ FULL</button>
       <button class="icon-btn font-cyber" id="quitBtn" title="タイトルへ戻る" style="display:none;">MENU</button>
     </div>
@@ -1704,7 +1868,8 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.3.2</div>
+  <div id="appVersionBadge" class="font-cyber">v2.5.0</div>
+  <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1911,7 +2076,10 @@
       </div>
 
       <div id="vsMenuStatus" class="status-msg"></div>
-      <button class="btn btn-secondary font-cyber" id="btnCloseVsMenu">TITLE MENU</button>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary font-cyber" id="btnOpenItemGuideMenu" style="border-color: rgba(232,121,249,0.55); color: #f0abfc;">📖 アイテム説明</button>
+        <button class="btn btn-secondary font-cyber" id="btnCloseVsMenu">TITLE MENU</button>
+      </div>
     </div>
   </div>
 
@@ -1989,6 +2157,8 @@
         ホストの設定を待機中...
       </div>
 
+      <button type="button" class="btn btn-secondary font-cyber" id="btnOpenItemGuideLobby" style="margin-bottom: 10px; padding: 8px 12px; font-size: 12px; border-color: rgba(232,121,249,0.55); color: #f0abfc;">📖 アイテム一覧・効果説明を見る</button>
+
       <!-- 参加者一覧 -->
       <div class="vs-section">
         <div class="vs-section-label font-cyber">
@@ -2047,6 +2217,94 @@
     </div>
   </div>
 
+  <!-- ONLINE VERSUS アイテム一覧・効果説明モーダル -->
+  <div id="itemGuideOverlay" class="overlay">
+    <div class="panel" style="max-width: 660px;">
+      <div class="mode-badge font-cyber" style="background: rgba(232,121,249,0.2); color: #f0abfc; margin-bottom: 4px;">ONLINE VERSUS // ALL 9 ITEMS</div>
+      <h2 class="game-title font-cyber" style="font-size: 24px; margin-bottom: 2px;">ITEM GUIDE</h2>
+      <div class="game-subtitle" style="margin-bottom: 6px;">ひし形＝次のパリィで発動 ／ 丸＝拾った瞬間に発動</div>
+
+      <div class="item-guide-list" id="itemGuideList"></div>
+
+      <button type="button" class="btn btn-primary font-cyber" id="btnCloseItemGuide">閉じる</button>
+    </div>
+  </div>
+
+  <!-- グラフィック・軽量化設定モーダル -->
+  <div id="gfxOverlay" class="overlay">
+    <div class="panel" style="max-width: 520px;">
+      <div class="mode-badge font-cyber" style="background: rgba(0,240,255,0.2); color: #00f0ff; margin-bottom: 4px;">PERFORMANCE &amp; VISUALS</div>
+      <h2 class="game-title font-cyber" style="font-size: 24px; margin-bottom: 4px;">GRAPHICS SETTINGS</h2>
+      <div class="gfx-hint">動作が重い場合は <strong>LOW</strong> または <strong>ULTRA LOW</strong> にすると大幅に軽くなります（試合中でも変更可能）</div>
+
+      <div class="gfx-preset-grid" id="gfxPresetGrid">
+        <button type="button" class="gfx-preset-btn font-cyber" data-preset="high">HIGH<span class="sub">高画質</span></button>
+        <button type="button" class="gfx-preset-btn font-cyber" data-preset="medium">MEDIUM<span class="sub">標準・軽量</span></button>
+        <button type="button" class="gfx-preset-btn font-cyber" data-preset="low">LOW<span class="sub">軽量</span></button>
+        <button type="button" class="gfx-preset-btn font-cyber" data-preset="ultralow">ULTRA LOW<span class="sub">最速・最小</span></button>
+      </div>
+
+      <div class="vs-section" style="margin-bottom: 12px;">
+        <div class="vs-section-label font-cyber">CUSTOM OPTIONS</div>
+        <div class="vs-setting-row">
+          <span>解像度スケール (DPR)</span>
+          <select id="gfxDprSelect" class="vs-select font-cyber">
+            <option value="0.75">0.75x (超軽量)</option>
+            <option value="1">1.0x (軽量)</option>
+            <option value="1.25">1.25x (標準)</option>
+            <option value="1.5">1.5x (高精細)</option>
+          </select>
+        </div>
+        <div class="vs-setting-row">
+          <span>パーティクル量</span>
+          <select id="gfxParticlesSelect" class="vs-select font-cyber">
+            <option value="0">OFF (最速)</option>
+            <option value="0.3">少 (30%)</option>
+            <option value="0.65">標準 (65%)</option>
+            <option value="1">多 (100%)</option>
+          </select>
+        </div>
+        <div class="vs-setting-row">
+          <span>ネオングロー発光 (重い処理)</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="gfxGlowToggle" />
+            <span id="gfxGlowLabel">OFF</span>
+          </label>
+        </div>
+        <div class="vs-setting-row">
+          <span>高速スピード線（集中線）</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="gfxSpeedLinesToggle" />
+            <span id="gfxSpeedLinesLabel">ON</span>
+          </label>
+        </div>
+        <div class="vs-setting-row">
+          <span>画面揺れ・フラッシュ演出</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="gfxScreenFxToggle" />
+            <span id="gfxScreenFxLabel">ON</span>
+          </label>
+        </div>
+        <div class="vs-setting-row">
+          <span>アイテム発動カットイン</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="gfxCutinToggle" />
+            <span id="gfxCutinLabel">ON</span>
+          </label>
+        </div>
+        <div class="vs-setting-row">
+          <span>FPSカウンター表示</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="gfxShowFpsToggle" />
+            <span id="gfxShowFpsLabel">OFF</span>
+          </label>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary font-cyber" id="btnCloseGfx">閉じる</button>
+    </div>
+  </div>
+
   <!-- iPhone / iPad 向けホーム画面追加ガイドモーダル -->
   <div id="iosInstallOverlay" class="overlay">
     <div class="panel" style="max-width: 440px;">
@@ -2075,7 +2333,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.3.2';
+    const APP_VERSION = 'v2.5.0';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -2472,15 +2730,60 @@
     ];
 
     const VERSUS_ITEMS = {
-      fake_drop:   { id: 'fake_drop',   label: 'FAKE DROP',   short: '⚡FAKE DROP', color: '#e879f9', bg: 'rgba(168,85,247,0.35)', cat: 'shot',    icon: '||' },
-      overdrive:   { id: 'overdrive',   label: 'OVERDRIVE',   short: '🔥OVERDRIVE', color: '#ff5500', bg: 'rgba(255,85,0,0.35)',   cat: 'shot',    icon: '>>' },
-      stealth:     { id: 'stealth',     label: 'STEALTH',     short: '👻STEALTH',   color: '#38bdf8', bg: 'rgba(56,189,248,0.32)', cat: 'shot',    icon: '◎'  },
-      blink_shot:  { id: 'blink_shot',  label: 'BLINK SHOT',  short: '✨BLINK',     color: '#00ff88', bg: 'rgba(0,255,136,0.32)',  cat: 'shot',    icon: '⚡' },
-      wide_parry:  { id: 'wide_parry',  label: 'WIDE PARRY',  short: 'WIDE',        color: '#ffea00', bg: 'rgba(255,234,0,0.32)',  cat: 'buff',    icon: '◯'  },
-      barrier:     { id: 'barrier',     label: 'BARRIER',     short: 'BARRIER',     color: '#22d3ee', bg: 'rgba(34,211,238,0.32)', cat: 'buff',    icon: '🛡' },
-      zero_cd:     { id: 'zero_cd',     label: 'ZERO CD',     short: 'ZERO CD',     color: '#4ade80', bg: 'rgba(74,222,128,0.32)', cat: 'buff',    icon: '∞'  },
-      target_swap: { id: 'target_swap', label: 'TARGET SWAP', short: 'SWAP',        color: '#ff006e', bg: 'rgba(255,0,110,0.32)',  cat: 'instant', icon: '⇄'  },
-      double_bomb: { id: 'double_bomb', label: 'DOUBLE BOMB', short: 'x2 BOMB',     color: '#ff2a55', bg: 'rgba(255,42,85,0.36)',  cat: 'instant', icon: 'x2' }
+      fake_drop: {
+        id: 'fake_drop', label: 'FAKE DROP', short: '⚡FAKE DROP', color: '#e879f9', bg: 'rgba(168,85,247,0.35)',
+        cat: 'shot', catLabel: '射撃系・次パリィ', icon: '||',
+        catchphrase: 'TIMING BREAKER', cutinSub: '0.4秒 急ブレーキ！',
+        desc: '次のパリィでボムに装填。相手のパリィ範囲の直前で0.4秒間だけ速度が1/10になり、空振りを誘う。'
+      },
+      overdrive: {
+        id: 'overdrive', label: 'OVERDRIVE', short: '🔥OVERDRIVE', color: '#ff5500', bg: 'rgba(255,85,0,0.35)',
+        cat: 'shot', catLabel: '射撃系・次パリィ', icon: '>>',
+        catchphrase: 'LIMIT BREAK x3', cutinSub: '加速3倍 超高速ショット！',
+        desc: '次の1打の加速量が通常の3倍にアップ！速度上限も一時解放され、超高速ボムを叩き込む。'
+      },
+      stealth: {
+        id: 'stealth', label: 'STEALTH', short: '👻STEALTH', color: '#38bdf8', bg: 'rgba(56,189,248,0.32)',
+        cat: 'shot', catLabel: '射撃系・次パリィ', icon: '◎',
+        catchphrase: 'PHANTOM SHOT', cutinSub: 'ステルス隠密弾！',
+        desc: '次のパリィでボムとロックオンラインがほぼ透明化。相手のパリィ範囲の少し手前で突然再出現する。'
+      },
+      blink_shot: {
+        id: 'blink_shot', label: 'BLINK SHOT', short: '✨BLINK', color: '#00ff88', bg: 'rgba(0,255,136,0.32)',
+        cat: 'shot', catLabel: '射撃系・次パリィ', icon: '⚡',
+        catchphrase: 'SPACE WARP', cutinSub: '相手の手前へ瞬間ワープ！',
+        desc: '次のパリィ直後、ボムが一瞬消えて相手の手前（パリィ範囲の少し外側）へワープして飛んでくる。'
+      },
+      wide_parry: {
+        id: 'wide_parry', label: 'WIDE PARRY', short: 'WIDE', color: '#ffea00', bg: 'rgba(255,234,0,0.32)',
+        cat: 'buff', catLabel: 'バフ系・8秒間', icon: '◯',
+        catchphrase: 'EXPAND FIELD', cutinSub: 'パリィ範囲 1.4倍拡大！',
+        desc: '8秒間、自分のパリィ範囲とジャストパリィ範囲が1.4倍に拡大。高速ラリーでも安定して弾ける。'
+      },
+      barrier: {
+        id: 'barrier', label: 'BARRIER', short: 'BARRIER', color: '#22d3ee', bg: 'rgba(34,211,238,0.32)',
+        cat: 'buff', catLabel: 'バフ系・10秒間', icon: '🛡',
+        catchphrase: 'ABSOLUTE GUARD', cutinSub: '直撃1回を自動パリィ！',
+        desc: '10秒間シールドを展開。効果中に直撃しても1回だけ防いで自動的にボムを弾き返す保険アイテム。'
+      },
+      zero_cd: {
+        id: 'zero_cd', label: 'ZERO CD', short: 'ZERO CD', color: '#4ade80', bg: 'rgba(74,222,128,0.32)',
+        cat: 'buff', catLabel: 'バフ系・8秒間', icon: '∞',
+        catchphrase: 'NO COOLDOWN', cutinSub: '空振り硬直 ゼロ！',
+        desc: '8秒間、空振りしても0.6秒のクールダウンが発生しない。FAKE DROP への最強カウンター。'
+      },
+      target_swap: {
+        id: 'target_swap', label: 'TARGET SWAP', short: 'SWAP', color: '#ff006e', bg: 'rgba(255,0,110,0.32)',
+        cat: 'instant', catLabel: '即時発動', icon: '⇄',
+        catchphrase: 'LOCK-ON HIJACK', cutinSub: 'ターゲット強制変更！',
+        desc: '拾った瞬間に発動！自分を狙っているボムのターゲットを別のプレイヤーへ強制的に押し付ける。'
+      },
+      double_bomb: {
+        id: 'double_bomb', label: 'DOUBLE BOMB', short: 'x2 BOMB', color: '#ff2a55', bg: 'rgba(255,42,85,0.36)',
+        cat: 'instant', catLabel: '即時発動', icon: 'x2',
+        catchphrase: 'CHAOS DOUBLE', cutinSub: 'ボム2個同時出現！',
+        desc: '誰か1人がK.O.されるまで、アリーナ上のボムが一時的に2個に増加！多人数戦が一気にカオス化。'
+      }
     };
     const VERSUS_ITEM_KEYS = Object.keys(VERSUS_ITEMS);
     function buildDefaultEnabledItems(val = true) {
@@ -3436,6 +3739,54 @@
         gain.connect(this.ctx.destination);
         osc.start(now);
         osc.stop(now + 0.25);
+      }
+
+      playCutin() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 1. 鋭いスラッシュ・ノイズ（シュバッ！）
+        const len = Math.floor(this.ctx.sampleRate * 0.14);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.04));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buf;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(2600, now);
+        bp.frequency.exponentialRampToValueAtTime(900, now + 0.12);
+        bp.Q.setValueAtTime(1.5, now);
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.24, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        noise.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+
+        // 2. スタイリッシュなブラス／シンセ・スタブ（ジャーン！）
+        [440, 554.37, 659.25].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq * 0.96, now + 0.02);
+          osc.frequency.exponentialRampToValueAtTime(freq, now + 0.055);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(3200, now + 0.02);
+          filter.frequency.exponentialRampToValueAtTime(1100, now + 0.28);
+          gain.gain.setValueAtTime(0.001, now + 0.02);
+          gain.gain.linearRampToValueAtTime(idx === 0 ? 0.13 : 0.09, now + 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + 0.02);
+          osc.stop(now + 0.32);
+        });
       }
 
       playExplosion() {
@@ -4630,16 +4981,118 @@
 
     /**
      * =========================================================================
+     * GraphicsSettings: グラフィック品質プリセット＆個別軽量化設定（localStorage保存）
+     * =========================================================================
+     */
+    const GFX_PRESETS = {
+      high:     { preset: 'high',     dprCap: 1.5,  particles: 1.0,  trailMax: 30, glow: true,  speedLines: true,  screenEffects: true,  cutin: true,  additiveBlend: true,  noBlur: false },
+      medium:   { preset: 'medium',   dprCap: 1.25, particles: 0.65, trailMax: 16, glow: false, speedLines: true,  screenEffects: true,  cutin: true,  additiveBlend: true,  noBlur: false },
+      low:      { preset: 'low',      dprCap: 1.0,  particles: 0.3,  trailMax: 10, glow: false, speedLines: false, screenEffects: true,  cutin: true,  additiveBlend: false, noBlur: true  },
+      ultralow: { preset: 'ultralow', dprCap: 0.75, particles: 0,    trailMax: 5,  glow: false, speedLines: false, screenEffects: false, cutin: false, additiveBlend: false, noBlur: true  }
+    };
+
+    class GraphicsSettings {
+      constructor() {
+        this.storageKey = 'hyper_parry_bomb_gfx_v1';
+        this.listeners = [];
+        const isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || Math.min(window.innerWidth, window.innerHeight) <= 540;
+        const defaultPreset = isMobile ? 'low' : 'medium';
+        this.cfg = Object.assign({ showFps: false }, GFX_PRESETS[defaultPreset]);
+        this.load();
+        this.applyBodyClasses();
+      }
+
+      load() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.assign(this.cfg, parsed);
+          }
+        } catch {}
+      }
+
+      save() {
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(this.cfg));
+        } catch {}
+      }
+
+      applyPreset(name) {
+        const p = GFX_PRESETS[name];
+        if (!p) return;
+        const keepFps = !!this.cfg.showFps;
+        this.cfg = Object.assign({ showFps: keepFps }, p);
+        this.save();
+        this.applyBodyClasses();
+        this.notify();
+      }
+
+      update(patch) {
+        Object.assign(this.cfg, patch);
+        // プリセットと一致するか再判定
+        let matched = 'custom';
+        for (const [k, p] of Object.entries(GFX_PRESETS)) {
+          if (
+            Number(this.cfg.dprCap) === p.dprCap &&
+            Number(this.cfg.particles) === p.particles &&
+            !!this.cfg.glow === p.glow &&
+            !!this.cfg.speedLines === p.speedLines &&
+            !!this.cfg.screenEffects === p.screenEffects &&
+            !!this.cfg.cutin === p.cutin
+          ) {
+            matched = k;
+            break;
+          }
+        }
+        this.cfg.preset = matched;
+        this.cfg.trailMax = Number(this.cfg.particles) === 0 ? 5 : (Number(this.cfg.particles) <= 0.35 ? 10 : (Number(this.cfg.particles) <= 0.7 ? 16 : 28));
+        this.cfg.additiveBlend = !!this.cfg.glow || Number(this.cfg.particles) >= 0.6;
+        this.cfg.noBlur = Number(this.cfg.dprCap) <= 1.0;
+        this.save();
+        this.applyBodyClasses();
+        this.notify();
+      }
+
+      applyBodyClasses() {
+        if (document.body) {
+          document.body.classList.toggle('gfx-no-blur', !!this.cfg.noBlur);
+        }
+        const fpsEl = document.getElementById('fpsBadge');
+        if (fpsEl) {
+          fpsEl.classList.toggle('active', !!this.cfg.showFps);
+        }
+      }
+
+      onChange(fn) {
+        if (typeof fn === 'function') this.listeners.push(fn);
+      }
+
+      notify() {
+        for (const fn of this.listeners) {
+          try { fn(this.cfg); } catch {}
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
      * GameEngine: コア物理・AI・エフェクト・全画面アリーナ描画
      * =========================================================================
      */
     class GameEngine {
-      constructor(canvas, soundManager, bgmManager, onGameOver) {
+      constructor(canvas, soundManager, bgmManager, onGameOver, gfxSettings = null) {
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
         this.sfx = soundManager;
         this.bgm = bgmManager;
         this.onGameOver = onGameOver;
+        this.gfx = gfxSettings || new GraphicsSettings();
+        this.fpsFrames = 0;
+        this.fpsAccum = 0;
+        this.fpsEl = document.getElementById('fpsBadge');
+        this.gfx.onChange(() => this.resize());
 
         // 全画面フィット用の動的論理アリーナサイズ（余白ゼロ）
         this.arenaW = 1280;
@@ -4725,6 +5178,7 @@
         this.items = [];
         this.itemSpawnTimer = 0;
         this.itemSeq = 0;
+        this.cutin = null;
 
         // 決着時「WIPEOUT」フィニッシュ演出管理（ソロ乱闘＆オンライン対戦共通）
         this.wipeout = {
@@ -4882,8 +5336,9 @@
         const w = Math.max(320, window.innerWidth);
         const h = Math.max(240, window.innerHeight);
         this.isMobilePerf = this.isTouchDevice || Math.min(w, h) <= 540;
-        const maxDpr = this.isMobilePerf ? 1.25 : 2;
-        const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+        const dprCap = Number((this.gfx && this.gfx.cfg && this.gfx.cfg.dprCap) || 1.25);
+        const nativeDpr = window.devicePixelRatio || 1;
+        const dpr = dprCap < 1 ? dprCap : Math.min(nativeDpr, dprCap);
         this.currentDpr = dpr;
 
         this.canvas.width = Math.floor(w * dpr);
@@ -5023,6 +5478,42 @@
       }
 
       /**
+       * アイテム発動時のペルソナ風スタイリッシュ・カットイン演出を開始（進行は止めない）
+       */
+      triggerItemCutin(itemType, actorName = '', actorColor = '#00f0ff', customSub = '') {
+        if (this.wipeout && this.wipeout.active) return;
+        if (this.gfx && this.gfx.cfg && !this.gfx.cfg.cutin) return;
+        const def = VERSUS_ITEMS[itemType];
+        if (!def) return;
+        const shards = [];
+        for (let i = 0; i < 14; i++) {
+          shards.push({
+            xRatio: Math.random(),
+            yRatio: Math.random(),
+            len: 40 + Math.random() * 140,
+            thick: 1.5 + Math.random() * 3.5,
+            speed: 450 + Math.random() * 750,
+            isWhite: i % 3 === 0
+          });
+        }
+        this.cutin = {
+          active: true,
+          timer: 0,
+          duration: 1.05,
+          itemType: def.id,
+          label: def.label,
+          icon: def.icon,
+          color: def.color,
+          catchphrase: def.catchphrase || 'ITEM ACTIVATE',
+          subText: customSub || def.cutinSub || '',
+          actorName: String(actorName || 'PLAYER').slice(0, 12),
+          actorColor: actorColor || def.color,
+          shards
+        };
+        this.sfx.playCutin();
+      }
+
+      /**
        * 決着時の「WIPEOUT」フィニッシュ演出を再生（ARENA SURVIVAL / オンライン対戦共通）
        */
       triggerWipeout(winner, impactPos, onComplete) {
@@ -5065,6 +5556,7 @@
 
         this.bomb = null;
         this.extraBomb = null;
+        this.cutin = null;
         this.hitstop = 0;
         this.slowmoTimer = 0;
         this.shakePower = 28;
@@ -5139,6 +5631,7 @@
         this.versusEventQueue = [];
         this.items = [];
         this.extraBomb = null;
+        this.cutin = null;
         this.resetWipeout();
         this.bgm.setDucking(false);
         document.getElementById('hud').classList.remove('active');
@@ -5676,6 +6169,9 @@
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 100, alpha: 0.9, color: def.color });
           this.spawnParticles(ev.x, ev.y, 18, def.color, 260);
           this.addFloatingText(ev.x, ev.y - 28, `${def.label}!!`, def.color, 17);
+          if (def.cat === 'buff') {
+            this.triggerItemCutin(def.id, ev.actorName, ev.actorColor);
+          }
         } else if (ev.type === 'overdrive_shot') {
           this.sfx.playOverdrive();
           this.shakePower = 16;
@@ -5684,12 +6180,17 @@
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 16, maxRadius: 180, alpha: 1, color: '#ff5500' });
           this.spawnParticles(ev.x, ev.y, 28, '#ff5500', 460);
           this.addFloatingText(ev.x, ev.y - 42, 'OVERDRIVE!!', '#ff7b00', 22);
+          this.triggerItemCutin('overdrive', ev.actorName, ev.actorColor);
+        } else if (ev.type === 'stealth_shot') {
+          this.addFloatingText(ev.x, ev.y - 42, 'STEALTH SHOT!', '#38bdf8', 18);
+          this.triggerItemCutin('stealth', ev.actorName, ev.actorColor);
         } else if (ev.type === 'blink_warp') {
           this.sfx.playBlinkWarp();
           this.shockwaves.push({ x: ev.fromX, y: ev.fromY, radius: 8, maxRadius: 90, alpha: 0.85, color: '#00ff88' });
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 140, alpha: 1, color: '#00ff88' });
           this.spawnParticles(ev.x, ev.y, 24, '#00ff88', 360);
           this.addFloatingText(ev.x, ev.y - 30, 'BLINK!!', '#00ff88', 21);
+          this.triggerItemCutin('blink_shot', ev.actorName, ev.actorColor);
         } else if (ev.type === 'stealth_reveal') {
           this.sfx.playTargetSwitch();
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 110, alpha: 0.9, color: '#38bdf8' });
@@ -5702,15 +6203,18 @@
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 16, maxRadius: 160, alpha: 1, color: '#22d3ee' });
           this.spawnParticles(ev.x, ev.y, 26, '#22d3ee', 380);
           this.addFloatingText(ev.x, ev.y - 38, 'BARRIER GUARD!!', '#22d3ee', 20);
+          this.triggerItemCutin('barrier', ev.actorName, ev.actorColor, 'AUTO PARRY GUARD!!');
         } else if (ev.type === 'target_swap') {
           this.sfx.playTargetSwitch();
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 12, maxRadius: 130, alpha: 0.95, color: '#ff006e' });
           this.addFloatingText(ev.x, ev.y - 34, 'TARGET SWAP!!', '#ff006e', 20);
+          this.triggerItemCutin('target_swap', ev.actorName, ev.actorColor);
         } else if (ev.type === 'double_bomb') {
           this.sfx.playOverdrive();
           this.shakePower = 14;
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 180, alpha: 1, color: '#ff2a55' });
           this.addFloatingText(ev.x, ev.y - 36, 'DOUBLE BOMB!!', '#ff2a55', 24);
+          this.triggerItemCutin('double_bomb', ev.actorName, ev.actorColor);
         } else if (ev.type === 'chase_boost') {
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 110, alpha: 0.85, color: '#ff7b00' });
           this.addFloatingText(ev.x, ev.y - 30, 'SPEED UP!!', '#ff7b00', 19);
@@ -5723,6 +6227,7 @@
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 8, maxRadius: 95, alpha: 0.9, color: '#00f0ff' });
           this.spawnParticles(ev.x, ev.y, 24, '#c084fc', 320);
           this.addFloatingText(ev.x, ev.y - 34, 'FAKE DROP!!', '#e879f9', 22);
+          this.triggerItemCutin('fake_drop', ev.actorName, ev.actorColor);
         } else if (ev.type === 'wipeout') {
           document.getElementById('spectateBanner').classList.remove('active');
           this.triggerWipeout(
@@ -6339,19 +6844,28 @@
         if (usedShotItem === 'fake_drop') {
           b.fakeDropArmed = true;
           b.fakeDropOwnerId = fighter.id;
+          b.fakeDropOwnerName = fighter.name;
+          b.fakeDropOwnerColor = fighter.color;
         } else if (usedShotItem === 'overdrive') {
           b.overdriveActive = true;
           this.sfx.playOverdrive();
           this.addFloatingText(fighter.x, fighter.y - 54, 'OVERDRIVE!!', '#ff5500', 22);
+          this.triggerItemCutin('overdrive', fighter.name, fighter.color);
           if (this.mode === 'versus' && this.versusRole === 'host') {
-            this.emitVersusEvent({ type: 'overdrive_shot', x: b.x, y: b.y });
+            this.emitVersusEvent({ type: 'overdrive_shot', x: b.x, y: b.y, actorName: fighter.name, actorColor: fighter.color });
           }
         } else if (usedShotItem === 'stealth') {
           b.stealthActive = true;
           this.addFloatingText(fighter.x, fighter.y - 54, 'STEALTH SHOT!', '#38bdf8', 18);
+          this.triggerItemCutin('stealth', fighter.name, fighter.color);
+          if (this.mode === 'versus' && this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'stealth_shot', x: b.x, y: b.y, actorName: fighter.name, actorColor: fighter.color });
+          }
         } else if (usedShotItem === 'blink_shot') {
           b.blinkTimer = 0.09;
           b.blinkOwnerId = fighter.id;
+          b.blinkOwnerName = fighter.name;
+          b.blinkOwnerColor = fighter.color;
           this.addFloatingText(fighter.x, fighter.y - 54, 'BLINK SHOT!', '#00ff88', 18);
         }
         const kmh = this.getSpeedKmh(b);
@@ -6629,8 +7143,10 @@
       }
 
       spawnParticles(x, y, count, color, maxSpeed) {
-        const effCount = this.isMobilePerf ? Math.max(4, Math.ceil(count * 0.45)) : count;
-        const maxPool = this.isMobilePerf ? 60 : 200;
+        const pScale = (this.gfx && this.gfx.cfg) ? Number(this.gfx.cfg.particles) : 0.65;
+        if (pScale <= 0) return;
+        const effCount = Math.max(2, Math.ceil(count * pScale));
+        const maxPool = Math.max(20, Math.round(160 * pScale));
         for (let i = 0; i < effCount; i++) {
           if (this.particles.length >= maxPool) this.particles.shift();
           const a = Math.random() * Math.PI * 2;
@@ -6639,9 +7155,9 @@
             x, y,
             vx: Math.cos(a) * spd,
             vy: Math.sin(a) * spd,
-            life: 0.35 + Math.random() * 0.4,
-            maxLife: 0.75,
-            size: 2.5 + Math.random() * 4.5,
+            life: 0.32 + Math.random() * 0.36,
+            maxLife: 0.68,
+            size: 2.5 + Math.random() * 4.0,
             color
           });
         }
@@ -6674,11 +7190,30 @@
       }
 
       loop(now) {
-        let rawDt = (now - this.lastTime) / 1000;
+        const realDt = (now - this.lastTime) / 1000;
         this.lastTime = now;
-        rawDt = Math.min(rawDt, 0.05);
+        const rawDt = Math.min(realDt, 0.05);
+
+        if (this.gfx && this.gfx.cfg && this.gfx.cfg.showFps && this.fpsEl) {
+          this.fpsFrames++;
+          this.fpsAccum += Math.max(0.001, realDt);
+          if (this.fpsAccum >= 0.35) {
+            const fps = Math.round(this.fpsFrames / this.fpsAccum);
+            this.fpsEl.textContent = `${fps} FPS`;
+            this.fpsEl.style.color = fps >= 50 ? '#00ff88' : (fps >= 30 ? '#ffea00' : '#ff2a55');
+            this.fpsFrames = 0;
+            this.fpsAccum = 0;
+          }
+        }
 
         this.bgTime += rawDt;
+
+        if (this.cutin && this.cutin.active && !this.orientationPaused) {
+          this.cutin.timer += rawDt;
+          if (this.cutin.timer >= this.cutin.duration) {
+            this.cutin = null;
+          }
+        }
 
         if (this.state === 'playing') {
           if (!this.orientationPaused) {
@@ -6925,24 +7460,35 @@
               }
             }
             b.trail.push({ x: b.x, y: b.y });
-            const trailCap = this.isMobilePerf ? 14 : 40;
-            const maxTrail = Math.min(trailCap, (this.isMobilePerf ? 8 : 14) + Math.floor(b.speed / 45));
+            const trailCap = (this.gfx && this.gfx.cfg) ? Number(this.gfx.cfg.trailMax || 14) : 14;
+            const maxTrail = Math.min(trailCap, Math.max(4, Math.floor(trailCap * 0.5) + Math.floor(b.speed / 65)));
             while (b.trail.length > maxTrail) b.trail.shift();
           }
 
-          for (const p of this.particles) {
+          const pDrag = Math.pow(0.15, dt);
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
             p.x += p.vx * dt; p.y += p.vy * dt;
-            p.vx *= Math.pow(0.15, dt); p.vy *= Math.pow(0.15, dt);
+            p.vx *= pDrag; p.vy *= pDrag;
             p.life -= dt;
+            if (p.life <= 0) {
+              this.particles[i] = this.particles[this.particles.length - 1];
+              this.particles.pop();
+            }
           }
-          this.particles = this.particles.filter(p => p.life > 0);
-          for (const sw of this.shockwaves) {
-            sw.radius += (sw.maxRadius - sw.radius) * Math.min(1, dt * 14);
+          const swStep = Math.min(1, dt * 14);
+          for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+            const sw = this.shockwaves[i];
+            sw.radius += (sw.maxRadius - sw.radius) * swStep;
             sw.alpha -= dt * 3.2;
+            if (sw.alpha <= 0) this.shockwaves.splice(i, 1);
           }
-          this.shockwaves = this.shockwaves.filter(sw => sw.alpha > 0);
-          for (const ft of this.floatingTexts) { ft.y -= 42 * dt; ft.life -= dt; }
-          this.floatingTexts = this.floatingTexts.filter(ft => ft.life > 0);
+          for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+            const ft = this.floatingTexts[i];
+            ft.y -= 42 * dt;
+            ft.life -= dt;
+            if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+          }
           return;
         }
 
@@ -7111,27 +7657,35 @@
           }
         }
 
-        // パーティクル・衝撃波・テキスト更新
-        for (const p of this.particles) {
+        // パーティクル・衝撃波・テキスト更新（インプレース処理でGC負荷ゼロ）
+        const pDrag = Math.pow(0.15, dt);
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.vx *= Math.pow(0.15, dt);
-          p.vy *= Math.pow(0.15, dt);
+          p.vx *= pDrag;
+          p.vy *= pDrag;
           p.life -= dt;
+          if (p.life <= 0) {
+            this.particles[i] = this.particles[this.particles.length - 1];
+            this.particles.pop();
+          }
         }
-        this.particles = this.particles.filter(p => p.life > 0);
 
-        for (const sw of this.shockwaves) {
-          sw.radius += (sw.maxRadius - sw.radius) * Math.min(1, dt * 14);
+        const swStep = Math.min(1, dt * 14);
+        for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+          const sw = this.shockwaves[i];
+          sw.radius += (sw.maxRadius - sw.radius) * swStep;
           sw.alpha -= dt * 3.2;
+          if (sw.alpha <= 0) this.shockwaves.splice(i, 1);
         }
-        this.shockwaves = this.shockwaves.filter(sw => sw.alpha > 0);
 
-        for (const ft of this.floatingTexts) {
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = this.floatingTexts[i];
           ft.y -= 42 * dt;
           ft.life -= dt;
+          if (ft.life <= 0) this.floatingTexts.splice(i, 1);
         }
-        this.floatingTexts = this.floatingTexts.filter(ft => ft.life > 0);
       }
 
       moveFighter(f, dt) {
@@ -7327,17 +7881,28 @@
         this.shockwaves.push({ x: ix, y: iy, radius: 10, maxRadius: 100, alpha: 0.9, color: def.color });
         this.spawnParticles(ix, iy, 18, def.color, 260);
         this.addFloatingText(ix, iy - 28, `${def.label}!!`, def.color, 17);
-        this.emitVersusEvent({ type: 'item_pickup', itemType: def.id, actorId: fighter.id, x: ix, y: iy });
+        this.emitVersusEvent({
+          type: 'item_pickup',
+          itemType: def.id,
+          actorId: fighter.id,
+          actorName: fighter.name,
+          actorColor: fighter.color,
+          x: ix,
+          y: iy
+        });
 
         if (def.cat === 'shot') {
           fighter.heldItem = def.id;
         } else if (def.id === 'wide_parry') {
           fighter.wideParryTimer = 8.0;
+          this.triggerItemCutin('wide_parry', fighter.name, fighter.color);
         } else if (def.id === 'barrier') {
           fighter.barrierTimer = 10.0;
+          this.triggerItemCutin('barrier', fighter.name, fighter.color);
         } else if (def.id === 'zero_cd') {
           fighter.zeroCdTimer = 8.0;
           fighter.cooldown = 0;
+          this.triggerItemCutin('zero_cd', fighter.name, fighter.color);
         } else if (def.id === 'target_swap') {
           const others = this.fighters.filter(o => o.alive && o.id !== fighter.id);
           if (others.length > 0) {
@@ -7357,14 +7922,16 @@
               this.bomb.targetId = pickPool[Math.floor(Math.random() * pickPool.length)].id;
             }
             this.sfx.playTargetSwitch();
-            this.emitVersusEvent({ type: 'target_swap', x: fighter.x, y: fighter.y });
+            this.triggerItemCutin('target_swap', fighter.name, fighter.color);
+            this.emitVersusEvent({ type: 'target_swap', x: fighter.x, y: fighter.y, actorName: fighter.name, actorColor: fighter.color });
           }
         } else if (def.id === 'double_bomb') {
           if (!this.extraBomb) {
             this.spawnExtraBomb(fighter.id);
             this.sfx.playOverdrive();
             this.shakePower = 14;
-            this.emitVersusEvent({ type: 'double_bomb', x: this.arenaW / 2, y: this.arenaH / 2 });
+            this.triggerItemCutin('double_bomb', fighter.name, fighter.color);
+            this.emitVersusEvent({ type: 'double_bomb', x: this.arenaW / 2, y: this.arenaH / 2, actorName: fighter.name, actorColor: fighter.color });
           }
         }
       }
@@ -7405,8 +7972,11 @@
             this.shockwaves.push({ x: b.x, y: b.y, radius: 10, maxRadius: 140, alpha: 1, color: '#00ff88' });
             this.spawnParticles(b.x, b.y, 24, '#00ff88', 360);
             this.addFloatingText(b.x, b.y - 30, 'BLINK!!', '#00ff88', 21);
+            const blName = b.blinkOwnerName || 'PLAYER';
+            const blCol = b.blinkOwnerColor || '#00ff88';
+            this.triggerItemCutin('blink_shot', blName, blCol);
             if (this.mode === 'versus' && this.versusRole === 'host') {
-              this.emitVersusEvent({ type: 'blink_warp', fromX, fromY, x: b.x, y: b.y });
+              this.emitVersusEvent({ type: 'blink_warp', fromX, fromY, x: b.x, y: b.y, actorName: blName, actorColor: blCol });
               this.broadcastVersusState(true);
             }
           }
@@ -7473,8 +8043,11 @@
               this.shockwaves.push({ x: b.x, y: b.y, radius: 8, maxRadius: 95, alpha: 0.9, color: '#00f0ff' });
               this.spawnParticles(b.x, b.y, 24, '#c084fc', 320);
               this.addFloatingText(b.x, b.y - 34, 'FAKE DROP!!', '#e879f9', 22);
+              const fdName = b.fakeDropOwnerName || 'PLAYER';
+              const fdCol = b.fakeDropOwnerColor || '#e879f9';
+              this.triggerItemCutin('fake_drop', fdName, fdCol);
               if (this.mode === 'versus' && this.versusRole === 'host') {
-                this.emitVersusEvent({ type: 'fake_drop', x: b.x, y: b.y, targetId: target.id });
+                this.emitVersusEvent({ type: 'fake_drop', x: b.x, y: b.y, targetId: target.id, actorName: fdName, actorColor: fdCol });
                 this.broadcastVersusState(true);
               }
             }
@@ -7496,10 +8069,10 @@
         if (b.y < m) { b.y = m; b.vy = Math.abs(b.vy); }
         if (b.y > this.arenaH - m) { b.y = this.arenaH - m; b.vy = -Math.abs(b.vy); }
 
-        // トレイル記録（モバイルでは軽量化して60fps維持）
+        // トレイル記録（グラフィック設定に応じて最適化）
         b.trail.push({ x: b.x, y: b.y });
-        const trailCap = this.isMobilePerf ? 14 : 40;
-        const maxTrail = Math.min(trailCap, (this.isMobilePerf ? 8 : 14) + Math.floor(b.speed / 45));
+        const trailCap = (this.gfx && this.gfx.cfg) ? Number(this.gfx.cfg.trailMax || 14) : 14;
+        const maxTrail = Math.min(trailCap, Math.max(4, Math.floor(trailCap * 0.5) + Math.floor(b.speed / 65)));
         while (b.trail.length > maxTrail) b.trail.shift();
 
         // リモートプレイヤー向け直撃猶予（Grace Window: 260ms以内にパリィ要求が届けば確実に救済）
@@ -7535,8 +8108,9 @@
               this.shockwaves.push({ x: target.x, y: target.y, radius: 16, maxRadius: 160, alpha: 1, color: '#22d3ee' });
               this.spawnParticles(target.x, target.y, 26, '#22d3ee', 380);
               this.addFloatingText(target.x, target.y - 38, 'BARRIER GUARD!!', '#22d3ee', 20);
+              this.triggerItemCutin('barrier', target.name, target.color, 'AUTO PARRY GUARD!!');
               if (this.mode === 'versus' && this.versusRole === 'host') {
-                this.emitVersusEvent({ type: 'barrier_save', actorId: target.id, x: target.x, y: target.y });
+                this.emitVersusEvent({ type: 'barrier_save', actorId: target.id, actorName: target.name, actorColor: target.color, x: target.x, y: target.y });
               }
               this.executeParry(target, false, b);
               return;
@@ -7564,9 +8138,13 @@
 
         ctx.save();
 
+        const gfxCfg = (this.gfx && this.gfx.cfg) ? this.gfx.cfg : GFX_PRESETS.medium;
+        const useGlow = !!gfxCfg.glow;
+        const useAdd = !!gfxCfg.additiveBlend;
+
         // カメラシェイク
         let sx = 0, sy = 0;
-        if (this.shakePower > 0.5) {
+        if (gfxCfg.screenEffects && this.shakePower > 0.5) {
           sx = (Math.random() - 0.5) * this.shakePower;
           sy = (Math.random() - 0.5) * this.shakePower;
         }
@@ -7628,7 +8206,7 @@
 
         // 衝撃波
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        if (useAdd) ctx.globalCompositeOperation = 'lighter';
         for (const sw of this.shockwaves) {
           ctx.beginPath();
           ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
@@ -7692,16 +8270,16 @@
         }
 
         // パーティクル
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        for (const p of this.particles) {
-          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
+        if (this.particles.length > 0) {
+          ctx.save();
+          if (useAdd) ctx.globalCompositeOperation = 'lighter';
+          for (const p of this.particles) {
+            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
+          }
+          ctx.restore();
         }
-        ctx.restore();
 
         // フローティングテキスト
         for (const ft of this.floatingTexts) {
@@ -7710,9 +8288,9 @@
           ctx.font = `900 ${ft.size}px Orbitron, "Noto Sans JP", sans-serif`;
           ctx.textAlign = 'center';
           ctx.fillStyle = ft.color;
-          if (!this.isMobilePerf) {
+          if (useGlow) {
             ctx.shadowColor = ft.color;
-            ctx.shadowBlur = 12;
+            ctx.shadowBlur = 10;
           }
           ctx.fillText(ft.text, ft.x, ft.y);
           ctx.restore();
@@ -7725,8 +8303,7 @@
           ctx.font = '900 38px Orbitron, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillStyle = '#ffffff';
-          ctx.shadowColor = '#00f0ff';
-          ctx.shadowBlur = 20;
+          if (useGlow) { ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 18; }
           ctx.fillText(this.roundBannerText, this.arenaW / 2, Math.min(130, this.arenaH * 0.22));
           ctx.restore();
         }
@@ -7749,8 +8326,7 @@
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.font = '900 132px Orbitron, sans-serif';
-          ctx.shadowColor = numColor;
-          ctx.shadowBlur = 32;
+          if (useGlow) { ctx.shadowColor = numColor; ctx.shadowBlur = 26; }
           ctx.fillStyle = numColor;
           ctx.fillText(String(curNum), 0, 0);
           ctx.lineWidth = 3;
@@ -7776,8 +8352,7 @@
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.font = '900 116px Orbitron, sans-serif';
-          ctx.shadowColor = '#00ff88';
-          ctx.shadowBlur = 36;
+          if (useGlow) { ctx.shadowColor = '#00ff88'; ctx.shadowBlur = 28; }
           ctx.fillStyle = '#00ff88';
           ctx.fillText('GO!!', 0, 0);
           ctx.lineWidth = 3;
@@ -7789,11 +8364,16 @@
         ctx.restore();
 
         // 高速時のスピード線（集中線）
-        if (this.state === 'playing' && this.bomb) {
+        if (gfxCfg.speedLines && this.state === 'playing' && this.bomb) {
           const kmh = this.getSpeedKmh();
           if (kmh >= 150) {
             this.drawSpeedLines(ctx, w, h, kmh);
           }
+        }
+
+        // ペルソナ風アイテム発動カットイン演出
+        if (this.cutin && this.cutin.active && !this.wipeout.active) {
+          this.drawItemCutin(ctx, w, h);
         }
 
         // WIPEOUT 前景シネマティック演出（スラッシュ・走査線・グリッチ・レターボックス・フェード）
@@ -7802,7 +8382,7 @@
         }
 
         // 画面フラッシュ
-        if (this.flashAlpha > 0.01) {
+        if (gfxCfg.screenEffects && this.flashAlpha > 0.01) {
           ctx.save();
           ctx.fillStyle = this.flashColor;
           ctx.globalAlpha = this.flashAlpha;
@@ -7973,6 +8553,178 @@
         ctx.restore();
       }
 
+      drawItemCutin(ctx, w, h) {
+        const c = this.cutin;
+        if (!c || !c.active) return;
+        const t = c.timer;
+        const dur = c.duration || 1.05;
+
+        // アニメーション進行: 0〜0.14s 高速スライドイン / 0.14〜0.78s ホールド / 0.78〜1.05s 抜け去り
+        let slideX = 0;
+        let alpha = 1;
+        let bandScaleY = 1;
+        if (t < 0.14) {
+          const p = t / 0.14;
+          const ease = 1 - Math.pow(1 - p, 3);
+          slideX = -w * 0.85 * (1 - ease);
+          bandScaleY = 0.25 + 0.75 * ease;
+        } else if (t < 0.78) {
+          const p = (t - 0.14) / 0.64;
+          slideX = p * 26;
+        } else {
+          const p = Math.min(1, (t - 0.78) / Math.max(0.01, dur - 0.78));
+          const ease = p * p;
+          slideX = 26 + w * 0.95 * ease;
+          alpha = Math.max(0, 1 - p * 1.15);
+          bandScaleY = Math.max(0.1, 1 - ease * 0.7);
+        }
+
+        const compact = h <= 540 || w <= 720;
+        const bandH = Math.max(66, Math.min(compact ? 82 : 110, h * 0.19));
+        const bandY = compact ? h * 0.23 : h * 0.24;
+        const tiltRad = -0.072; // ペルソナ風の鋭い斜め角度
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // 1. 出現瞬間の斜めフラッシュ・スラッシュ（画面を切り裂く白熱ライン）
+        if (t < 0.16) {
+          const fp = 1 - t / 0.16;
+          ctx.save();
+          ctx.translate(w / 2, bandY);
+          ctx.rotate(tiltRad);
+          ctx.fillStyle = '#ffffff';
+          ctx.globalAlpha = fp * 0.75;
+          ctx.fillRect(-w, -bandH * 0.5 * fp - 4, w * 2, bandH * fp + 8);
+          ctx.restore();
+        }
+
+        // 2. メイン斜めカットイン帯
+        ctx.save();
+        ctx.translate(w / 2 + slideX, bandY);
+        ctx.rotate(tiltRad);
+        ctx.scale(1, bandScaleY);
+
+        const fullW = w * 1.35;
+        const halfH = bandH * 0.5;
+
+        // 外枠の真紅＆白の鋭いドロップシャドウ帯（P5特有の赤×黒×白コントラスト）
+        ctx.fillStyle = '#e6002e';
+        ctx.fillRect(-fullW / 2, -halfH - 8, fullW, bandH + 16);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-fullW / 2, -halfH - 3, fullW, bandH + 6);
+
+        // 内側の漆黒ベース帯
+        ctx.fillStyle = 'rgba(8, 8, 14, 0.94)';
+        ctx.fillRect(-fullW / 2, -halfH, fullW, bandH);
+
+        // 帯内部の斜めスピード線＆アイテムカラーアクセント（クリップ内）
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-fullW / 2, -halfH, fullW, bandH);
+        ctx.clip();
+
+        // 右半分に斜めの赤いブロック装飾
+        ctx.fillStyle = 'rgba(230, 0, 46, 0.24)';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.08, -halfH);
+        ctx.lineTo(fullW / 2, -halfH);
+        ctx.lineTo(fullW / 2, halfH);
+        ctx.lineTo(w * 0.02, halfH);
+        ctx.closePath();
+        ctx.fill();
+
+        // 左側にアイテムカラーの斜めスポットライト領域
+        const iconAreaW = compact ? 130 : 180;
+        const leftEdge = -w * 0.42;
+        ctx.fillStyle = c.color;
+        ctx.globalAlpha = alpha * 0.28;
+        ctx.beginPath();
+        ctx.moveTo(leftEdge - 40, -halfH);
+        ctx.lineTo(leftEdge + iconAreaW + 22, -halfH);
+        ctx.lineTo(leftEdge + iconAreaW - 14, halfH);
+        ctx.lineTo(leftEdge - 60, halfH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = alpha;
+
+        // 走るスピード線シャード
+        for (const sh of c.shards) {
+          const sx = ((sh.xRatio * w + t * sh.speed) % (w * 1.4)) - w * 0.7;
+          const sy = (sh.yRatio - 0.5) * bandH;
+          ctx.fillStyle = sh.isWhite ? 'rgba(255, 255, 255, 0.65)' : c.color;
+          ctx.globalAlpha = alpha * (sh.isWhite ? 0.45 : 0.6);
+          ctx.fillRect(sx, sy, sh.len, sh.thick);
+        }
+        ctx.globalAlpha = alpha;
+
+        // 上下の鋭いアイテムカラー・アクセントライン
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-fullW / 2, -halfH, fullW, 3);
+        ctx.fillRect(-fullW / 2, halfH - 3, fullW, 3);
+
+        // 左側：アイテム巨大アイコンバッジ
+        const iconCx = leftEdge + iconAreaW * 0.46;
+        const iconSize = compact ? 24 : 31;
+        ctx.save();
+        ctx.translate(iconCx, 0);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#090912';
+        ctx.strokeStyle = c.color;
+        ctx.lineWidth = 3.5;
+        ctx.fillRect(-iconSize, -iconSize, iconSize * 2, iconSize * 2);
+        ctx.strokeRect(-iconSize, -iconSize, iconSize * 2, iconSize * 2);
+        ctx.restore();
+
+        ctx.font = `900 ${compact ? 22 : 30}px Orbitron, "Noto Sans JP", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(c.icon, iconCx, 1);
+
+        // 中央〜右側：発動者タグ ＋ 極太斜体アイテム名 ＋ キャッチコピー
+        const textX = leftEdge + iconAreaW + (compact ? 16 : 26);
+
+        // 発動者タグ（白プレート×黒文字のP5風スタイル）
+        const tagText = `${c.actorName} // ACTIVATE`;
+        ctx.font = `900 ${compact ? 10 : 12}px Orbitron, "Noto Sans JP", sans-serif`;
+        const tagW = ctx.measureText(tagText).width + 16;
+        const tagH = compact ? 16 : 20;
+        const tagY = -halfH + (compact ? 7 : 10);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(textX, tagY);
+        ctx.lineTo(textX + tagW + 8, tagY);
+        ctx.lineTo(textX + tagW, tagY + tagH);
+        ctx.lineTo(textX - 6, tagY + tagH);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#090910';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tagText, textX + 5, tagY + tagH * 0.5 + 0.5);
+
+        // メインアイテム名（極太イタリック＋二重ドロップシャドウ）
+        const titleSize = compact ? 28 : 40;
+        ctx.font = `italic 900 ${titleSize}px Orbitron, sans-serif`;
+        const titleY = compact ? 4 : 6;
+        ctx.fillStyle = '#e6002e';
+        ctx.fillText(`${c.label}!!`, textX + 4, titleY + 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`${c.label}!!`, textX, titleY);
+
+        // サブ効果テキスト（右下・アイテムカラー）
+        ctx.font = `900 ${compact ? 11 : 13}px Orbitron, "Noto Sans JP", sans-serif`;
+        ctx.fillStyle = c.color;
+        ctx.fillText(`${c.catchphrase}  //  ${c.subText}`, textX + 2, halfH - (compact ? 11 : 14));
+
+        ctx.restore(); // clip解除
+        ctx.restore(); // band解除
+        ctx.restore(); // root解除
+      }
+
       drawWipeoutForegroundOverlay(ctx, w, h) {
         const wo = this.wipeout;
         const t = wo.timer;
@@ -8045,7 +8797,7 @@
       }
 
       drawFighter(ctx, f) {
-        const useShadow = !this.isMobilePerf;
+        const useShadow = !!(this.gfx && this.gfx.cfg && this.gfx.cfg.glow);
         const pRad = this.getFighterParryRadius(f);
         const jRad = this.getFighterJustRadius(f);
         const activeBombs = this.getActiveBombs();
@@ -8295,7 +9047,7 @@
       }
 
       drawItems(ctx) {
-        const useShadow = !this.isMobilePerf;
+        const useShadow = !!(this.gfx && this.gfx.cfg && this.gfx.cfg.glow);
         for (const it of this.items) {
           const def = VERSUS_ITEMS[it.type] || VERSUS_ITEMS.fake_drop;
           const pulse = 1 + Math.sin(this.bgTime * 7 + (it.id || 0)) * 0.1;
@@ -8361,8 +9113,9 @@
         const isOverdrive = !!b.overdriveActive;
         const col = isBraking ? '#c084fc' : (isOverdrive ? '#ff5500' : (isStealth ? '#38bdf8' : this.getBombColor(kmh)));
 
+        const gfxCfg = (this.gfx && this.gfx.cfg) ? this.gfx.cfg : GFX_PRESETS.medium;
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        if (gfxCfg.additiveBlend) ctx.globalCompositeOperation = 'lighter';
         if (isStealth) {
           ctx.globalAlpha = 0.09;
         }
@@ -8405,10 +9158,10 @@
           ctx.fill();
         }
 
-        // ボム本体（モバイルはshadowBlurの代わりに軽量な二重グロー円で描画）
+        // ボム本体（グローOFF時はshadowBlurを使わず軽量な二重グロー円で高速描画）
         const bodyAlpha = isStealth ? 0.12 : 1.0;
-        if (this.isMobilePerf) {
-          ctx.globalAlpha = bodyAlpha * 0.32;
+        if (!gfxCfg.glow) {
+          ctx.globalAlpha = bodyAlpha * 0.30;
           ctx.fillStyle = col;
           ctx.beginPath();
           ctx.arc(b.x, b.y, b.radius * 1.85, 0, Math.PI * 2);
@@ -8417,7 +9170,7 @@
         } else {
           ctx.globalAlpha = bodyAlpha;
           ctx.shadowColor = col;
-          ctx.shadowBlur = 24;
+          ctx.shadowBlur = 22;
         }
         ctx.fillStyle = col;
         ctx.beginPath();
@@ -8435,26 +9188,29 @@
 
       drawSpeedLines(ctx, w, h, kmh) {
         const intensity = Math.min(1, (kmh - 150) / 220);
-        const count = Math.floor(14 + intensity * 26);
+        const count = Math.floor(12 + intensity * 20);
         const cx = w / 2;
         const cy = h / 2;
         const maxR = Math.hypot(cx, cy);
         const col = this.getBombColor(kmh);
 
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
+        if (this.gfx && this.gfx.cfg && this.gfx.cfg.additiveBlend) {
+          ctx.globalCompositeOperation = 'lighter';
+        }
         ctx.strokeStyle = col;
-        ctx.globalAlpha = 0.12 + intensity * 0.25;
+        ctx.globalAlpha = 0.12 + intensity * 0.22;
         ctx.lineWidth = 2;
-
+        ctx.beginPath();
         for (let i = 0; i < count; i++) {
           const a = (i / count) * Math.PI * 2 + (this.bgTime * 2.5);
+          const cos = Math.cos(a);
+          const sin = Math.sin(a);
           const innerR = maxR * (0.58 - intensity * 0.12) + Math.sin(this.bgTime * 20 + i) * 30;
-          ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(a) * innerR, cy + Math.sin(a) * innerR);
-          ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
-          ctx.stroke();
+          ctx.moveTo(cx + cos * innerR, cy + sin * innerR);
+          ctx.lineTo(cx + cos * maxR, cy + sin * maxR);
         }
+        ctx.stroke();
         ctx.restore();
       }
     }
@@ -8531,6 +9287,46 @@
         });
       }
 
+      // アイテム図鑑・効果説明モーダル生成＆開閉
+      const itemGuideOverlay = document.getElementById('itemGuideOverlay');
+      const itemGuideList = document.getElementById('itemGuideList');
+      const openItemGuideMenuBtn = document.getElementById('btnOpenItemGuideMenu');
+      const openItemGuideLobbyBtn = document.getElementById('btnOpenItemGuideLobby');
+      const closeItemGuideBtn = document.getElementById('btnCloseItemGuide');
+
+      if (itemGuideList) {
+        itemGuideList.innerHTML = VERSUS_ITEM_KEYS.map((key) => {
+          const def = VERSUS_ITEMS[key];
+          return `
+            <div class="item-guide-card" style="border-color: ${def.color}55;">
+              <div class="item-guide-icon cat-${def.cat} font-cyber" style="background: ${def.bg}; border-color: ${def.color}; box-shadow: 0 0 12px ${def.color}55;">
+                <span>${def.icon}</span>
+              </div>
+              <div class="item-guide-body">
+                <div class="item-guide-top">
+                  <span class="item-guide-name font-cyber" style="color: ${def.color};">${def.label}</span>
+                  <span class="item-guide-cat">${def.catLabel}</span>
+                </div>
+                <div class="item-guide-desc">${def.desc}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      const openItemGuide = () => {
+        if (itemGuideOverlay) itemGuideOverlay.classList.add('active');
+      };
+      if (openItemGuideMenuBtn) openItemGuideMenuBtn.addEventListener('click', openItemGuide);
+      if (openItemGuideLobbyBtn) openItemGuideLobbyBtn.addEventListener('click', openItemGuide);
+      if (closeItemGuideBtn && itemGuideOverlay) {
+        closeItemGuideBtn.addEventListener('click', () => {
+          itemGuideOverlay.classList.remove('active');
+        });
+        itemGuideOverlay.addEventListener('click', (e) => {
+          if (e.target === itemGuideOverlay) itemGuideOverlay.classList.remove('active');
+        });
+      }
+
       window.addEventListener('appinstalled', () => {
         if (installBtn) installBtn.style.display = 'none';
       });
@@ -8542,8 +9338,75 @@
       const network = new NetworkManager(firebaseConfig);
       const ranking = new RankingManager(network);
       const shareMgr = new ShareManager(SHARE_CONFIG);
+      const gfx = new GraphicsSettings();
       const sfx = new SoundManager();
       const bgm = new BGMManager(sfx);
+
+      // グラフィック設定モーダルUI制御
+      const gfxOverlay = document.getElementById('gfxOverlay');
+      const btnOpenGfx = document.getElementById('btnOpenGfx');
+      const btnCloseGfx = document.getElementById('btnCloseGfx');
+      const gfxPresetBtns = document.querySelectorAll('#gfxPresetGrid .gfx-preset-btn');
+      const gfxDprSelect = document.getElementById('gfxDprSelect');
+      const gfxParticlesSelect = document.getElementById('gfxParticlesSelect');
+      const gfxGlowToggle = document.getElementById('gfxGlowToggle');
+      const gfxGlowLabel = document.getElementById('gfxGlowLabel');
+      const gfxSpeedLinesToggle = document.getElementById('gfxSpeedLinesToggle');
+      const gfxSpeedLinesLabel = document.getElementById('gfxSpeedLinesLabel');
+      const gfxScreenFxToggle = document.getElementById('gfxScreenFxToggle');
+      const gfxScreenFxLabel = document.getElementById('gfxScreenFxLabel');
+      const gfxCutinToggle = document.getElementById('gfxCutinToggle');
+      const gfxCutinLabel = document.getElementById('gfxCutinLabel');
+      const gfxShowFpsToggle = document.getElementById('gfxShowFpsToggle');
+      const gfxShowFpsLabel = document.getElementById('gfxShowFpsLabel');
+
+      function syncGfxUI() {
+        const c = gfx.cfg;
+        gfxPresetBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.preset === c.preset);
+        });
+        if (gfxDprSelect) gfxDprSelect.value = String(c.dprCap);
+        if (gfxParticlesSelect) gfxParticlesSelect.value = String(c.particles);
+        if (gfxGlowToggle) gfxGlowToggle.checked = !!c.glow;
+        if (gfxGlowLabel) gfxGlowLabel.textContent = c.glow ? 'ON' : 'OFF';
+        if (gfxSpeedLinesToggle) gfxSpeedLinesToggle.checked = !!c.speedLines;
+        if (gfxSpeedLinesLabel) gfxSpeedLinesLabel.textContent = c.speedLines ? 'ON' : 'OFF';
+        if (gfxScreenFxToggle) gfxScreenFxToggle.checked = !!c.screenEffects;
+        if (gfxScreenFxLabel) gfxScreenFxLabel.textContent = c.screenEffects ? 'ON' : 'OFF';
+        if (gfxCutinToggle) gfxCutinToggle.checked = !!c.cutin;
+        if (gfxCutinLabel) gfxCutinLabel.textContent = c.cutin ? 'ON' : 'OFF';
+        if (gfxShowFpsToggle) gfxShowFpsToggle.checked = !!c.showFps;
+        if (gfxShowFpsLabel) gfxShowFpsLabel.textContent = c.showFps ? 'ON' : 'OFF';
+      }
+      gfx.onChange(syncGfxUI);
+      syncGfxUI();
+
+      if (btnOpenGfx && gfxOverlay) {
+        btnOpenGfx.addEventListener('click', (e) => {
+          e.stopPropagation();
+          syncGfxUI();
+          gfxOverlay.classList.add('active');
+        });
+      }
+      if (btnCloseGfx && gfxOverlay) {
+        btnCloseGfx.addEventListener('click', () => gfxOverlay.classList.remove('active'));
+        gfxOverlay.addEventListener('click', (e) => {
+          if (e.target === gfxOverlay) gfxOverlay.classList.remove('active');
+        });
+      }
+      gfxPresetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          gfx.applyPreset(btn.dataset.preset);
+          showToast(`グラフィック設定: ${btn.dataset.preset.toUpperCase()}`);
+        });
+      });
+      if (gfxDprSelect) gfxDprSelect.addEventListener('change', () => gfx.update({ dprCap: parseFloat(gfxDprSelect.value) }));
+      if (gfxParticlesSelect) gfxParticlesSelect.addEventListener('change', () => gfx.update({ particles: parseFloat(gfxParticlesSelect.value) }));
+      if (gfxGlowToggle) gfxGlowToggle.addEventListener('change', () => gfx.update({ glow: gfxGlowToggle.checked }));
+      if (gfxSpeedLinesToggle) gfxSpeedLinesToggle.addEventListener('change', () => gfx.update({ speedLines: gfxSpeedLinesToggle.checked }));
+      if (gfxScreenFxToggle) gfxScreenFxToggle.addEventListener('change', () => gfx.update({ screenEffects: gfxScreenFxToggle.checked }));
+      if (gfxCutinToggle) gfxCutinToggle.addEventListener('change', () => gfx.update({ cutin: gfxCutinToggle.checked }));
+      if (gfxShowFpsToggle) gfxShowFpsToggle.addEventListener('change', () => gfx.update({ showFps: gfxShowFpsToggle.checked }));
 
       const titleOverlay = document.getElementById('titleOverlay');
       const resultOverlay = document.getElementById('resultOverlay');
@@ -8664,7 +9527,8 @@
           lastResult = result;
           scoreSubmitted = false;
           showResult(result);
-        }
+        },
+        gfx
       );
 
       // 縦画面ブロック状態をゲームエンジンの一時停止へ連動
@@ -8907,6 +9771,7 @@
           const def = VERSUS_ITEMS[key];
           const label = document.createElement('label');
           label.className = 'vs-item-chip';
+          label.title = `${def.label}（${def.catLabel}）: ${def.desc}`;
           label.innerHTML = `
             <input type="checkbox" checked data-item-key="${key}" />
             <span class="vs-item-chip-dot" style="background:${def.color}; box-shadow:0 0 6px ${def.color};"></span>
