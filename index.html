@@ -1628,7 +1628,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.2.0</div>
+  <div id="appVersionBadge" class="font-cyber">v2.3.0</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1891,7 +1891,7 @@
           </label>
         </div>
         <div class="vs-setting-row">
-          <span>アイテム (FAKE DROP)</span>
+          <span>アイテム (全9種)</span>
           <label class="vs-toggle">
             <input type="checkbox" id="lobbyItemsEnabled" checked />
             <span id="lobbyItemsLabel">ON</span>
@@ -1989,7 +1989,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.2.0';
+    const APP_VERSION = 'v2.3.0';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -2373,6 +2373,19 @@
       '#00f0ff', '#ff006e', '#ffea00', '#a855f7', '#00ff88',
       '#ff7b00', '#38bdf8', '#f43f5e', '#84cc16', '#e879f9'
     ];
+
+    const VERSUS_ITEMS = {
+      fake_drop:   { id: 'fake_drop',   label: 'FAKE DROP',   short: '⚡FAKE DROP', color: '#e879f9', bg: 'rgba(168,85,247,0.35)', cat: 'shot',    icon: '||' },
+      overdrive:   { id: 'overdrive',   label: 'OVERDRIVE',   short: '🔥OVERDRIVE', color: '#ff5500', bg: 'rgba(255,85,0,0.35)',   cat: 'shot',    icon: '>>' },
+      stealth:     { id: 'stealth',     label: 'STEALTH',     short: '👻STEALTH',   color: '#38bdf8', bg: 'rgba(56,189,248,0.32)', cat: 'shot',    icon: '◎'  },
+      blink_shot:  { id: 'blink_shot',  label: 'BLINK SHOT',  short: '✨BLINK',     color: '#00ff88', bg: 'rgba(0,255,136,0.32)',  cat: 'shot',    icon: '⚡' },
+      wide_parry:  { id: 'wide_parry',  label: 'WIDE PARRY',  short: 'WIDE',        color: '#ffea00', bg: 'rgba(255,234,0,0.32)',  cat: 'buff',    icon: '◯'  },
+      barrier:     { id: 'barrier',     label: 'BARRIER',     short: 'BARRIER',     color: '#22d3ee', bg: 'rgba(34,211,238,0.32)', cat: 'buff',    icon: '🛡' },
+      zero_cd:     { id: 'zero_cd',     label: 'ZERO CD',     short: 'ZERO CD',     color: '#4ade80', bg: 'rgba(74,222,128,0.32)', cat: 'buff',    icon: '∞'  },
+      target_swap: { id: 'target_swap', label: 'TARGET SWAP', short: 'SWAP',        color: '#ff006e', bg: 'rgba(255,0,110,0.32)',  cat: 'instant', icon: '⇄'  },
+      double_bomb: { id: 'double_bomb', label: 'DOUBLE BOMB', short: 'x2 BOMB',     color: '#ff2a55', bg: 'rgba(255,42,85,0.36)',  cat: 'instant', icon: 'x2' }
+    };
+    const VERSUS_ITEM_KEYS = Object.keys(VERSUS_ITEMS);
 
     class VersusManager {
       constructor(networkManager, rankingManager) {
@@ -3177,6 +3190,57 @@
         subGain.connect(this.ctx.destination);
         sub.start(now);
         sub.stop(now + 0.26);
+      }
+
+      playBlinkWarp() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(1680, now + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.16);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+
+      playBarrierBreak() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [784, 1046.5, 1568].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.025);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + idx * 0.025 + 0.16);
+          gain.gain.setValueAtTime(0.2, now + idx * 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.025 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.025);
+          osc.stop(now + idx * 0.025 + 0.24);
+        });
+      }
+
+      playOverdrive() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.2);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
       }
 
       playExplosion() {
@@ -4417,6 +4481,7 @@
         this.fighters = [];
         this.player = null;
         this.bomb = null;
+        this.extraBomb = null;
         this.particles = [];
         this.shockwaves = [];
         this.floatingTexts = [];
@@ -4721,6 +4786,7 @@
         this.shockwaves = [];
         this.floatingTexts = [];
         this.items = [];
+        this.extraBomb = null;
         this.hitstop = 0;
         this.slowmoTimer = 0;
         this.shakePower = 0;
@@ -4802,6 +4868,7 @@
         this.wipeout.onComplete = typeof onComplete === 'function' ? onComplete : null;
 
         this.bomb = null;
+        this.extraBomb = null;
         this.hitstop = 0;
         this.slowmoTimer = 0;
         this.shakePower = 28;
@@ -4875,6 +4942,7 @@
         this.versusPendingKo = null;
         this.versusEventQueue = [];
         this.items = [];
+        this.extraBomb = null;
         this.resetWipeout();
         this.bgm.setDucking(false);
         document.getElementById('hud').classList.remove('active');
@@ -4911,8 +4979,9 @@
         this.versusResultsCache = null;
         this.versusItemsEnabled = meta ? (meta.itemsEnabled !== false) : true;
         this.items = [];
+        this.extraBomb = null;
         this.itemSeq = 0;
-        this.itemSpawnTimer = 5.0;
+        this.itemSpawnTimer = 4.5;
 
         this.bgm.ensureStarted();
         this.bgm.setDucking(false);
@@ -5011,7 +5080,10 @@
           f.maxCombo = 0;
           f.maxSpeed = 0;
           f.elimOrder = 0;
-          f.hasFakeDrop = false;
+          f.heldItem = null;
+          f.wideParryTimer = 0;
+          f.barrierTimer = 0;
+          f.zeroCdTimer = 0;
           f.targetX = f.x;
           f.targetY = f.y;
           this.fighters.push(f);
@@ -5039,6 +5111,41 @@
         }
       }
 
+      getActiveBombs() {
+        const list = [];
+        if (this.bomb) list.push(this.bomb);
+        if (this.extraBomb) list.push(this.extraBomb);
+        return list;
+      }
+
+      getFighterParryRadius(f) {
+        if (!f) return 86;
+        return f.parryRadius * (f.wideParryTimer > 0 ? 1.4 : 1.0);
+      }
+
+      getFighterJustRadius(f) {
+        if (!f) return 48;
+        return f.justRadius * (f.wideParryTimer > 0 ? 1.4 : 1.0);
+      }
+
+      serializeBomb(b) {
+        if (!b) return null;
+        return {
+          x: Math.round(b.x * 10) / 10,
+          y: Math.round(b.y * 10) / 10,
+          vx: Math.round(b.vx),
+          vy: Math.round(b.vy),
+          speed: Math.round(b.speed),
+          targetId: b.targetId || '',
+          hitCount: b.hitCount || 0,
+          fdArmed: !!b.fakeDropArmed,
+          fdTimer: Math.round((b.fakeDropTimer || 0) * 100) / 100,
+          st: !!b.stealthActive,
+          od: !!b.overdriveActive,
+          bl: b.blinkTimer > 0
+        };
+      }
+
       broadcastVersusState(force = false) {
         if (!this.versusMgr || this.versusRole !== 'host') return;
         const aliveCount = this.fighters.filter(f => f.alive).length;
@@ -5049,17 +5156,8 @@
           countdown: Math.round(this.countdownRemaining * 100) / 100,
           goTimer: Math.round(this.goBannerTimer * 100) / 100,
           aliveCount,
-          bomb: this.bomb ? {
-            x: Math.round(this.bomb.x * 10) / 10,
-            y: Math.round(this.bomb.y * 10) / 10,
-            vx: Math.round(this.bomb.vx),
-            vy: Math.round(this.bomb.vy),
-            speed: Math.round(this.bomb.speed),
-            targetId: this.bomb.targetId || '',
-            hitCount: this.bomb.hitCount || 0,
-            fdArmed: !!this.bomb.fakeDropArmed,
-            fdTimer: Math.round((this.bomb.fakeDropTimer || 0) * 100) / 100
-          } : null,
+          bomb: this.serializeBomb(this.bomb),
+          extraBomb: this.serializeBomb(this.extraBomb),
           items: this.items.length ? this.items.map(it => ({
             id: it.id,
             type: it.type,
@@ -5081,7 +5179,10 @@
             maxCombo: f.maxCombo || 0,
             maxSpeed: f.maxSpeed || 0,
             elimOrder: f.elimOrder || 0,
-            hasFd: !!f.hasFakeDrop
+            item: f.heldItem || '',
+            wp: Math.round((f.wideParryTimer || 0) * 10) / 10,
+            br: Math.round((f.barrierTimer || 0) * 10) / 10,
+            zc: Math.round((f.zeroCdTimer || 0) * 10) / 10
           })),
           eventSeq: this.versusEventSeq,
           events: this.versusEventQueue.length ? this.versusEventQueue : null
@@ -5158,7 +5259,10 @@
           f.maxCombo = Number(sf.maxCombo || 0);
           f.maxSpeed = Number(sf.maxSpeed || 0);
           f.elimOrder = Number(sf.elimOrder || 0);
-          f.hasFakeDrop = !!sf.hasFd;
+          f.heldItem = sf.item || null;
+          f.wideParryTimer = Number(sf.wp || 0);
+          f.barrierTimer = Number(sf.br || 0);
+          f.zeroCdTimer = Number(sf.zc || 0);
         });
 
         // フィールド上のアイテム同期
@@ -5181,11 +5285,11 @@
           specEl.classList.remove('active');
         }
 
-        // ボム同期（ターゲット切替・パリィ直後は即スナップ、通常時はローカル物理＋滑らか補正）
-        if (st.bomb) {
-          const sb = st.bomb;
-          if (!this.bomb) {
-            this.bomb = {
+        // ボム同期（メインボム＋DOUBLE BOMB用エクストラボム）
+        const syncOneBomb = (cur, sb) => {
+          if (!sb) return null;
+          if (!cur) {
+            return {
               x: sb.x,
               y: sb.y,
               targetX: sb.x,
@@ -5198,31 +5302,38 @@
               hitCount: Number(sb.hitCount || 0),
               fakeDropArmed: !!sb.fdArmed,
               fakeDropTimer: Number(sb.fdTimer || 0),
+              stealthActive: !!sb.st,
+              overdriveActive: !!sb.od,
+              blinkTimer: sb.bl ? 0.08 : 0,
               trail: [],
               turnRate: 5.5,
               curveBoostTimer: 0
             };
-          } else {
-            const targetChanged = this.bomb.targetId !== sb.targetId;
-            const hitChanged = Number(sb.hitCount || 0) !== (this.bomb.hitCount || 0);
-            this.bomb.targetX = sb.x;
-            this.bomb.targetY = sb.y;
-            this.bomb.vx = sb.vx;
-            this.bomb.vy = sb.vy;
-            this.bomb.speed = sb.speed;
-            this.bomb.targetId = sb.targetId;
-            this.bomb.hitCount = Number(sb.hitCount || 0);
-            this.bomb.fakeDropArmed = !!sb.fdArmed;
-            this.bomb.fakeDropTimer = Number(sb.fdTimer || 0);
-            if (targetChanged || hitChanged) {
-              // パリィで跳ね返った瞬間はズレを即解消
-              this.bomb.x = sb.x;
-              this.bomb.y = sb.y;
-            }
           }
-        } else {
-          this.bomb = null;
-        }
+          const targetChanged = cur.targetId !== sb.targetId;
+          const hitChanged = Number(sb.hitCount || 0) !== (cur.hitCount || 0);
+          const jumped = Math.hypot(sb.x - cur.x, sb.y - cur.y) > 190;
+          cur.targetX = sb.x;
+          cur.targetY = sb.y;
+          cur.vx = sb.vx;
+          cur.vy = sb.vy;
+          cur.speed = sb.speed;
+          cur.targetId = sb.targetId;
+          cur.hitCount = Number(sb.hitCount || 0);
+          cur.fakeDropArmed = !!sb.fdArmed;
+          cur.fakeDropTimer = Number(sb.fdTimer || 0);
+          cur.stealthActive = !!sb.st;
+          cur.overdriveActive = !!sb.od;
+          cur.blinkTimer = sb.bl ? 0.08 : 0;
+          if (targetChanged || hitChanged || jumped) {
+            cur.x = sb.x;
+            cur.y = sb.y;
+            if (jumped) cur.trail = [];
+          }
+          return cur;
+        };
+        this.bomb = syncOneBomb(this.bomb, st.bomb);
+        this.extraBomb = syncOneBomb(this.extraBomb, st.extraBomb);
 
         // ホストからのイベント配列を順番に処理（取りこぼし・重複防止）
         const evList = Array.isArray(st.events)
@@ -5282,10 +5393,46 @@
           this.spawnParticles(ev.x, ev.y, 24, '#ffea00', 360);
           this.addFloatingText(ev.x, ev.y - 22, 'K.O.!', '#ff2a55', 30);
         } else if (ev.type === 'item_pickup') {
+          const def = VERSUS_ITEMS[ev.itemType] || VERSUS_ITEMS.fake_drop;
           this.sfx.playItemPickup();
-          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 95, alpha: 0.9, color: '#c084fc' });
-          this.spawnParticles(ev.x, ev.y, 18, '#c084fc', 260);
-          this.addFloatingText(ev.x, ev.y - 28, 'FAKE DROP GET!', '#e879f9', 16);
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 100, alpha: 0.9, color: def.color });
+          this.spawnParticles(ev.x, ev.y, 18, def.color, 260);
+          this.addFloatingText(ev.x, ev.y - 28, `${def.label}!!`, def.color, 17);
+        } else if (ev.type === 'overdrive_shot') {
+          this.sfx.playOverdrive();
+          this.shakePower = 16;
+          this.flashAlpha = 0.22;
+          this.flashColor = '#ff5500';
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 16, maxRadius: 180, alpha: 1, color: '#ff5500' });
+          this.spawnParticles(ev.x, ev.y, 28, '#ff5500', 460);
+          this.addFloatingText(ev.x, ev.y - 42, 'OVERDRIVE!!', '#ff7b00', 22);
+        } else if (ev.type === 'blink_warp') {
+          this.sfx.playBlinkWarp();
+          this.shockwaves.push({ x: ev.fromX, y: ev.fromY, radius: 8, maxRadius: 90, alpha: 0.85, color: '#00ff88' });
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 140, alpha: 1, color: '#00ff88' });
+          this.spawnParticles(ev.x, ev.y, 24, '#00ff88', 360);
+          this.addFloatingText(ev.x, ev.y - 30, 'BLINK!!', '#00ff88', 21);
+        } else if (ev.type === 'stealth_reveal') {
+          this.sfx.playTargetSwitch();
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 110, alpha: 0.9, color: '#38bdf8' });
+          this.addFloatingText(ev.x, ev.y - 28, 'STEALTH!', '#38bdf8', 18);
+        } else if (ev.type === 'barrier_save') {
+          this.sfx.playBarrierBreak();
+          this.shakePower = 14;
+          this.flashAlpha = 0.2;
+          this.flashColor = '#22d3ee';
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 16, maxRadius: 160, alpha: 1, color: '#22d3ee' });
+          this.spawnParticles(ev.x, ev.y, 26, '#22d3ee', 380);
+          this.addFloatingText(ev.x, ev.y - 38, 'BARRIER GUARD!!', '#22d3ee', 20);
+        } else if (ev.type === 'target_swap') {
+          this.sfx.playTargetSwitch();
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 12, maxRadius: 130, alpha: 0.95, color: '#ff006e' });
+          this.addFloatingText(ev.x, ev.y - 34, 'TARGET SWAP!!', '#ff006e', 20);
+        } else if (ev.type === 'double_bomb') {
+          this.sfx.playOverdrive();
+          this.shakePower = 14;
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 180, alpha: 1, color: '#ff2a55' });
+          this.addFloatingText(ev.x, ev.y - 36, 'DOUBLE BOMB!!', '#ff2a55', 24);
         } else if (ev.type === 'fake_drop') {
           this.sfx.playFakeDrop();
           this.shakePower = 11;
@@ -5579,6 +5726,7 @@
         }
 
         this.bomb = null;
+        this.extraBomb = null;
         this.playerIdleTime = 0;
         this.rallyCount = 0;
         this.startCountdown();
@@ -5603,6 +5751,10 @@
           alive: true,
           cooldown: 0,
           parryFlash: 0,
+          heldItem: null,
+          wideParryTimer: 0,
+          barrierTimer: 0,
+          zeroCdTimer: 0,
           skill,
           aiStrafeAngle: Math.random() * Math.PI * 2,
           aiStrafeTimer: 0.5 + Math.random(),
@@ -5629,6 +5781,10 @@
           fakeDropArmed: false,
           fakeDropTimer: 0,
           fakeDropOwnerId: null,
+          stealthActive: false,
+          overdriveActive: false,
+          blinkTimer: 0,
+          blinkOwnerId: null,
           trail: [],
           turnRate: 5.5,
           curveBoostTimer: 0
@@ -5636,15 +5792,47 @@
         this.sfx.playTargetSwitch();
       }
 
+      spawnExtraBomb(excludeId = null) {
+        const alive = this.fighters.filter(f => f.alive);
+        if (alive.length === 0) return;
+        const candidates = alive.filter(f => f.id !== excludeId);
+        const pool = candidates.length > 0 ? candidates : alive;
+        const target = pool[Math.floor(Math.random() * pool.length)];
+        const angle = Math.random() * Math.PI * 2;
+        const initSpeed = 300;
+        this.extraBomb = {
+          x: this.arenaW / 2,
+          y: this.arenaH / 2,
+          vx: Math.cos(angle) * initSpeed,
+          vy: Math.sin(angle) * initSpeed,
+          speed: initSpeed,
+          radius: 15,
+          targetId: target.id,
+          lastHitterId: null,
+          hitCount: 0,
+          fakeDropArmed: false,
+          fakeDropTimer: 0,
+          fakeDropOwnerId: null,
+          stealthActive: false,
+          overdriveActive: false,
+          blinkTimer: 0,
+          blinkOwnerId: null,
+          trail: [],
+          turnRate: 5.5,
+          curveBoostTimer: 0
+        };
+      }
+
       showBanner(text) {
         this.roundBannerText = text;
         this.roundBannerTimer = 1.6;
       }
 
-      getSpeedKmh() {
-        if (!this.bomb) return 0;
-        const mult = (this.bomb.fakeDropTimer > 0) ? 0.1 : 1.0;
-        return Math.round(this.bomb.speed * mult * 0.36);
+      getSpeedKmh(targetBomb = null) {
+        const b = targetBomb || this.bomb;
+        if (!b) return 0;
+        const mult = (b.fakeDropTimer > 0) ? 0.1 : 1.0;
+        return Math.round(b.speed * mult * 0.36);
       }
 
       getBombColor(kmh) {
@@ -5666,19 +5854,25 @@
         // オンライン対戦クライアント：ローカル判定を添えて即送信＋即座に手応えフィードバック
         if (this.mode === 'versus' && this.versusRole === 'client') {
           const aim = this.getPlayerAimDir();
-          let parryHit = false;
-          let parryJust = false;
-          const curHitCount = this.bomb ? Number(this.bomb.hitCount || 0) : -1;
-          if (this.bomb && this.bomb.targetId === this.player.id) {
-            const dist = Math.hypot(this.bomb.x - this.player.x, this.bomb.y - this.player.y);
-            if (dist <= this.player.parryRadius + this.bomb.radius + 14) {
-              parryHit = true;
-              parryJust = dist <= this.player.justRadius + this.bomb.radius + 8;
+          const pRad = this.getFighterParryRadius(this.player);
+          const jRad = this.getFighterJustRadius(this.player);
+          const bombs = this.getActiveBombs().filter(b => b.targetId === this.player.id);
+          let hitBomb = null;
+          let bestDist = Infinity;
+          for (const b of bombs) {
+            const d = Math.hypot(b.x - this.player.x, b.y - this.player.y);
+            if (d <= pRad + b.radius + 14 && d < bestDist) {
+              bestDist = d;
+              hitBomb = b;
             }
           }
+          const parryHit = !!hitBomb;
+          const parryJust = !!(hitBomb && bestDist <= jRad + hitBomb.radius + 8);
+          const curHitCount = hitBomb ? Number(hitBomb.hitCount || 0) : (this.bomb ? Number(this.bomb.hitCount || 0) : -1);
+
           this.localPredictedParryAt = performance.now();
-          if (parryHit) {
-            const kmh = this.getSpeedKmh();
+          if (parryHit && hitBomb) {
+            const kmh = this.getSpeedKmh(hitBomb);
             this.player.parryFlash = 0.25;
             this.sfx.playParry(kmh, parryJust);
             if (parryJust) triggerVibrate([35, 25, 65]);
@@ -5686,23 +5880,27 @@
             this.flashAlpha = parryJust ? 0.30 : 0.1;
             this.flashColor = parryJust ? '#ffea00' : this.getBombColor(kmh);
             this.shockwaves.push({
-              x: this.bomb.x, y: this.bomb.y, radius: 18, maxRadius: parryJust ? 170 : 95,
+              x: hitBomb.x, y: hitBomb.y, radius: 18, maxRadius: parryJust ? 170 : 95,
               alpha: 1, color: parryJust ? '#ffea00' : this.player.color
             });
-            this.spawnParticles(this.bomb.x, this.bomb.y, parryJust ? 28 : 14, parryJust ? '#ffea00' : this.getBombColor(kmh), parryJust ? 440 : 280);
+            this.spawnParticles(hitBomb.x, hitBomb.y, parryJust ? 28 : 14, parryJust ? '#ffea00' : this.getBombColor(kmh), parryJust ? 440 : 280);
             this.addFloatingText(this.player.x, this.player.y - 38, parryJust ? 'JUST PARRY!!' : 'PARRY!', parryJust ? '#ffea00' : this.player.color, parryJust ? 21 : 15);
             // ホスト確定までの間、手元でもボムが跳ね返ったように先行予測
-            if (this.bomb) {
-              const boost = parryJust ? 115 : 68;
-              this.bomb.speed = Math.min(1450, this.bomb.speed + boost);
-              this.bomb.vx = Math.cos(aim) * this.bomb.speed;
-              this.bomb.vy = Math.sin(aim) * this.bomb.speed;
-              this.bomb.targetId = '';
-            }
+            const boost = parryJust ? 115 : 68;
+            hitBomb.speed = Math.min(1650, hitBomb.speed + boost);
+            hitBomb.vx = Math.cos(aim) * hitBomb.speed;
+            hitBomb.vy = Math.sin(aim) * hitBomb.speed;
+            hitBomb.targetId = '';
+            hitBomb.fakeDropTimer = 0;
           } else {
-            this.player.cooldown = 0.6;
-            this.sfx.playWhiff();
-            this.addFloatingText(this.player.x, this.player.y - 36, 'MISS...', '#ff4d6d', 15);
+            if (this.player.zeroCdTimer > 0) {
+              this.player.cooldown = 0;
+              this.addFloatingText(this.player.x, this.player.y - 36, 'ZERO CD!', '#4ade80', 14);
+            } else {
+              this.player.cooldown = 0.6;
+              this.sfx.playWhiff();
+              this.addFloatingText(this.player.x, this.player.y - 36, 'MISS...', '#ff4d6d', 15);
+            }
           }
           if (this.versusMgr) {
             this.versusMgr.pushClientInput(
@@ -5741,34 +5939,54 @@
       }
 
       tryFighterParry(fighter, remoteInp = null) {
-        if (!fighter || !fighter.alive || !this.bomb || fighter.cooldown > 0) return;
-        const dist = Math.hypot(this.bomb.x - fighter.x, this.bomb.y - fighter.y);
-        const isTargeted = this.bomb.targetId === fighter.id;
-        const baseRange = fighter.parryRadius + this.bomb.radius;
+        const bombs = this.getActiveBombs();
+        if (!fighter || !fighter.alive || bombs.length === 0 || fighter.cooldown > 0) return;
 
-        // リモートプレイヤー向けラグ補償（同一打数のクライアント画面ヒット判定・直撃猶予中は確実に救済）
+        const pRad = this.getFighterParryRadius(fighter);
+        const jRad = this.getFighterJustRadius(fighter);
         const isRemoteHuman = !!(remoteInp && !fighter.isPlayer && fighter.isHuman);
-        const sameBombHit = (
-          isRemoteHuman &&
-          !!remoteInp.parryHit &&
-          typeof remoteInp.parryHitCount === 'number' &&
-          remoteInp.parryHitCount === (this.bomb.hitCount || 0)
-        );
-        const lagGraceRange = isRemoteHuman ? Math.min(360, this.bomb.speed * 0.34) : 0;
-        const hitByHost = isTargeted && dist <= baseRange;
-        const hitByLagComp = isRemoteHuman && isTargeted && (
-          sameBombHit ||
-          (remoteInp.parryHit && dist <= baseRange + lagGraceRange) ||
-          (this.versusPendingKo && this.versusPendingKo.fighterId === fighter.id)
-        );
 
-        if (hitByHost || hitByLagComp) {
-          const isJust = dist <= fighter.justRadius + this.bomb.radius || !!(isRemoteHuman && remoteInp.parryJust);
+        let chosenBomb = null;
+        let chosenDist = Infinity;
+
+        for (const b of bombs) {
+          if (b.targetId !== fighter.id) continue;
+          const dist = Math.hypot(b.x - fighter.x, b.y - fighter.y);
+          const baseRange = pRad + b.radius;
+          const sameBombHit = (
+            isRemoteHuman &&
+            !!remoteInp.parryHit &&
+            typeof remoteInp.parryHitCount === 'number' &&
+            remoteInp.parryHitCount === (b.hitCount || 0)
+          );
+          const lagGraceRange = isRemoteHuman ? Math.min(360, b.speed * 0.34) : 0;
+          const hitByHost = dist <= baseRange;
+          const hitByLagComp = isRemoteHuman && (
+            sameBombHit ||
+            (remoteInp.parryHit && dist <= baseRange + lagGraceRange) ||
+            (this.versusPendingKo && this.versusPendingKo.fighterId === fighter.id && this.versusPendingKo.bomb === b)
+          );
+          if ((hitByHost || hitByLagComp) && dist < chosenDist) {
+            chosenDist = dist;
+            chosenBomb = b;
+          }
+        }
+
+        if (chosenBomb) {
+          const isJust = chosenDist <= jRad + chosenBomb.radius || !!(isRemoteHuman && remoteInp.parryJust);
           if (this.versusPendingKo && this.versusPendingKo.fighterId === fighter.id) {
             this.versusPendingKo = null;
           }
-          this.executeParry(fighter, isJust);
+          this.executeParry(fighter, isJust, chosenBomb);
         } else {
+          // ZERO CD 効果中は空振りペナルティなし！
+          if (fighter.zeroCdTimer > 0) {
+            fighter.cooldown = 0;
+            if (fighter.isPlayer) {
+              this.addFloatingText(fighter.x, fighter.y - 36, 'ZERO CD!', '#4ade80', 14);
+            }
+            return;
+          }
           // 空振りペナルティ（0.6秒クールダウン）
           fighter.cooldown = 0.6;
           if (fighter.isPlayer) {
@@ -5781,12 +5999,22 @@
         }
       }
 
-      executeParry(fighter, isJust) {
+      executeParry(fighter, isJust, targetBomb = null) {
         this.versusPendingKo = null;
-        const b = this.bomb;
-        const speedBoost = isJust ? 115 : 68;
-        b.speed = Math.min(1450, b.speed + speedBoost);
-        const kmh = this.getSpeedKmh();
+        const b = targetBomb || this.bomb;
+        if (!b) return;
+
+        // 射撃系アイテムの発動チェック
+        let usedShotItem = null;
+        if (this.mode === 'versus' && fighter.heldItem) {
+          usedShotItem = fighter.heldItem;
+          fighter.heldItem = null;
+        }
+
+        const baseBoost = isJust ? 115 : 68;
+        const isOverdrive = usedShotItem === 'overdrive';
+        const speedBoost = isOverdrive ? baseBoost * 3 : baseBoost;
+        b.speed = Math.min(isOverdrive ? 1680 : 1450, b.speed + speedBoost);
 
         const others = this.fighters.filter(f => f.alive && f.id !== fighter.id);
         let nextTarget = null;
@@ -5812,11 +6040,30 @@
         b.fakeDropTimer = 0;
         b.fakeDropArmed = false;
         b.fakeDropOwnerId = null;
-        if (this.mode === 'versus' && fighter.hasFakeDrop) {
-          fighter.hasFakeDrop = false;
+        b.stealthActive = false;
+        b.overdriveActive = false;
+        b.blinkTimer = 0;
+        b.blinkOwnerId = null;
+
+        if (usedShotItem === 'fake_drop') {
           b.fakeDropArmed = true;
           b.fakeDropOwnerId = fighter.id;
+        } else if (usedShotItem === 'overdrive') {
+          b.overdriveActive = true;
+          this.sfx.playOverdrive();
+          this.addFloatingText(fighter.x, fighter.y - 54, 'OVERDRIVE!!', '#ff5500', 22);
+          if (this.mode === 'versus' && this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'overdrive_shot', x: b.x, y: b.y });
+          }
+        } else if (usedShotItem === 'stealth') {
+          b.stealthActive = true;
+          this.addFloatingText(fighter.x, fighter.y - 54, 'STEALTH SHOT!', '#38bdf8', 18);
+        } else if (usedShotItem === 'blink_shot') {
+          b.blinkTimer = 0.09;
+          b.blinkOwnerId = fighter.id;
+          this.addFloatingText(fighter.x, fighter.y - 54, 'BLINK SHOT!', '#00ff88', 18);
         }
+        const kmh = this.getSpeedKmh(b);
 
         let launchAngle;
         if ((fighter.isPlayer || fighter.isHuman) && isJust) {
@@ -5974,10 +6221,13 @@
         if (this.mode === 'versus' && this.versusRole === 'host') {
           this.versusElimOrder.push(victim.id);
           victim.elimOrder = this.versusElimOrder.length;
+          // 誰かがK.O.されたら DOUBLE BOMB の2個目ボムを消滅させる
+          const killerBomb = (this.extraBomb && this.extraBomb.targetId === victim.id) ? this.extraBomb : this.bomb;
+          this.extraBomb = null;
 
           // K.O.加算（最後にボムを弾いた相手）
-          if (this.bomb && this.bomb.lastHitterId && this.bomb.lastHitterId !== victim.id) {
-            const killer = this.fighters.find(f => f.id === this.bomb.lastHitterId);
+          if (killerBomb && killerBomb.lastHitterId && killerBomb.lastHitterId !== victim.id) {
+            const killer = this.fighters.find(f => f.id === killerBomb.lastHitterId);
             if (killer) killer.kills = (killer.kills || 0) + 1;
           }
 
@@ -6332,9 +6582,15 @@
             }
           }
 
-          // ボムもクライアント側でホーミング追尾＋壁反射を60fpsローカル計算し、ホスト座標へ滑らか補正
-          if (this.bomb) {
-            const b = this.bomb;
+          // 全ファイターのバフタイマーをローカルでも滑らかに減少
+          for (const f of this.fighters) {
+            if (f.wideParryTimer > 0) f.wideParryTimer = Math.max(0, f.wideParryTimer - dt);
+            if (f.barrierTimer > 0) f.barrierTimer = Math.max(0, f.barrierTimer - dt);
+            if (f.zeroCdTimer > 0) f.zeroCdTimer = Math.max(0, f.zeroCdTimer - dt);
+          }
+
+          // ボム（メイン＋エクストラ）もクライアント側で60fpsローカル計算し、ホスト座標へ滑らか補正
+          for (const b of this.getActiveBombs()) {
             const bTarget = this.fighters.find(f => f.id === b.targetId && f.alive);
             if (bTarget && b.speed > 0) {
               const desiredAngle = Math.atan2(bTarget.y - b.y, bTarget.x - b.x);
@@ -6442,6 +6698,9 @@
         for (const f of this.fighters) {
           if (f.cooldown > 0) f.cooldown = Math.max(0, f.cooldown - dt);
           if (f.parryFlash > 0) f.parryFlash = Math.max(0, f.parryFlash - dt);
+          if (f.wideParryTimer > 0) f.wideParryTimer = Math.max(0, f.wideParryTimer - dt);
+          if (f.barrierTimer > 0) f.barrierTimer = Math.max(0, f.barrierTimer - dt);
+          if (f.zeroCdTimer > 0) f.zeroCdTimer = Math.max(0, f.zeroCdTimer - dt);
           if (!f.isPlayer && f.alive) {
             if (this.mode === 'versus' && this.versusRole === 'host' && f.isHuman) {
               // リモートプレイヤーが途中切断した場合は脱落扱い
@@ -6509,9 +6768,12 @@
           }
         }
 
-        // ボム物理更新
+        // ボム物理更新（メインボム＋DOUBLE BOMB）
         if (this.bomb) {
-          this.updateBomb(dt);
+          this.updateBomb(dt, this.bomb);
+        }
+        if (this.extraBomb && this.state === 'playing' && !this.wipeout.active) {
+          this.updateBomb(dt, this.extraBomb);
         }
 
         // オンライン対戦ホスト：アイテム出現・拾得管理 ＆ 約20Hz状態同期
@@ -6605,11 +6867,25 @@
         let tx = Math.cos(cpu.aiStrafeAngle);
         let ty = Math.sin(cpu.aiStrafeAngle);
 
-        if (this.bomb) {
-          const dx = this.bomb.x - cpu.x;
-          const dy = this.bomb.y - cpu.y;
+        const cpuBombs = this.getActiveBombs();
+        let activeB = null;
+        if (cpuBombs.length > 0) {
+          const targeted = cpuBombs.filter(b => b.targetId === cpu.id);
+          if (targeted.length > 0) {
+            targeted.sort((a, c) => Math.hypot(a.x - cpu.x, a.y - cpu.y) - Math.hypot(c.x - cpu.x, c.y - cpu.y));
+            activeB = targeted[0];
+          } else {
+            activeB = cpuBombs[0];
+          }
+        }
+
+        if (activeB) {
+          const dx = activeB.x - cpu.x;
+          const dy = activeB.y - cpu.y;
           const dist = Math.hypot(dx, dy) || 1;
-          const isTargeted = this.bomb.targetId === cpu.id;
+          const isTargeted = activeB.targetId === cpu.id;
+          const cpuPRad = this.getFighterParryRadius(cpu);
+          const cpuJRad = this.getFighterJustRadius(cpu);
 
           if (isTargeted) {
             // 後ろへ引き続けず、ボムの進路に対して横方向へ軽くステップして迎撃する
@@ -6618,26 +6894,26 @@
               tx = (-dy / dist) * sideDir * 0.75 + Math.cos(cpu.aiStrafeAngle) * 0.35;
               ty = (dx / dist) * sideDir * 0.75 + Math.sin(cpu.aiStrafeAngle) * 0.35;
             }
-            if (dist <= cpu.parryRadius + this.bomb.radius && cpu.cooldown <= 0) {
-              const hitCount = this.bomb.hitCount || 0;
+            if (dist <= cpuPRad + activeB.radius && cpu.cooldown <= 0) {
+              const hitCount = activeB.hitCount || 0;
               if (hitCount === 0) {
                 // 初撃での即死を防止：自然な距離で確実に1発目を返す
-                if (dist <= cpu.parryRadius * 0.78 + this.bomb.radius || Math.random() < dt * 26) {
-                  const isJust = dist <= cpu.justRadius + this.bomb.radius && Math.random() < (0.18 + Math.min(0.25, overdrive * 0.04));
-                  this.executeParry(cpu, isJust);
+                if (dist <= cpuPRad * 0.78 + activeB.radius || Math.random() < dt * 26) {
+                  const isJust = dist <= cpuJRad + activeB.radius && Math.random() < (0.18 + Math.min(0.25, overdrive * 0.04));
+                  this.executeParry(cpu, isJust, activeB);
                 }
               } else {
                 const speedBase = 420 + overdrive * 35;
                 const speedDiv = 1250 + overdrive * 120;
-                const speedPenalty = Math.max(0, (this.bomb.speed - speedBase) / speedDiv);
+                const speedPenalty = Math.max(0, (activeB.speed - speedBase) / speedDiv);
                 const earlyBonus = hitCount === 1 ? 0.14 : 0;
                 const minChance = Math.min(0.45, 0.16 + overdrive * 0.035);
                 const successChance = Math.min(0.98, Math.max(minChance, cpu.skill + earlyBonus - speedPenalty));
                 const reactRate = 19 + Math.min(12, overdrive * 2.0);
                 if (Math.random() < successChance * (dt * reactRate)) {
                   const justChance = 0.24 + Math.min(0.30, overdrive * 0.045);
-                  const isJust = dist <= cpu.justRadius + this.bomb.radius && Math.random() < justChance;
-                  this.executeParry(cpu, isJust);
+                  const isJust = dist <= cpuJRad + activeB.radius && Math.random() < justChance;
+                  this.executeParry(cpu, isJust, activeB);
                 }
               }
             }
@@ -6668,10 +6944,10 @@
       updateVersusItems(dt) {
         if (!this.versusItemsEnabled || this.countdownRemaining > 0 || !this.bomb) return;
 
-        // スポーンタイマー進行（最大同時2個）
+        // スポーンタイマー進行（最大同時3個・全9種からランダム出現）
         this.itemSpawnTimer -= dt;
         if (this.itemSpawnTimer <= 0) {
-          if (this.items.length < 2) {
+          if (this.items.length < 3) {
             const padX = 150;
             const padY = 120;
             let bestX = this.arenaW / 2;
@@ -6687,10 +6963,16 @@
                 break;
               }
             }
+            // DOUBLE BOMB が既に稼働中なら重複出現を避ける
+            const pool = this.extraBomb
+              ? VERSUS_ITEM_KEYS.filter(k => k !== 'double_bomb')
+              : VERSUS_ITEM_KEYS;
+            const itemType = pool[Math.floor(Math.random() * pool.length)];
+
             this.itemSeq++;
             this.items.push({
               id: this.itemSeq,
-              type: 'fake_drop',
+              type: itemType,
               x: bestX,
               y: bestY,
               radius: 19,
@@ -6698,7 +6980,7 @@
             });
             this.broadcastVersusState(true);
           }
-          this.itemSpawnTimer = 7.5 + Math.random() * 4.5;
+          this.itemSpawnTimer = 6.0 + Math.random() * 4.0;
         }
 
         // 寿命更新＆拾得判定
@@ -6711,17 +6993,15 @@
             changed = true;
             continue;
           }
+          const def = VERSUS_ITEMS[it.type] || VERSUS_ITEMS.fake_drop;
           for (const f of this.fighters) {
-            if (!f.alive || f.hasFakeDrop) continue;
+            if (!f.alive) continue;
+            // 射撃系アイテムを既に持っている場合は別の射撃系を拾わない
+            if (def.cat === 'shot' && f.heldItem) continue;
             if (Math.hypot(f.x - it.x, f.y - it.y) <= f.radius + it.radius + 8) {
-              f.hasFakeDrop = true;
               this.items.splice(i, 1);
               changed = true;
-              this.sfx.playItemPickup();
-              this.shockwaves.push({ x: it.x, y: it.y, radius: 10, maxRadius: 95, alpha: 0.9, color: '#c084fc' });
-              this.spawnParticles(it.x, it.y, 18, '#c084fc', 260);
-              this.addFloatingText(it.x, it.y - 28, 'FAKE DROP GET!', '#e879f9', 16);
-              this.emitVersusEvent({ type: 'item_pickup', actorId: f.id, x: it.x, y: it.y });
+              this.applyItemEffect(f, def, it.x, it.y);
               break;
             }
           }
@@ -6731,8 +7011,54 @@
         }
       }
 
-      updateBomb(dt) {
-        const b = this.bomb;
+      applyItemEffect(fighter, def, ix, iy) {
+        this.sfx.playItemPickup();
+        this.shockwaves.push({ x: ix, y: iy, radius: 10, maxRadius: 100, alpha: 0.9, color: def.color });
+        this.spawnParticles(ix, iy, 18, def.color, 260);
+        this.addFloatingText(ix, iy - 28, `${def.label}!!`, def.color, 17);
+        this.emitVersusEvent({ type: 'item_pickup', itemType: def.id, actorId: fighter.id, x: ix, y: iy });
+
+        if (def.cat === 'shot') {
+          fighter.heldItem = def.id;
+        } else if (def.id === 'wide_parry') {
+          fighter.wideParryTimer = 8.0;
+        } else if (def.id === 'barrier') {
+          fighter.barrierTimer = 10.0;
+        } else if (def.id === 'zero_cd') {
+          fighter.zeroCdTimer = 8.0;
+          fighter.cooldown = 0;
+        } else if (def.id === 'target_swap') {
+          const others = this.fighters.filter(o => o.alive && o.id !== fighter.id);
+          if (others.length > 0) {
+            let swapped = false;
+            for (const b of this.getActiveBombs()) {
+              if (b.targetId === fighter.id) {
+                const nt = others[Math.floor(Math.random() * others.length)];
+                b.targetId = nt.id;
+                swapped = true;
+              }
+            }
+            if (!swapped && this.bomb) {
+              const diffPool = others.filter(o => o.id !== this.bomb.targetId);
+              const pickPool = diffPool.length > 0 ? diffPool : others;
+              this.bomb.targetId = pickPool[Math.floor(Math.random() * pickPool.length)].id;
+            }
+            this.sfx.playTargetSwitch();
+            this.emitVersusEvent({ type: 'target_swap', x: fighter.x, y: fighter.y });
+          }
+        } else if (def.id === 'double_bomb') {
+          if (!this.extraBomb) {
+            this.spawnExtraBomb(fighter.id);
+            this.sfx.playOverdrive();
+            this.shakePower = 14;
+            this.emitVersusEvent({ type: 'double_bomb', x: this.arenaW / 2, y: this.arenaH / 2 });
+          }
+        }
+      }
+
+      updateBomb(dt, targetBomb = null) {
+        const b = targetBomb || this.bomb;
+        if (!b) return;
         let target = this.fighters.find(f => f.id === b.targetId && f.alive);
 
         if (!target) {
@@ -6740,6 +7066,34 @@
           if (alive.length > 0) {
             target = alive[0];
             b.targetId = target.id;
+          }
+        }
+
+        // BLINK SHOT ワープ発動（弾いた0.09秒後にターゲットの手前へ瞬間移動）
+        if (b.blinkTimer > 0 && target && target.alive) {
+          b.blinkTimer -= dt;
+          if (b.blinkTimer <= 0) {
+            b.blinkTimer = 0;
+            const fromX = b.x;
+            const fromY = b.y;
+            const angFromTarget = Math.atan2(b.y - target.y, b.x - target.x);
+            const warpDist = this.getFighterParryRadius(target) + b.radius + 115;
+            const m = b.radius + 14;
+            b.x = Math.max(m, Math.min(this.arenaW - m, target.x + Math.cos(angFromTarget) * warpDist));
+            b.y = Math.max(m, Math.min(this.arenaH - m, target.y + Math.sin(angFromTarget) * warpDist));
+            const toTargetAng = Math.atan2(target.y - b.y, target.x - b.x);
+            b.vx = Math.cos(toTargetAng) * b.speed;
+            b.vy = Math.sin(toTargetAng) * b.speed;
+            b.trail = [];
+            this.sfx.playBlinkWarp();
+            this.shockwaves.push({ x: fromX, y: fromY, radius: 8, maxRadius: 90, alpha: 0.85, color: '#00ff88' });
+            this.shockwaves.push({ x: b.x, y: b.y, radius: 10, maxRadius: 140, alpha: 1, color: '#00ff88' });
+            this.spawnParticles(b.x, b.y, 24, '#00ff88', 360);
+            this.addFloatingText(b.x, b.y - 30, 'BLINK!!', '#00ff88', 21);
+            if (this.mode === 'versus' && this.versusRole === 'host') {
+              this.emitVersusEvent({ type: 'blink_warp', fromX, fromY, x: b.x, y: b.y });
+              this.broadcastVersusState(true);
+            }
           }
         }
 
@@ -6756,26 +7110,40 @@
 
           b.vx = Math.cos(newAngle) * b.speed;
           b.vy = Math.sin(newAngle) * b.speed;
-        }
 
-        // FAKE DROP 直前ブレーキ発動チェック（ターゲットのパリィ範囲直前で 速度1/10・0.4秒間）
-        if (b.fakeDropArmed && target && target.alive && target.id !== b.fakeDropOwnerId) {
           const distToTarget = Math.hypot(target.x - b.x, target.y - b.y);
-          const triggerDist = target.parryRadius + b.radius + 54;
-          if (distToTarget <= triggerDist) {
-            b.fakeDropArmed = false;
-            b.fakeDropTimer = 0.4;
-            this.sfx.playFakeDrop();
-            this.shakePower = 11;
-            this.flashAlpha = 0.16;
-            this.flashColor = '#a855f7';
-            this.shockwaves.push({ x: b.x, y: b.y, radius: 12, maxRadius: 155, alpha: 1, color: '#c084fc' });
-            this.shockwaves.push({ x: b.x, y: b.y, radius: 8, maxRadius: 95, alpha: 0.9, color: '#00f0ff' });
-            this.spawnParticles(b.x, b.y, 24, '#c084fc', 320);
-            this.addFloatingText(b.x, b.y - 34, 'FAKE DROP!!', '#e879f9', 22);
+          const tParryRad = this.getFighterParryRadius(target);
+
+          // STEALTH 解除チェック（パリィ範囲の少し手前で再出現）
+          if (b.stealthActive && distToTarget <= tParryRad + b.radius + 110) {
+            b.stealthActive = false;
+            this.sfx.playTargetSwitch();
+            this.shockwaves.push({ x: b.x, y: b.y, radius: 10, maxRadius: 110, alpha: 0.9, color: '#38bdf8' });
+            this.addFloatingText(b.x, b.y - 28, 'STEALTH!', '#38bdf8', 18);
             if (this.mode === 'versus' && this.versusRole === 'host') {
-              this.emitVersusEvent({ type: 'fake_drop', x: b.x, y: b.y, targetId: target.id });
+              this.emitVersusEvent({ type: 'stealth_reveal', x: b.x, y: b.y });
               this.broadcastVersusState(true);
+            }
+          }
+
+          // FAKE DROP 直前ブレーキ発動チェック（ターゲットのパリィ範囲直前で 速度1/10・0.4秒間）
+          if (b.fakeDropArmed && target.alive && target.id !== b.fakeDropOwnerId) {
+            const triggerDist = tParryRad + b.radius + 54;
+            if (distToTarget <= triggerDist) {
+              b.fakeDropArmed = false;
+              b.fakeDropTimer = 0.4;
+              this.sfx.playFakeDrop();
+              this.shakePower = 11;
+              this.flashAlpha = 0.16;
+              this.flashColor = '#a855f7';
+              this.shockwaves.push({ x: b.x, y: b.y, radius: 12, maxRadius: 155, alpha: 1, color: '#c084fc' });
+              this.shockwaves.push({ x: b.x, y: b.y, radius: 8, maxRadius: 95, alpha: 0.9, color: '#00f0ff' });
+              this.spawnParticles(b.x, b.y, 24, '#c084fc', 320);
+              this.addFloatingText(b.x, b.y - 34, 'FAKE DROP!!', '#e879f9', 22);
+              if (this.mode === 'versus' && this.versusRole === 'host') {
+                this.emitVersusEvent({ type: 'fake_drop', x: b.x, y: b.y, targetId: target.id });
+                this.broadcastVersusState(true);
+              }
             }
           }
         }
@@ -6802,14 +7170,13 @@
         while (b.trail.length > maxTrail) b.trail.shift();
 
         // リモートプレイヤー向け直撃猶予（Grace Window: 260ms以内にパリィ要求が届けば確実に救済）
-        if (this.versusPendingKo) {
+        if (this.versusPendingKo && this.versusPendingKo.bomb === b) {
           const pko = this.versusPendingKo;
           const victim = this.fighters.find(f => f.id === pko.fighterId && f.alive);
           if (!victim || b.targetId !== pko.fighterId) {
             this.versusPendingKo = null;
           } else {
             pko.timer -= dt;
-            // 猶予中はターゲット位置に軽く留めてパリィ到着を待つ
             b.x = victim.x;
             b.y = victim.y;
             if (pko.timer <= 0) {
@@ -6825,9 +7192,25 @@
         if (target && target.alive) {
           const dist = Math.hypot(b.x - target.x, b.y - target.y);
           if (dist <= b.radius + target.radius - 3) {
+            // BARRIER 効果中は1回だけ直撃を防いで自動パリィ！
+            if (target.barrierTimer > 0) {
+              target.barrierTimer = 0;
+              this.sfx.playBarrierBreak();
+              this.shakePower = 14;
+              this.flashAlpha = 0.2;
+              this.flashColor = '#22d3ee';
+              this.shockwaves.push({ x: target.x, y: target.y, radius: 16, maxRadius: 160, alpha: 1, color: '#22d3ee' });
+              this.spawnParticles(target.x, target.y, 26, '#22d3ee', 380);
+              this.addFloatingText(target.x, target.y - 38, 'BARRIER GUARD!!', '#22d3ee', 20);
+              if (this.mode === 'versus' && this.versusRole === 'host') {
+                this.emitVersusEvent({ type: 'barrier_save', actorId: target.id, x: target.x, y: target.y });
+              }
+              this.executeParry(target, false, b);
+              return;
+            }
             if (this.mode === 'versus' && this.versusRole === 'host' && !target.isPlayer && target.isHuman) {
               // ジャストパリィ等のギリギリ入力がFirebase経由で届くまで260ms猶予を持つ
-              this.versusPendingKo = { fighterId: target.id, timer: 0.26 };
+              this.versusPendingKo = { fighterId: target.id, bomb: b, timer: 0.26 };
               this.broadcastVersusState(true);
             } else {
               this.killFighter(target);
@@ -6893,14 +7276,15 @@
           ctx.restore();
         }
 
-        // ロックオンライン
-        if (this.bomb) {
-          const target = this.fighters.find(f => f.id === this.bomb.targetId && f.alive);
+        // ロックオンライン（メインボム＋DOUBLE BOMB、STEALTH中は非表示）
+        for (const b of this.getActiveBombs()) {
+          if (b.stealthActive) continue;
+          const target = this.fighters.find(f => f.id === b.targetId && f.alive);
           if (target) {
             ctx.save();
             ctx.beginPath();
             ctx.setLineDash([10, 8]);
-            ctx.moveTo(this.bomb.x, this.bomb.y);
+            ctx.moveTo(b.x, b.y);
             ctx.lineTo(target.x, target.y);
             ctx.strokeStyle = target.isPlayer ? 'rgba(255, 42, 85, 0.78)' : 'rgba(255, 180, 0, 0.45)';
             ctx.lineWidth = target.isPlayer ? 3 : 2;
@@ -6969,9 +7353,9 @@
           if (f.alive) this.drawFighter(ctx, f);
         }
 
-        // ボム描画
-        if (this.bomb) {
-          this.drawBomb(ctx, this.bomb);
+        // ボム描画（メインボム＋DOUBLE BOMB）
+        for (const b of this.getActiveBombs()) {
+          this.drawBomb(ctx, b);
         }
 
         // パーティクル
@@ -7329,10 +7713,20 @@
 
       drawFighter(ctx, f) {
         const useShadow = !this.isMobilePerf;
-        const isTargeted = this.bomb && this.bomb.targetId === f.id;
-        const bombDist = this.bomb ? Math.hypot(this.bomb.x - f.x, this.bomb.y - f.y) : Infinity;
-        const inParryRange = isTargeted && this.bomb && (bombDist <= f.parryRadius + this.bomb.radius);
-        const inJustRange = isTargeted && this.bomb && (bombDist <= f.justRadius + this.bomb.radius);
+        const pRad = this.getFighterParryRadius(f);
+        const jRad = this.getFighterJustRadius(f);
+        const activeBombs = this.getActiveBombs();
+        let isTargeted = false;
+        let inParryRange = false;
+        let inJustRange = false;
+        for (const b of activeBombs) {
+          if (b.targetId === f.id) {
+            isTargeted = true;
+            const d = Math.hypot(b.x - f.x, b.y - f.y);
+            if (d <= pRad + b.radius) inParryRange = true;
+            if (d <= jRad + b.radius) inJustRange = true;
+          }
+        }
 
         ctx.save();
 
@@ -7345,7 +7739,7 @@
             const progress = 1 - Math.min(1, f.cooldown / (f.maxCooldown || 0.6));
 
             ctx.beginPath();
-            ctx.arc(f.x, f.y, f.parryRadius, 0, Math.PI * 2);
+            ctx.arc(f.x, f.y, pRad, 0, Math.PI * 2);
             ctx.fillStyle = 'rgba(255, 42, 85, 0.08)';
             ctx.fill();
             ctx.strokeStyle = 'rgba(140, 150, 170, 0.35)';
@@ -7354,7 +7748,7 @@
 
             // 回復進行度の円弧ゲージ
             ctx.beginPath();
-            ctx.arc(f.x, f.y, f.parryRadius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+            ctx.arc(f.x, f.y, pRad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
             ctx.strokeStyle = '#ff2a55';
             ctx.lineWidth = 4;
             ctx.stroke();
@@ -7362,7 +7756,7 @@
             // 通常パリィ範囲（外側リング）
             ctx.save();
             ctx.beginPath();
-            ctx.arc(f.x, f.y, f.parryRadius, 0, Math.PI * 2);
+            ctx.arc(f.x, f.y, pRad, 0, Math.PI * 2);
 
             if (inParryRange) {
               // ボム進入中（今押せば弾ける！）：ネオングリーン太枠発光
@@ -7405,8 +7799,8 @@
               const cos = Math.cos(a);
               const sin = Math.sin(a);
               ctx.beginPath();
-              ctx.moveTo(f.x + cos * (f.parryRadius - tickLen), f.y + sin * (f.parryRadius - tickLen));
-              ctx.lineTo(f.x + cos * (f.parryRadius + 3), f.y + sin * (f.parryRadius + 3));
+              ctx.moveTo(f.x + cos * (pRad - tickLen), f.y + sin * (pRad - tickLen));
+              ctx.lineTo(f.x + cos * (pRad + 3), f.y + sin * (pRad + 3));
               ctx.stroke();
             }
             ctx.restore();
@@ -7414,7 +7808,7 @@
             // ジャストパリィ範囲（内側ゴールド破線リング）
             ctx.save();
             ctx.beginPath();
-            ctx.arc(f.x, f.y, f.justRadius, 0, Math.PI * 2);
+            ctx.arc(f.x, f.y, jRad, 0, Math.PI * 2);
             if (inJustRange) {
               // ジャスト範囲進入中：白金フラッシュ
               ctx.fillStyle = 'rgba(255, 240, 150, 0.22)';
@@ -7508,20 +7902,59 @@
           : 'rgba(255, 255, 255, 0.9)';
         ctx.fillText(displayLabel, f.x, f.y - f.radius - 10);
 
-        // FAKE DROP 所持インジケーター（紫リング＋ラベル）
-        if (f.hasFakeDrop) {
+        // BARRIER シールドドーム演出
+        if (f.barrierTimer > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius + 11, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.16)';
+          ctx.fill();
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ZERO CD 緑オーラ
+        if (f.zeroCdTimer > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius + 6, 0, Math.PI * 2);
+          ctx.strokeStyle = '#4ade80';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // 所持アイテム＆アクティブバフ表示
+        const statusTags = [];
+        if (f.heldItem && VERSUS_ITEMS[f.heldItem]) {
+          const def = VERSUS_ITEMS[f.heldItem];
           ctx.save();
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.radius + 7, 0, Math.PI * 2);
           ctx.setLineDash([5, 4]);
-          ctx.strokeStyle = '#e879f9';
+          ctx.strokeStyle = def.color;
           ctx.lineWidth = 2.5;
           ctx.stroke();
           ctx.setLineDash([]);
+          ctx.restore();
+          statusTags.push({ text: def.short, color: def.color });
+        }
+        if (f.wideParryTimer > 0) statusTags.push({ text: `WIDE ${Math.ceil(f.wideParryTimer)}s`, color: '#ffea00' });
+        if (f.barrierTimer > 0) statusTags.push({ text: `🛡 ${Math.ceil(f.barrierTimer)}s`, color: '#22d3ee' });
+        if (f.zeroCdTimer > 0) statusTags.push({ text: `∞CD ${Math.ceil(f.zeroCdTimer)}s`, color: '#4ade80' });
+
+        if (statusTags.length > 0) {
+          ctx.save();
           ctx.font = '900 10px Orbitron, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillStyle = '#f0abfc';
-          ctx.fillText('⚡FAKE DROP', f.x, f.y + f.radius + 16);
+          statusTags.forEach((tag, idx) => {
+            ctx.fillStyle = tag.color;
+            ctx.fillText(tag.text, f.x, f.y + f.radius + 15 + idx * 12);
+          });
           ctx.restore();
         }
 
@@ -7531,6 +7964,7 @@
       drawItems(ctx) {
         const useShadow = !this.isMobilePerf;
         for (const it of this.items) {
+          const def = VERSUS_ITEMS[it.type] || VERSUS_ITEMS.fake_drop;
           const pulse = 1 + Math.sin(this.bgTime * 7 + (it.id || 0)) * 0.1;
           const r = (it.radius || 19) * pulse;
           ctx.save();
@@ -7542,46 +7976,61 @@
           ctx.beginPath();
           ctx.arc(0, 0, r + 7, 0, Math.PI * 2);
           ctx.setLineDash([7, 6]);
-          ctx.strokeStyle = 'rgba(232, 121, 249, 0.8)';
+          ctx.strokeStyle = def.color;
+          ctx.globalAlpha = 0.85;
           ctx.lineWidth = 2;
           ctx.stroke();
           ctx.restore();
 
-          // ひし形エネルギーコア
+          // コア形状（射撃系=ひし形 / バフ・即時系=六角形風サークル）
           ctx.save();
-          ctx.rotate(Math.PI / 4);
           if (useShadow) {
-            ctx.shadowColor = '#c084fc';
+            ctx.shadowColor = def.color;
             ctx.shadowBlur = 18;
           }
-          ctx.fillStyle = 'rgba(168, 85, 247, 0.35)';
-          ctx.strokeStyle = '#f0abfc';
+          ctx.fillStyle = def.bg;
+          ctx.strokeStyle = def.color;
           ctx.lineWidth = 2.5;
-          ctx.fillRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
-          ctx.strokeRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
+          if (def.cat === 'shot') {
+            ctx.rotate(Math.PI / 4);
+            ctx.fillRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
+            ctx.strokeRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
           ctx.restore();
 
-          // 中央のブレーキ二重線アイコン (||)
+          // 中央アイコン
+          ctx.font = '900 13px Orbitron, "Noto Sans JP", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
           ctx.fillStyle = '#ffffff';
-          ctx.fillRect(-5, -7, 3.5, 14);
-          ctx.fillRect(1.5, -7, 3.5, 14);
+          ctx.fillText(def.icon, 0, 1);
 
           // ラベル
-          ctx.font = '900 10px Orbitron, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#f5d0fe';
-          ctx.fillText('FAKE DROP', 0, r + 19);
+          ctx.font = '900 9.5px Orbitron, sans-serif';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = def.color;
+          ctx.fillText(def.label, 0, r + 19);
           ctx.restore();
         }
       }
 
       drawBomb(ctx, b) {
-        const kmh = this.getSpeedKmh();
+        const kmh = this.getSpeedKmh(b);
         const isBraking = b.fakeDropTimer > 0;
-        const col = isBraking ? '#c084fc' : this.getBombColor(kmh);
+        const isStealth = !!b.stealthActive;
+        const isOverdrive = !!b.overdriveActive;
+        const col = isBraking ? '#c084fc' : (isOverdrive ? '#ff5500' : (isStealth ? '#38bdf8' : this.getBombColor(kmh)));
 
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
+        if (isStealth) {
+          ctx.globalAlpha = 0.09;
+        }
 
         // FAKE DROP 発動中（急ブレーキ中）の二重ブレーキリング演出
         if (isBraking) {
@@ -7617,20 +8066,21 @@
           ctx.beginPath();
           ctx.arc(pt.x, pt.y, b.radius * ratio * 0.95, 0, Math.PI * 2);
           ctx.fillStyle = col;
-          ctx.globalAlpha = ratio * 0.45;
+          ctx.globalAlpha = (isStealth ? 0.06 : 0.45) * ratio;
           ctx.fill();
         }
 
         // ボム本体（モバイルはshadowBlurの代わりに軽量な二重グロー円で描画）
+        const bodyAlpha = isStealth ? 0.12 : 1.0;
         if (this.isMobilePerf) {
-          ctx.globalAlpha = 0.32;
+          ctx.globalAlpha = bodyAlpha * 0.32;
           ctx.fillStyle = col;
           ctx.beginPath();
           ctx.arc(b.x, b.y, b.radius * 1.85, 0, Math.PI * 2);
           ctx.fill();
-          ctx.globalAlpha = 1;
+          ctx.globalAlpha = bodyAlpha;
         } else {
-          ctx.globalAlpha = 1;
+          ctx.globalAlpha = bodyAlpha;
           ctx.shadowColor = col;
           ctx.shadowBlur = 24;
         }
@@ -8155,7 +8605,7 @@
           lobbyFillBots.checked = fillBots;
           lobbyFillBotsLabel.textContent = fillBots ? 'ON（空き枠をBOTで埋める）' : 'OFF（実プレイヤーのみ）';
           lobbyItemsEnabled.checked = itemsOn;
-          lobbyItemsLabel.textContent = itemsOn ? 'ON（FAKE DROP出現）' : 'OFF';
+          lobbyItemsLabel.textContent = itemsOn ? 'ON（全9種ランダム出現）' : 'OFF（アイテムなし）';
         } else {
           lobbyHostSettings.style.display = 'none';
           lobbyClientSettingsInfo.style.display = 'block';
