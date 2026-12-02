@@ -1184,6 +1184,82 @@
       accent-color: var(--green);
       cursor: pointer;
     }
+    .vs-item-picker-wrap {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+    .vs-item-picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 10.5px;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+    .vs-item-picker-actions {
+      display: inline-flex;
+      gap: 5px;
+    }
+    .vs-mini-btn {
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #dbeafe;
+      cursor: pointer;
+    }
+    .vs-mini-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .vs-item-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    @media (max-width: 480px) {
+      .vs-item-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .vs-item-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 7px;
+      border-radius: 8px;
+      background: rgba(10, 18, 36, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 10px;
+      font-weight: 800;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .vs-item-chip input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--cyan);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .vs-item-chip.is-off {
+      opacity: 0.45;
+    }
+    .vs-item-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .vs-item-chip-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .vs-player-list {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -1628,7 +1704,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.3.0</div>
+  <div id="appVersionBadge" class="font-cyber">v2.3.1</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1891,11 +1967,21 @@
           </label>
         </div>
         <div class="vs-setting-row">
-          <span>アイテム (全9種)</span>
+          <span>アイテム (出現設定)</span>
           <label class="vs-toggle">
             <input type="checkbox" id="lobbyItemsEnabled" checked />
             <span id="lobbyItemsLabel">ON</span>
           </label>
+        </div>
+        <div class="vs-item-picker-wrap" id="lobbyItemPickerWrap">
+          <div class="vs-item-picker-head">
+            <span>出現させるアイテムを選択</span>
+            <div class="vs-item-picker-actions">
+              <button type="button" class="vs-mini-btn" id="btnItemsSelectAll">全選択</button>
+              <button type="button" class="vs-mini-btn" id="btnItemsClearAll">全解除</button>
+            </div>
+          </div>
+          <div class="vs-item-grid" id="lobbyItemGrid"></div>
         </div>
       </div>
 
@@ -1989,7 +2075,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.3.0';
+    const APP_VERSION = 'v2.3.1';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -2386,6 +2472,11 @@
       double_bomb: { id: 'double_bomb', label: 'DOUBLE BOMB', short: 'x2 BOMB',     color: '#ff2a55', bg: 'rgba(255,42,85,0.36)',  cat: 'instant', icon: 'x2' }
     };
     const VERSUS_ITEM_KEYS = Object.keys(VERSUS_ITEMS);
+    function buildDefaultEnabledItems(val = true) {
+      const map = {};
+      for (const k of VERSUS_ITEM_KEYS) map[k] = !!val;
+      return map;
+    }
 
     class VersusManager {
       constructor(networkManager, rankingManager) {
@@ -2398,6 +2489,7 @@
         this.players = {};
         this.remoteInputs = {};
         this.latestState = null;
+        this.latestItems = null;
         this.latestResults = null;
 
         this.refs = [];
@@ -2412,6 +2504,7 @@
         this.onLobbyUpdate = null;
         this.onMatchStart = null;
         this.onStateUpdate = null;
+        this.onItemsUpdate = null;
         this.onMatchResults = null;
         this.onReturnToLobby = null;
         this.onRoomClosed = null;
@@ -2501,6 +2594,7 @@
           maxPlayers: 4,
           fillBots: true,
           itemsEnabled: true,
+          enabledItems: buildDefaultEnabledItems(true),
           status: 'lobby',
           matchId: 0,
           createdAt: now
@@ -2669,6 +2763,17 @@
         stateRef.on('value', onState);
         this.refs.push({ ref: stateRef, event: 'value', fn: onState });
 
+        const itemsRef = roomRef.child('items');
+        const onItems = (snap) => {
+          const val = snap.val();
+          this.latestItems = val || null;
+          if (!this.isHost && typeof this.onItemsUpdate === 'function') {
+            this.onItemsUpdate(val || null);
+          }
+        };
+        itemsRef.on('value', onItems);
+        this.refs.push({ ref: itemsRef, event: 'value', fn: onItems });
+
         const resultsRef = roomRef.child('results');
         const onResults = (snap) => {
           const res = snap.val();
@@ -2689,7 +2794,7 @@
         this.refs = [];
       }
 
-      updateHostSettings({ maxPlayers, fillBots, itemsEnabled }) {
+      updateHostSettings({ maxPlayers, fillBots, itemsEnabled, enabledItems }) {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const patch = {};
         if (typeof maxPlayers === 'number') {
@@ -2700,6 +2805,9 @@
         }
         if (typeof itemsEnabled === 'boolean') {
           patch.itemsEnabled = itemsEnabled;
+        }
+        if (enabledItems && typeof enabledItems === 'object') {
+          patch.enabledItems = enabledItems;
         }
         this.net.db.ref(`rooms/${this.roomId}/meta`).update(patch).catch(() => {});
       }
@@ -2718,6 +2826,7 @@
           await roomRef.child('inputs').remove();
           await roomRef.child('results').remove();
           await roomRef.child('state').remove();
+          await roomRef.child('items').remove();
           await roomRef.child('meta').update({
             status: 'playing',
             matchId: nextMatchId
@@ -2734,6 +2843,7 @@
         const roomRef = this.net.db.ref(`rooms/${this.roomId}`);
         try {
           await roomRef.child('state').remove();
+          await roomRef.child('items').remove();
           await roomRef.child('inputs').remove();
           await roomRef.child('meta/status').set('lobby');
         } catch {}
@@ -2802,6 +2912,11 @@
         this.net.db.ref(`rooms/${this.roomId}/state`).set(stateObj).catch(() => {});
       }
 
+      pushHostItems(itemsMap) {
+        if (!this.isHost || !this.roomId || !this.net.db) return;
+        this.net.db.ref(`rooms/${this.roomId}/items`).set(itemsMap || null).catch(() => {});
+      }
+
       async pushHostResults(resultsObj) {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const roomRef = this.net.db.ref(`rooms/${this.roomId}`);
@@ -2823,6 +2938,7 @@
         this.players = {};
         this.remoteInputs = {};
         this.latestState = null;
+        this.latestItems = null;
         this.latestResults = null;
         this.updateBrowserRoomParam(null);
 
@@ -4526,6 +4642,7 @@
         this.versusSyncBombTarget = null;
         this.onVersusFinished = null;
         this.versusItemsEnabled = true;
+        this.versusEnabledItemKeys = VERSUS_ITEM_KEYS.slice();
         this.items = [];
         this.itemSpawnTimer = 0;
         this.itemSeq = 0;
@@ -4978,6 +5095,10 @@
         this.versusMatchEnded = false;
         this.versusResultsCache = null;
         this.versusItemsEnabled = meta ? (meta.itemsEnabled !== false) : true;
+        const enabledMap = (meta && meta.enabledItems && typeof meta.enabledItems === 'object') ? meta.enabledItems : null;
+        this.versusEnabledItemKeys = enabledMap
+          ? VERSUS_ITEM_KEYS.filter(k => enabledMap[k] !== false)
+          : VERSUS_ITEM_KEYS.slice();
         this.items = [];
         this.extraBomb = null;
         this.itemSeq = 0;
@@ -5096,7 +5217,10 @@
         this.updateHUD();
 
         if (this.versusRole === 'host') {
+          if (this.versusMgr) this.versusMgr.pushHostItems(null);
           this.broadcastVersusState(true);
+        } else if (this.versusMgr && this.versusMgr.latestItems) {
+          this.applyVersusItemsFromHost(this.versusMgr.latestItems);
         }
       }
 
@@ -5126,6 +5250,37 @@
       getFighterJustRadius(f) {
         if (!f) return 48;
         return f.justRadius * (f.wideParryTimer > 0 ? 1.4 : 1.0);
+      }
+
+      serializeItemsMap() {
+        if (!this.items || this.items.length === 0) return null;
+        const map = {};
+        for (const it of this.items) {
+          if (!it) continue;
+          map['i_' + it.id] = {
+            id: it.id,
+            type: it.type || 'fake_drop',
+            x: Math.round(it.x),
+            y: Math.round(it.y)
+          };
+        }
+        return Object.keys(map).length ? map : null;
+      }
+
+      applyVersusItemsFromHost(rawItems) {
+        if (this.mode !== 'versus' || this.versusRole !== 'client' || this.state !== 'playing') return;
+        const rawList = Array.isArray(rawItems)
+          ? rawItems
+          : (rawItems && typeof rawItems === 'object' ? Object.values(rawItems) : []);
+        this.items = rawList
+          .filter(it => it && typeof it === 'object')
+          .map((it, idx) => ({
+            id: it.id != null ? it.id : (idx + 1),
+            type: it.type || 'fake_drop',
+            x: Number(it.x || 0),
+            y: Number(it.y || 0),
+            radius: 19
+          }));
       }
 
       serializeBomb(b) {
@@ -5158,12 +5313,7 @@
           aliveCount,
           bomb: this.serializeBomb(this.bomb),
           extraBomb: this.serializeBomb(this.extraBomb),
-          items: this.items.length ? this.items.map(it => ({
-            id: it.id,
-            type: it.type,
-            x: Math.round(it.x),
-            y: Math.round(it.y)
-          })) : null,
+          items: this.serializeItemsMap(),
           fighters: this.fighters.map(f => ({
             id: f.id,
             x: Math.round(f.x * 10) / 10,
@@ -5217,7 +5367,7 @@
         }
 
         // ファイター状態同期（自機はローカル権威移動なので引き戻さない）
-        const list = Array.isArray(st.fighters) ? st.fighters : Object.values(st.fighters || {});
+        const list = (Array.isArray(st.fighters) ? st.fighters : Object.values(st.fighters || {})).filter(Boolean);
         const myId = this.versusMgr ? this.versusMgr.myId : 'player';
         list.forEach((sf, idx) => {
           let f = this.fighters.find(item => item.id === sf.id);
@@ -5265,15 +5415,12 @@
           f.zeroCdTimer = Number(sf.zc || 0);
         });
 
-        // フィールド上のアイテム同期
-        const itemList = Array.isArray(st.items) ? st.items : (st.items ? Object.values(st.items) : []);
-        this.items = itemList.map(it => ({
-          id: it.id,
-          type: it.type || 'fake_drop',
-          x: Number(it.x || 0),
-          y: Number(it.y || 0),
-          radius: 19
-        }));
+        // フィールド上のアイテム同期（state.items ＆ 独立 items ノードの両方に対応）
+        if (st.items !== undefined) {
+          this.applyVersusItemsFromHost(st.items);
+        } else if (this.versusMgr && this.versusMgr.latestItems !== undefined) {
+          this.applyVersusItemsFromHost(this.versusMgr.latestItems);
+        }
 
         // 自分が脱落したら観戦バナー表示
         const aliveCnt = this.fighters.filter(f => f.alive).length;
@@ -5433,6 +5580,9 @@
           this.shakePower = 14;
           this.shockwaves.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 180, alpha: 1, color: '#ff2a55' });
           this.addFloatingText(ev.x, ev.y - 36, 'DOUBLE BOMB!!', '#ff2a55', 24);
+        } else if (ev.type === 'chase_boost') {
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 110, alpha: 0.85, color: '#ff7b00' });
+          this.addFloatingText(ev.x, ev.y - 30, 'SPEED UP!!', '#ff7b00', 19);
         } else if (ev.type === 'fake_drop') {
           this.sfx.playFakeDrop();
           this.shakePower = 11;
@@ -5785,6 +5935,8 @@
           overdriveActive: false,
           blinkTimer: 0,
           blinkOwnerId: null,
+          chaseTime: 0,
+          chaseWarned: false,
           trail: [],
           turnRate: 5.5,
           curveBoostTimer: 0
@@ -5817,6 +5969,8 @@
           overdriveActive: false,
           blinkTimer: 0,
           blinkOwnerId: null,
+          chaseTime: 0,
+          chaseWarned: false,
           trail: [],
           turnRate: 5.5,
           curveBoostTimer: 0
@@ -6044,6 +6198,8 @@
         b.overdriveActive = false;
         b.blinkTimer = 0;
         b.blinkOwnerId = null;
+        b.chaseTime = 0;
+        b.chaseWarned = false;
 
         if (usedShotItem === 'fake_drop') {
           b.fakeDropArmed = true;
@@ -6942,7 +7098,7 @@
       }
 
       updateVersusItems(dt) {
-        if (!this.versusItemsEnabled || this.countdownRemaining > 0 || !this.bomb) return;
+        if (!this.versusItemsEnabled || !this.versusEnabledItemKeys || this.versusEnabledItemKeys.length === 0 || this.countdownRemaining > 0 || !this.bomb) return;
 
         // スポーンタイマー進行（最大同時3個・全9種からランダム出現）
         this.itemSpawnTimer -= dt;
@@ -6963,10 +7119,17 @@
                 break;
               }
             }
-            // DOUBLE BOMB が既に稼働中なら重複出現を避ける
+            // ホストが選択したアイテムのみから出現（DOUBLE BOMB稼働中は重複出現を回避）
+            const enabledKeys = (this.versusEnabledItemKeys && this.versusEnabledItemKeys.length > 0)
+              ? this.versusEnabledItemKeys
+              : [];
             const pool = this.extraBomb
-              ? VERSUS_ITEM_KEYS.filter(k => k !== 'double_bomb')
-              : VERSUS_ITEM_KEYS;
+              ? enabledKeys.filter(k => k !== 'double_bomb')
+              : enabledKeys;
+            if (pool.length === 0) {
+              this.itemSpawnTimer = 6.0;
+              return;
+            }
             const itemType = pool[Math.floor(Math.random() * pool.length)];
 
             this.itemSeq++;
@@ -6978,6 +7141,7 @@
               radius: 19,
               life: 18
             });
+            if (this.versusMgr) this.versusMgr.pushHostItems(this.serializeItemsMap());
             this.broadcastVersusState(true);
           }
           this.itemSpawnTimer = 6.0 + Math.random() * 4.0;
@@ -7007,6 +7171,7 @@
           }
         }
         if (changed) {
+          if (this.versusMgr) this.versusMgr.pushHostItems(this.serializeItemsMap());
           this.broadcastVersusState(true);
         }
       }
@@ -7035,6 +7200,8 @@
               if (b.targetId === fighter.id) {
                 const nt = others[Math.floor(Math.random() * others.length)];
                 b.targetId = nt.id;
+                b.chaseTime = 0;
+                b.chaseWarned = false;
                 swapped = true;
               }
             }
@@ -7066,6 +7233,8 @@
           if (alive.length > 0) {
             target = alive[0];
             b.targetId = target.id;
+            b.chaseTime = 0;
+            b.chaseWarned = false;
           }
         }
 
@@ -7098,6 +7267,23 @@
         }
 
         if (target) {
+          // 無限逃げ対策：一定時間(3秒)パリィされずに追いかけ続けると徐々にスピード＆旋回力が上昇
+          const isTutorial = !!(this.tutorial && this.tutorial.active);
+          if (!isTutorial && this.countdownRemaining <= 0 && !(b.fakeDropTimer > 0)) {
+            b.chaseTime = (b.chaseTime || 0) + dt;
+            if (b.chaseTime >= 3.0) {
+              if (!b.chaseWarned) {
+                b.chaseWarned = true;
+                this.addFloatingText(b.x, b.y - 30, 'SPEED UP!!', '#ff7b00', 19);
+                this.shockwaves.push({ x: b.x, y: b.y, radius: 10, maxRadius: 110, alpha: 0.85, color: '#ff7b00' });
+                if (this.mode === 'versus' && this.versusRole === 'host') {
+                  this.emitVersusEvent({ type: 'chase_boost', x: b.x, y: b.y });
+                }
+              }
+              b.speed = Math.min(1450, b.speed + 125 * dt);
+            }
+          }
+
           const desiredAngle = Math.atan2(target.y - b.y, target.x - b.x);
           const currentAngle = Math.atan2(b.vy, b.vx);
           let diff = Math.atan2(Math.sin(desiredAngle - currentAngle), Math.cos(desiredAngle - currentAngle));
@@ -7105,7 +7291,8 @@
           const turnMult = b.curveBoostTimer > 0 ? 0.55 : 1.0;
           if (b.curveBoostTimer > 0) b.curveBoostTimer -= dt;
 
-          const maxTurn = (b.turnRate + b.speed * 0.0045) * turnMult * dt;
+          const chaseTurnBonus = (b.chaseTime > 3.0) ? Math.min(4.5, (b.chaseTime - 3.0) * 1.1) : 0;
+          const maxTurn = (b.turnRate + chaseTurnBonus + b.speed * 0.0045) * turnMult * dt;
           const newAngle = currentAngle + Math.max(-maxTurn, Math.min(maxTurn, diff));
 
           b.vx = Math.cos(newAngle) * b.speed;
@@ -7967,7 +8154,9 @@
           const def = VERSUS_ITEMS[it.type] || VERSUS_ITEMS.fake_drop;
           const pulse = 1 + Math.sin(this.bgTime * 7 + (it.id || 0)) * 0.1;
           const r = (it.radius || 19) * pulse;
+          if (!Number.isFinite(it.x) || !Number.isFinite(it.y)) continue;
           ctx.save();
+          ctx.globalAlpha = 1;
           ctx.translate(it.x, it.y);
 
           // 外周の回転破線リング
@@ -8559,6 +8748,37 @@
       const lobbyFillBotsLabel = document.getElementById('lobbyFillBotsLabel');
       const lobbyItemsEnabled = document.getElementById('lobbyItemsEnabled');
       const lobbyItemsLabel = document.getElementById('lobbyItemsLabel');
+      const lobbyItemPickerWrap = document.getElementById('lobbyItemPickerWrap');
+      const lobbyItemGrid = document.getElementById('lobbyItemGrid');
+      const btnItemsSelectAll = document.getElementById('btnItemsSelectAll');
+      const btnItemsClearAll = document.getElementById('btnItemsClearAll');
+
+      // ロビーのアイテム個別選択チェックボックスを動的生成
+      const lobbyItemCheckboxes = {};
+      if (lobbyItemGrid) {
+        lobbyItemGrid.innerHTML = '';
+        VERSUS_ITEM_KEYS.forEach((key) => {
+          const def = VERSUS_ITEMS[key];
+          const label = document.createElement('label');
+          label.className = 'vs-item-chip';
+          label.innerHTML = `
+            <input type="checkbox" checked data-item-key="${key}" />
+            <span class="vs-item-chip-dot" style="background:${def.color}; box-shadow:0 0 6px ${def.color};"></span>
+            <span class="vs-item-chip-name font-cyber">${def.label}</span>
+          `;
+          const cb = label.querySelector('input');
+          cb.addEventListener('change', () => {
+            label.classList.toggle('is-off', !cb.checked);
+            const curMap = buildDefaultEnabledItems(false);
+            VERSUS_ITEM_KEYS.forEach((k) => {
+              curMap[k] = !!(lobbyItemCheckboxes[k] && lobbyItemCheckboxes[k].checked);
+            });
+            versus.updateHostSettings({ enabledItems: curMap });
+          });
+          lobbyItemCheckboxes[key] = cb;
+          lobbyItemGrid.appendChild(label);
+        });
+      }
       const lobbyCountText = document.getElementById('lobbyCountText');
       const lobbyPlayerList = document.getElementById('lobbyPlayerList');
       const lobbyStatus = document.getElementById('lobbyStatus');
@@ -8596,6 +8816,11 @@
         const maxP = Math.max(2, Math.min(10, Number(meta.maxPlayers || 4)));
         const fillBots = !!meta.fillBots;
         const itemsOn = meta.itemsEnabled !== false;
+        const enabledMap = (meta.enabledItems && typeof meta.enabledItems === 'object')
+          ? meta.enabledItems
+          : buildDefaultEnabledItems(true);
+        const enabledKeys = VERSUS_ITEM_KEYS.filter(k => enabledMap[k] !== false);
+        const activeItemCount = itemsOn ? enabledKeys.length : 0;
 
         if (versus.isHost) {
           lobbyHostSettings.style.display = 'block';
@@ -8605,13 +8830,29 @@
           lobbyFillBots.checked = fillBots;
           lobbyFillBotsLabel.textContent = fillBots ? 'ON（空き枠をBOTで埋める）' : 'OFF（実プレイヤーのみ）';
           lobbyItemsEnabled.checked = itemsOn;
-          lobbyItemsLabel.textContent = itemsOn ? 'ON（全9種ランダム出現）' : 'OFF（アイテムなし）';
+          lobbyItemsLabel.textContent = itemsOn
+            ? `ON（${enabledKeys.length} / ${VERSUS_ITEM_KEYS.length}種）`
+            : 'OFF（アイテムなし）';
+          if (lobbyItemPickerWrap) {
+            lobbyItemPickerWrap.style.display = itemsOn ? 'block' : 'none';
+          }
+          VERSUS_ITEM_KEYS.forEach((k) => {
+            const cb = lobbyItemCheckboxes[k];
+            if (cb) {
+              const checked = enabledMap[k] !== false;
+              cb.checked = checked;
+              if (cb.parentElement) cb.parentElement.classList.toggle('is-off', !checked);
+            }
+          });
         } else {
           lobbyHostSettings.style.display = 'none';
           lobbyClientSettingsInfo.style.display = 'block';
           btnStartVersusMatch.style.display = 'none';
+          const itemSummary = activeItemCount > 0
+            ? `ON (${activeItemCount}種)`
+            : 'OFF';
           lobbyClientSettingsInfo.innerHTML =
-            `最大人数: <strong>${maxP}人</strong> ／ BOT埋め: <strong>${fillBots ? 'ON' : 'OFF'}</strong> ／ アイテム: <strong>${itemsOn ? 'ON' : 'OFF'}</strong> — ホストの試合開始を待機中...`;
+            `最大人数: <strong>${maxP}人</strong> ／ BOT埋め: <strong>${fillBots ? 'ON' : 'OFF'}</strong> ／ アイテム: <strong>${itemSummary}</strong> — ホストの試合開始を待機中...`;
         }
 
         const realList = Object.values(playersMap || {}).sort((a, b) =>
@@ -8720,6 +8961,9 @@
       };
       versus.onStateUpdate = (st) => {
         game.applyVersusStateFromHost(st);
+      };
+      versus.onItemsUpdate = (itemsMap) => {
+        game.applyVersusItemsFromHost(itemsMap);
       };
       versus.onMatchResults = (res) => {
         game.versusResultsCache = res;
@@ -8853,6 +9097,16 @@
       lobbyItemsEnabled.addEventListener('change', () => {
         versus.updateHostSettings({ itemsEnabled: lobbyItemsEnabled.checked });
       });
+      if (btnItemsSelectAll) {
+        btnItemsSelectAll.addEventListener('click', () => {
+          versus.updateHostSettings({ enabledItems: buildDefaultEnabledItems(true) });
+        });
+      }
+      if (btnItemsClearAll) {
+        btnItemsClearAll.addEventListener('click', () => {
+          versus.updateHostSettings({ enabledItems: buildDefaultEnabledItems(false) });
+        });
+      }
 
       // ホスト：試合開始
       btnStartVersusMatch.addEventListener('click', async () => {
