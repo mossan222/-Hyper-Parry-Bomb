@@ -1550,7 +1550,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.1.0</div>
+  <div id="appVersionBadge" class="font-cyber">v2.1.2</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1870,6 +1870,22 @@
     </div>
   </div>
 
+  <!-- iPhone / iPad 向けホーム画面追加ガイドモーダル -->
+  <div id="iosInstallOverlay" class="overlay">
+    <div class="panel" style="max-width: 440px;">
+      <div class="mode-badge font-cyber" style="background: rgba(0,255,136,0.2); color: #00ff88; margin-bottom: 6px;">iPhone / iPad</div>
+      <h2 class="game-title font-cyber" style="font-size: 22px; margin-bottom: 6px;">HOME SCREEN INSTALL</h2>
+      <div class="game-subtitle" style="margin-bottom: 12px;">Safariからアプリとして追加する方法</div>
+      <div class="controls-info" style="margin-top: 0; margin-bottom: 14px; font-size: 12.5px; line-height: 1.75;">
+        <div><strong>1.</strong> 画面下（または右上）の <strong>共有ボタン（□↑）</strong> をタップ</div>
+        <div><strong>2.</strong> メニューを下にスクロールして <strong>「ホーム画面に追加」</strong> をタップ</div>
+        <div><strong>3.</strong> 右上の <strong>「追加」</strong> をタップして完了！</div>
+        <div style="color: #8ba3c7; font-size: 11px; margin-top: 6px;">※Safari以外のアプリ内ブラウザで開いている場合は、一度Safariで開いてから操作してください。</div>
+      </div>
+      <button type="button" class="btn btn-primary font-cyber" id="btnCloseIosInstall">閉じる</button>
+    </div>
+  </div>
+
   <script>
     /**
      * =========================================================================
@@ -1882,7 +1898,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.1.0';
+    const APP_VERSION = 'v2.1.2';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -2593,40 +2609,63 @@
         } catch {}
       }
 
-      pushClientInput(mx, my, aim, forceParry = false) {
+      pushClientInput(mx, my, aim, forceParry = false, extra = null) {
         if (this.isHost || !this.roomId || !this.net.db) return;
         const now = performance.now();
         const rMx = Math.round(mx * 100) / 100;
         const rMy = Math.round(my * 100) / 100;
         const rAim = Math.round(aim * 100) / 100;
-        const dirChanged = (
-          this._prevSentMx === undefined ||
-          Math.abs(rMx - this._prevSentMx) > 0.18 ||
-          Math.abs(rMy - this._prevSentMy) > 0.18
+        const rX = (extra && typeof extra.x === 'number') ? Math.round(extra.x * 10) / 10 : null;
+        const rY = (extra && typeof extra.y === 'number') ? Math.round(extra.y * 10) / 10 : null;
+        const rVx = (extra && typeof extra.vx === 'number') ? Math.round(extra.vx) : 0;
+        const rVy = (extra && typeof extra.vy === 'number') ? Math.round(extra.vy) : 0;
+
+        const moved = (
+          this._prevSentX === undefined ||
+          (rX !== null && (Math.abs(rX - this._prevSentX) > 1.5 || Math.abs(rY - this._prevSentY) > 1.5)) ||
+          Math.abs(rMx - (this._prevSentMx || 0)) > 0.12 ||
+          Math.abs(rMy - (this._prevSentMy || 0)) > 0.12
         );
+
         if (forceParry) {
           this.localParrySeq++;
-        } else if (!dirChanged && now - this.lastInputPushAt < 40) {
-          return;
-        } else if (now - this.lastInputPushAt < 28) {
-          return;
+        } else {
+          const minInterval = moved ? 48 : 260;
+          if (now - this.lastInputPushAt < minInterval) return;
         }
+
         this.lastInputPushAt = now;
         this._prevSentMx = rMx;
         this._prevSentMy = rMy;
-        this.net.db.ref(`rooms/${this.roomId}/inputs/${this.myId}`).set({
+        if (rX !== null) {
+          this._prevSentX = rX;
+          this._prevSentY = rY;
+        }
+
+        const payload = {
           mx: rMx,
           my: rMy,
           aim: rAim,
+          vx: rVx,
+          vy: rVy,
           parrySeq: this.localParrySeq,
           ts: Date.now()
-        }).catch(() => {});
+        };
+        if (rX !== null) {
+          payload.x = rX;
+          payload.y = rY;
+        }
+        if (forceParry && extra) {
+          payload.parryHit = !!extra.parryHit;
+          payload.parryJust = !!extra.parryJust;
+        }
+        this.net.db.ref(`rooms/${this.roomId}/inputs/${this.myId}`).set(payload).catch(() => {});
       }
 
       pushHostState(stateObj, force = false) {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const now = performance.now();
-        if (!force && now - this.lastStatePushAt < 33) return;
+        if (!force && now - this.lastStatePushAt < 48) return;
         this.lastStatePushAt = now;
         this.net.db.ref(`rooms/${this.roomId}/state`).set(stateObj).catch(() => {});
       }
@@ -4241,6 +4280,9 @@
         this.versusEventSeq = 0;
         this.versusLastProcessedEventSeq = 0;
         this.versusLastEvent = null;
+        this.versusEventQueue = [];
+        this.versusPendingKo = null;
+        this.localPredictedParryAt = 0;
         this.versusClientParryHandled = {};
         this.versusElimOrder = [];
         this.versusMatchEnded = false;
@@ -4654,6 +4696,8 @@
         this.tutorial = null;
         this.versusRole = null;
         this.versusMatchEnded = false;
+        this.versusPendingKo = null;
+        this.versusEventQueue = [];
         this.resetWipeout();
         this.bgm.setDucking(false);
         document.getElementById('hud').classList.remove('active');
@@ -4675,6 +4719,9 @@
         this.versusEventSeq = 0;
         this.versusLastProcessedEventSeq = 0;
         this.versusLastEvent = null;
+        this.versusEventQueue = [];
+        this.versusPendingKo = null;
+        this.localPredictedParryAt = 0;
         this.versusClientParryHandled = {};
         this.versusElimOrder = [];
         this.versusMatchEnded = false;
@@ -4796,12 +4843,18 @@
       emitVersusEvent(ev) {
         if (this.mode !== 'versus' || this.versusRole !== 'host') return;
         this.versusEventSeq++;
-        this.versusLastEvent = Object.assign({ seq: this.versusEventSeq }, ev);
+        const entry = Object.assign({ seq: this.versusEventSeq }, ev);
+        this.versusLastEvent = entry;
+        this.versusEventQueue.push(entry);
+        if (this.versusEventQueue.length > 4) {
+          this.versusEventQueue.shift();
+        }
       }
 
       broadcastVersusState(force = false) {
         if (!this.versusMgr || this.versusRole !== 'host') return;
         const aliveCount = this.fighters.filter(f => f.alive).length;
+        // 毎フレームの送信サイズを軽量化（不変のname/color/isBotは送らず、補間用vx/vyを送信）
         const stateObj = {
           matchId: this.versusMatchId,
           t: Date.now(),
@@ -4814,16 +4867,16 @@
             vx: Math.round(this.bomb.vx),
             vy: Math.round(this.bomb.vy),
             speed: Math.round(this.bomb.speed),
-            targetId: this.bomb.targetId || ''
+            targetId: this.bomb.targetId || '',
+            hitCount: this.bomb.hitCount || 0
           } : null,
           fighters: this.fighters.map(f => ({
             id: f.id,
-            name: f.name,
             x: Math.round(f.x * 10) / 10,
             y: Math.round(f.y * 10) / 10,
-            color: f.color,
+            vx: Math.round(f.vx || 0),
+            vy: Math.round(f.vy || 0),
             alive: !!f.alive,
-            isBot: !!f.isBot,
             cooldown: Math.round(f.cooldown * 100) / 100,
             parryFlash: Math.round(f.parryFlash * 100) / 100,
             aim: Math.round((f.aim || 0) * 100) / 100,
@@ -4834,7 +4887,7 @@
             elimOrder: f.elimOrder || 0
           })),
           eventSeq: this.versusEventSeq,
-          lastEvent: this.versusLastEvent || null
+          events: this.versusEventQueue.length ? this.versusEventQueue : null
         };
         this.versusMgr.pushHostState(stateObj, force);
       }
@@ -4865,34 +4918,44 @@
           this.flashColor = '#00ff88';
         }
 
-        // ファイター状態同期（位置は滑らか補間用に targetX / targetY に格納）
-        const list = Array.isArray(st.fighters) ? st.fighters : [];
+        // ファイター状態同期（自機はローカル権威移動なので引き戻さない）
+        const list = Array.isArray(st.fighters) ? st.fighters : Object.values(st.fighters || {});
         const myId = this.versusMgr ? this.versusMgr.myId : 'player';
-        list.forEach((sf) => {
+        list.forEach((sf, idx) => {
           let f = this.fighters.find(item => item.id === sf.id);
           if (!f) {
+            const pMeta = this.versusMgr && this.versusMgr.players && this.versusMgr.players[sf.id];
+            const fallbackName = (pMeta && pMeta.name) || sf.name || `P${idx + 1}`;
             f = this.createFighter({
               id: sf.id,
-              name: sf.name,
+              name: fallbackName,
               x: sf.x,
               y: sf.y,
-              color: sf.color || '#00f0ff',
+              color: sf.color || VERSUS_COLORS[idx % VERSUS_COLORS.length],
               isPlayer: sf.id === myId
             });
-            f.isBot = !!sf.isBot;
-            f.isHuman = !sf.isBot;
+            f.isBot = !!sf.isBot || String(sf.id).startsWith('bot_');
+            f.isHuman = !f.isBot;
             f.targetX = sf.x;
             f.targetY = sf.y;
             this.fighters.push(f);
             if (sf.id === myId) this.player = f;
           }
-          f.name = sf.name;
+          if (sf.name) f.name = sf.name;
           f.targetX = Number(sf.x || 0);
           f.targetY = Number(sf.y || 0);
+          if (!f.isPlayer) {
+            f.vx = Number(sf.vx || 0);
+            f.vy = Number(sf.vy || 0);
+            f.aim = Number(sf.aim || 0);
+          }
           f.alive = !!sf.alive;
-          f.cooldown = Number(sf.cooldown || 0);
-          f.parryFlash = Number(sf.parryFlash || 0);
-          f.aim = Number(sf.aim || 0);
+          // 自機クールダウンはローカル先行表示と自然に同期
+          const hostCd = Number(sf.cooldown || 0);
+          if (!f.isPlayer || hostCd > f.cooldown + 0.08 || hostCd === 0) {
+            f.cooldown = hostCd;
+          }
+          f.parryFlash = Math.max(f.parryFlash || 0, Number(sf.parryFlash || 0));
           f.kills = Number(sf.kills || 0);
           f.combo = Number(sf.combo || 0);
           f.maxCombo = Number(sf.maxCombo || 0);
@@ -4910,39 +4973,56 @@
           specEl.classList.remove('active');
         }
 
-        // ボム同期
+        // ボム同期（ターゲット切替・パリィ直後は即スナップ、通常時はローカル物理＋滑らか補正）
         if (st.bomb) {
+          const sb = st.bomb;
           if (!this.bomb) {
             this.bomb = {
-              x: st.bomb.x,
-              y: st.bomb.y,
-              targetX: st.bomb.x,
-              targetY: st.bomb.y,
-              vx: st.bomb.vx,
-              vy: st.bomb.vy,
-              speed: st.bomb.speed,
+              x: sb.x,
+              y: sb.y,
+              targetX: sb.x,
+              targetY: sb.y,
+              vx: sb.vx,
+              vy: sb.vy,
+              speed: sb.speed,
               radius: 15,
-              targetId: st.bomb.targetId,
+              targetId: sb.targetId,
+              hitCount: Number(sb.hitCount || 0),
               trail: [],
               turnRate: 5.5,
               curveBoostTimer: 0
             };
           } else {
-            this.bomb.targetX = st.bomb.x;
-            this.bomb.targetY = st.bomb.y;
-            this.bomb.vx = st.bomb.vx;
-            this.bomb.vy = st.bomb.vy;
-            this.bomb.speed = st.bomb.speed;
-            this.bomb.targetId = st.bomb.targetId;
+            const targetChanged = this.bomb.targetId !== sb.targetId;
+            const hitChanged = Number(sb.hitCount || 0) !== (this.bomb.hitCount || 0);
+            this.bomb.targetX = sb.x;
+            this.bomb.targetY = sb.y;
+            this.bomb.vx = sb.vx;
+            this.bomb.vy = sb.vy;
+            this.bomb.speed = sb.speed;
+            this.bomb.targetId = sb.targetId;
+            this.bomb.hitCount = Number(sb.hitCount || 0);
+            if (targetChanged || hitChanged) {
+              // パリィで跳ね返った瞬間はズレを即解消
+              this.bomb.x = sb.x;
+              this.bomb.y = sb.y;
+            }
           }
         } else {
           this.bomb = null;
         }
 
-        // ホストからの単発イベント再生（重複防止）
-        if (st.lastEvent && Number(st.lastEvent.seq || 0) > this.versusLastProcessedEventSeq) {
-          this.versusLastProcessedEventSeq = Number(st.lastEvent.seq);
-          this.handleVersusEventOnClient(st.lastEvent);
+        // ホストからのイベント配列を順番に処理（取りこぼし・重複防止）
+        const evList = Array.isArray(st.events)
+          ? st.events
+          : (st.events ? Object.values(st.events) : (st.lastEvent ? [st.lastEvent] : []));
+        evList.sort((a, b) => Number(a.seq || 0) - Number(b.seq || 0));
+        for (const ev of evList) {
+          const seq = Number((ev && ev.seq) || 0);
+          if (seq > this.versusLastProcessedEventSeq) {
+            this.versusLastProcessedEventSeq = seq;
+            this.handleVersusEventOnClient(ev);
+          }
         }
 
         this.updateHUD();
@@ -4954,23 +5034,29 @@
           const isJust = !!ev.isJust;
           const kmh = Number(ev.kmh || 120);
           const col = ev.color || '#00f0ff';
-          this.sfx.playParry(kmh, isJust);
-          if (ev.actorId === myId && isJust) {
-            triggerVibrate([35, 25, 65]);
+          const alreadyPredicted = (
+            ev.actorId === myId &&
+            (performance.now() - (this.localPredictedParryAt || 0)) < 420
+          );
+          if (!alreadyPredicted) {
+            this.sfx.playParry(kmh, isJust);
+            if (ev.actorId === myId && isJust) {
+              triggerVibrate([35, 25, 65]);
+            }
+            this.hitstop = isJust ? 0.075 : 0.028;
+            this.shakePower = isJust ? 18 : 7;
+            this.flashAlpha = isJust ? 0.32 : 0.1;
+            this.flashColor = isJust ? '#ffea00' : this.getBombColor(kmh);
+            this.shockwaves.push({
+              x: ev.x, y: ev.y, radius: 18, maxRadius: isJust ? 170 : 95,
+              alpha: 1, color: isJust ? '#ffea00' : col
+            });
+            this.spawnParticles(ev.x, ev.y, isJust ? 30 : 14, isJust ? '#ffea00' : this.getBombColor(kmh), isJust ? 460 : 280);
+            const label = isJust ? 'JUST PARRY!!' : 'PARRY!';
+            this.addFloatingText(ev.x, ev.y - 38, label, isJust ? '#ffea00' : col, isJust ? 21 : 15);
           }
-          this.hitstop = isJust ? 0.085 : 0.032;
-          this.shakePower = isJust ? 19 : 7;
-          this.flashAlpha = isJust ? 0.34 : 0.1;
-          this.flashColor = isJust ? '#ffea00' : this.getBombColor(kmh);
-          this.shockwaves.push({
-            x: ev.x, y: ev.y, radius: 18, maxRadius: isJust ? 170 : 95,
-            alpha: 1, color: isJust ? '#ffea00' : col
-          });
-          this.spawnParticles(ev.x, ev.y, isJust ? 30 : 14, isJust ? '#ffea00' : this.getBombColor(kmh), isJust ? 460 : 280);
-          const label = isJust ? 'JUST PARRY!!' : 'PARRY!';
-          this.addFloatingText(ev.x, ev.y - 38, label, isJust ? '#ffea00' : col, isJust ? 21 : 15);
         } else if (ev.type === 'whiff') {
-          if (ev.actorId === myId) {
+          if (ev.actorId === myId && (performance.now() - (this.localPredictedParryAt || 0)) >= 420) {
             this.sfx.playWhiff();
             this.addFloatingText(ev.x, ev.y - 36, 'MISS...', '#ff4d6d', 15);
           }
@@ -5110,7 +5196,7 @@
             color: '#00f0ff',
             isPlayer: true
           });
-        } else if (step === 1) {
+        } else {
           this.player.x = leftX;
           this.player.y = cy;
         }
@@ -5339,11 +5425,53 @@
         if (!this.player || !this.player.alive || this.nextRoundTimer > 0) return;
         if (this.player.cooldown > 0) return;
 
-        // オンライン対戦クライアントはパリィ要求をホストへ即送信
+        // オンライン対戦クライアント：ローカル判定を添えて即送信＋即座に手応えフィードバック
         if (this.mode === 'versus' && this.versusRole === 'client') {
+          const aim = this.getPlayerAimDir();
+          let parryHit = false;
+          let parryJust = false;
+          if (this.bomb && this.bomb.targetId === this.player.id) {
+            const dist = Math.hypot(this.bomb.x - this.player.x, this.bomb.y - this.player.y);
+            if (dist <= this.player.parryRadius + this.bomb.radius + 14) {
+              parryHit = true;
+              parryJust = dist <= this.player.justRadius + this.bomb.radius + 8;
+            }
+          }
+          this.localPredictedParryAt = performance.now();
+          if (parryHit) {
+            const kmh = this.getSpeedKmh();
+            this.player.parryFlash = 0.25;
+            this.sfx.playParry(kmh, parryJust);
+            if (parryJust) triggerVibrate([35, 25, 65]);
+            this.shakePower = parryJust ? 18 : 7;
+            this.flashAlpha = parryJust ? 0.30 : 0.1;
+            this.flashColor = parryJust ? '#ffea00' : this.getBombColor(kmh);
+            this.shockwaves.push({
+              x: this.bomb.x, y: this.bomb.y, radius: 18, maxRadius: parryJust ? 170 : 95,
+              alpha: 1, color: parryJust ? '#ffea00' : this.player.color
+            });
+            this.spawnParticles(this.bomb.x, this.bomb.y, parryJust ? 28 : 14, parryJust ? '#ffea00' : this.getBombColor(kmh), parryJust ? 440 : 280);
+            this.addFloatingText(this.player.x, this.player.y - 38, parryJust ? 'JUST PARRY!!' : 'PARRY!', parryJust ? '#ffea00' : this.player.color, parryJust ? 21 : 15);
+          } else {
+            this.player.cooldown = 0.6;
+            this.sfx.playWhiff();
+            this.addFloatingText(this.player.x, this.player.y - 36, 'MISS...', '#ff4d6d', 15);
+          }
           if (this.versusMgr) {
-            const aim = this.getPlayerAimDir();
-            this.versusMgr.pushClientInput(this.player._lastMx || 0, this.player._lastMy || 0, aim, true);
+            this.versusMgr.pushClientInput(
+              this.player._lastMx || 0,
+              this.player._lastMy || 0,
+              aim,
+              true,
+              {
+                x: this.player.x,
+                y: this.player.y,
+                vx: this.player.vx,
+                vy: this.player.vy,
+                parryHit,
+                parryJust
+              }
+            );
           }
           return;
         }
@@ -5364,13 +5492,26 @@
         this.tryFighterParry(this.player);
       }
 
-      tryFighterParry(fighter) {
+      tryFighterParry(fighter, remoteInp = null) {
         if (!fighter || !fighter.alive || !this.bomb || fighter.cooldown > 0) return;
         const dist = Math.hypot(this.bomb.x - fighter.x, this.bomb.y - fighter.y);
         const isTargeted = this.bomb.targetId === fighter.id;
+        const baseRange = fighter.parryRadius + this.bomb.radius;
 
-        if (isTargeted && dist <= fighter.parryRadius + this.bomb.radius) {
-          const isJust = dist <= fighter.justRadius + this.bomb.radius;
+        // リモートプレイヤー向けラグ補償（通信往復分の距離猶予＋クライアント画面上ヒット判定を許容）
+        const isRemoteHuman = !!(remoteInp && !fighter.isPlayer && fighter.isHuman);
+        const lagGraceRange = isRemoteHuman ? Math.min(260, this.bomb.speed * 0.26) : 0;
+        const hitByHost = isTargeted && dist <= baseRange;
+        const hitByLagComp = isRemoteHuman && isTargeted && (
+          (remoteInp.parryHit && dist <= baseRange + lagGraceRange) ||
+          (this.versusPendingKo && this.versusPendingKo.fighterId === fighter.id)
+        );
+
+        if (hitByHost || hitByLagComp) {
+          const isJust = dist <= fighter.justRadius + this.bomb.radius || !!(isRemoteHuman && remoteInp.parryJust);
+          if (this.versusPendingKo && this.versusPendingKo.fighterId === fighter.id) {
+            this.versusPendingKo = null;
+          }
           this.executeParry(fighter, isJust);
         } else {
           // 空振りペナルティ（0.6秒クールダウン）
@@ -5386,6 +5527,7 @@
       }
 
       executeParry(fighter, isJust) {
+        this.versusPendingKo = null;
         const b = this.bomb;
         const speedBoost = isJust ? 115 : 68;
         b.speed = Math.min(1450, b.speed + speedBoost);
@@ -5860,9 +6002,10 @@
           }
         }
 
-        // オンライン対戦クライアント側：自機ローカル先行移動＋ボム速度予測＋ホスト補正で遅延を極小化
+        // オンライン対戦クライアント側：自機ゼロ遅延移動＋ローカルボム物理＋他機速度予測
         if (this.mode === 'versus' && this.versusRole === 'client') {
           if (this.player && this.player.alive) {
+            if (this.player.cooldown > 0) this.player.cooldown = Math.max(0, this.player.cooldown - dt);
             let mx = 0, my = 0;
             if (this.keys['KeyW'] || this.keys['ArrowUp']) my -= 1;
             if (this.keys['KeyS'] || this.keys['ArrowDown']) my += 1;
@@ -5885,7 +6028,7 @@
               this.player.vx *= Math.pow(0.001, dt);
               this.player.vy *= Math.pow(0.001, dt);
             }
-            // 自機は通信往復を待たず即座に動かす（クライアント側予測）
+            // 自機は完全にローカル制御（引き戻し無しでソロと同じ0ms操作感）
             this.moveFighter(this.player, dt);
 
             this.player._lastMx = mx;
@@ -5893,7 +6036,12 @@
             const aim = this.getPlayerAimDir();
             this.player.aim = aim;
             if (this.versusMgr) {
-              this.versusMgr.pushClientInput(mx, my, aim, false);
+              this.versusMgr.pushClientInput(mx, my, aim, false, {
+                x: this.player.x,
+                y: this.player.y,
+                vx: this.player.vx,
+                vy: this.player.vy
+              });
             }
             const isCd = this.player.cooldown > 0;
             if (isCd !== this.lastParryCooldown) {
@@ -5902,45 +6050,61 @@
             }
           }
 
-          // 他ファイターは滑らか補間、自機はズレが大きい時だけ穏やかにホスト座標へ補正
-          const lerpOther = Math.min(1, dt * 18);
+          // 他ファイターは受信速度で先行移動しつつホスト座標へ滑らか補間
+          const lerpOther = Math.min(1, dt * 14);
           for (const f of this.fighters) {
-            if (typeof f.targetX === 'number') {
-              if (f.isPlayer) {
+            if (f.parryFlash > 0) f.parryFlash = Math.max(0, f.parryFlash - dt);
+            if (!f.isPlayer && f.alive) {
+              this.moveFighter(f, dt);
+              if (typeof f.targetX === 'number') {
                 const err = Math.hypot(f.targetX - f.x, f.targetY - f.y);
-                if (err > 120) {
+                if (err > 150) {
                   f.x = f.targetX;
                   f.y = f.targetY;
-                } else if (err > 6) {
-                  const corr = Math.min(1, dt * 6.5);
-                  f.x += (f.targetX - f.x) * corr;
-                  f.y += (f.targetY - f.y) * corr;
+                } else {
+                  f.x += (f.targetX - f.x) * lerpOther;
+                  f.y += (f.targetY - f.y) * lerpOther;
                 }
-              } else {
-                f.x += (f.targetX - f.x) * lerpOther;
-                f.y += (f.targetY - f.y) * lerpOther;
               }
             }
-            if (f.parryFlash > 0) f.parryFlash = Math.max(0, f.parryFlash - dt);
           }
 
-          // ボムは速度ベクトルで先行予測しつつホスト座標へ滑らか補正（高速ラリー時の視覚遅延防止）
+          // ボムもクライアント側でホーミング追尾＋壁反射を60fpsローカル計算し、ホスト座標へ滑らか補正
           if (this.bomb) {
-            this.bomb.x += (this.bomb.vx || 0) * dt;
-            this.bomb.y += (this.bomb.vy || 0) * dt;
-            const bm = this.bomb.radius + 8;
-            this.bomb.x = Math.max(bm, Math.min(this.arenaW - bm, this.bomb.x));
-            this.bomb.y = Math.max(bm, Math.min(this.arenaH - bm, this.bomb.y));
-            if (typeof this.bomb.targetX === 'number') {
-              const bErr = Math.hypot(this.bomb.targetX - this.bomb.x, this.bomb.targetY - this.bomb.y);
-              const bLerp = bErr > 160 ? 1 : Math.min(1, dt * 18);
-              this.bomb.x += (this.bomb.targetX - this.bomb.x) * bLerp;
-              this.bomb.y += (this.bomb.targetY - this.bomb.y) * bLerp;
+            const b = this.bomb;
+            const bTarget = this.fighters.find(f => f.id === b.targetId && f.alive);
+            if (bTarget && b.speed > 0) {
+              const desiredAngle = Math.atan2(bTarget.y - b.y, bTarget.x - b.x);
+              const currentAngle = Math.atan2(b.vy, b.vx);
+              const diff = Math.atan2(Math.sin(desiredAngle - currentAngle), Math.cos(desiredAngle - currentAngle));
+              const maxTurn = (b.turnRate + b.speed * 0.0045) * dt;
+              const newAngle = currentAngle + Math.max(-maxTurn, Math.min(maxTurn, diff));
+              b.vx = Math.cos(newAngle) * b.speed;
+              b.vy = Math.sin(newAngle) * b.speed;
             }
-            this.bomb.trail.push({ x: this.bomb.x, y: this.bomb.y });
+            b.x += (b.vx || 0) * dt;
+            b.y += (b.vy || 0) * dt;
+            const bm = b.radius + 8;
+            if (b.x < bm) { b.x = bm; b.vx = Math.abs(b.vx); }
+            if (b.x > this.arenaW - bm) { b.x = this.arenaW - bm; b.vx = -Math.abs(b.vx); }
+            if (b.y < bm) { b.y = bm; b.vy = Math.abs(b.vy); }
+            if (b.y > this.arenaH - bm) { b.y = this.arenaH - bm; b.vy = -Math.abs(b.vy); }
+
+            if (typeof b.targetX === 'number') {
+              const bErr = Math.hypot(b.targetX - b.x, b.targetY - b.y);
+              if (bErr > 140) {
+                b.x = b.targetX;
+                b.y = b.targetY;
+              } else if (bErr > 4) {
+                const bLerp = Math.min(1, dt * 10);
+                b.x += (b.targetX - b.x) * bLerp;
+                b.y += (b.targetY - b.y) * bLerp;
+              }
+            }
+            b.trail.push({ x: b.x, y: b.y });
             const trailCap = this.isMobilePerf ? 14 : 40;
-            const maxTrail = Math.min(trailCap, (this.isMobilePerf ? 8 : 14) + Math.floor(this.bomb.speed / 45));
-            while (this.bomb.trail.length > maxTrail) this.bomb.trail.shift();
+            const maxTrail = Math.min(trailCap, (this.isMobilePerf ? 8 : 14) + Math.floor(b.speed / 45));
+            while (b.trail.length > maxTrail) b.trail.shift();
           }
 
           for (const p of this.particles) {
@@ -6023,27 +6187,50 @@
               }
               const inp = (this.versusMgr && this.versusMgr.remoteInputs && this.versusMgr.remoteInputs[f.id]) || null;
               if (inp) {
-                const mx = Number(inp.mx || 0);
-                const my = Number(inp.my || 0);
-                const len = Math.hypot(mx, my);
-                const moveSpeed = 350;
-                if (len > 0.05) {
-                  const norm = Math.min(1, len);
-                  f.vx = (mx / len) * moveSpeed * norm;
-                  f.vy = (my / len) * moveSpeed * norm;
+                const margin = f.radius + 16;
+                if (typeof inp.x === 'number' && typeof inp.y === 'number') {
+                  const tx = Math.max(margin, Math.min(this.arenaW - margin, Number(inp.x)));
+                  const ty = Math.max(margin, Math.min(this.arenaH - margin, Number(inp.y)));
+                  const dx = tx - f.x;
+                  const dy = ty - f.y;
+                  const dist = Math.hypot(dx, dy);
+                  const maxStep = 640 * dt;
+                  if (dist > 140) {
+                    f.x = tx;
+                    f.y = ty;
+                  } else if (dist > maxStep) {
+                    f.x += (dx / dist) * maxStep;
+                    f.y += (dy / dist) * maxStep;
+                  } else {
+                    const smooth = Math.min(1, dt * 24);
+                    f.x += dx * smooth;
+                    f.y += dy * smooth;
+                  }
+                  f.vx = Number(inp.vx || 0);
+                  f.vy = Number(inp.vy || 0);
                 } else {
-                  f.vx *= Math.pow(0.001, dt);
-                  f.vy *= Math.pow(0.001, dt);
+                  const mx = Number(inp.mx || 0);
+                  const my = Number(inp.my || 0);
+                  const len = Math.hypot(mx, my);
+                  const moveSpeed = 350;
+                  if (len > 0.05) {
+                    const norm = Math.min(1, len);
+                    f.vx = (mx / len) * moveSpeed * norm;
+                    f.vy = (my / len) * moveSpeed * norm;
+                  } else {
+                    f.vx *= Math.pow(0.001, dt);
+                    f.vy *= Math.pow(0.001, dt);
+                  }
+                  this.moveFighter(f, dt);
                 }
                 if (typeof inp.aim === 'number') f.aim = inp.aim;
-                this.moveFighter(f, dt);
 
                 const pSeq = Number(inp.parrySeq || 0);
                 const handled = this.versusClientParryHandled[f.id] || 0;
                 if (pSeq > handled) {
                   this.versusClientParryHandled[f.id] = pSeq;
                   if (this.countdownRemaining <= 0 && !this.wipeout.active) {
-                    this.tryFighterParry(f);
+                    this.tryFighterParry(f, inp);
                   }
                 }
               } else {
@@ -6255,11 +6442,37 @@
         const maxTrail = Math.min(trailCap, (this.isMobilePerf ? 8 : 14) + Math.floor(b.speed / 45));
         while (b.trail.length > maxTrail) b.trail.shift();
 
+        // リモートプレイヤー向け直撃猶予（Grace Window: 145ms以内にパリィ要求が届けば助かる）
+        if (this.versusPendingKo) {
+          const pko = this.versusPendingKo;
+          const victim = this.fighters.find(f => f.id === pko.fighterId && f.alive);
+          if (!victim || b.targetId !== pko.fighterId) {
+            this.versusPendingKo = null;
+          } else {
+            pko.timer -= dt;
+            // 猶予中はターゲット位置に軽く留めてパリィ到着を待つ
+            b.x = victim.x;
+            b.y = victim.y;
+            if (pko.timer <= 0) {
+              this.versusPendingKo = null;
+              this.killFighter(victim);
+            }
+          }
+          this.updateHUD();
+          return;
+        }
+
         // 直撃判定
         if (target && target.alive) {
           const dist = Math.hypot(b.x - target.x, b.y - target.y);
           if (dist <= b.radius + target.radius - 3) {
-            this.killFighter(target);
+            if (this.mode === 'versus' && this.versusRole === 'host' && !target.isPlayer && target.isHuman) {
+              // ゲスト側の通信往復遅延を吸収するため145msだけ猶予を持つ
+              this.versusPendingKo = { fighterId: target.id, timer: 0.145 };
+              this.broadcastVersusState(true);
+            } else {
+              this.killFighter(target);
+            }
           }
         }
 
@@ -7022,26 +7235,50 @@
         });
       }
 
-      // PWA インストールボタン制御（Android / PC Chrome・Edge対応）
+      // PWA インストールボタン制御（Android / PC Chrome・Edge ＋ iPhone / iPad Safari対応）
       let deferredPrompt = null;
       const installBtn = document.getElementById('btnInstallApp');
+      const iosInstallOverlay = document.getElementById('iosInstallOverlay');
+      const closeIosInstallBtn = document.getElementById('btnCloseIosInstall');
+
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = window.navigator.standalone === true ||
+        (window.matchMedia && (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches
+        ));
+
+      // iPhone/iPadは beforeinstallprompt 非対応のため、未インストール時のみ案内ボタンを表示
+      if (isIOS && !isStandalone && installBtn) {
+        installBtn.style.display = 'inline-flex';
+      }
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        if (installBtn) installBtn.style.display = 'inline-flex';
+        if (installBtn && !isStandalone) installBtn.style.display = 'inline-flex';
       });
 
       if (installBtn) {
         installBtn.addEventListener('click', async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          const { outcome } = await deferredPrompt.userChoice;
-          if (outcome === 'accepted') {
-            showToast('アプリをインストールしました！');
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              showToast('アプリをインストールしました！');
+            }
+            deferredPrompt = null;
+            installBtn.style.display = 'none';
+          } else if (isIOS && iosInstallOverlay) {
+            iosInstallOverlay.classList.add('active');
           }
-          deferredPrompt = null;
-          installBtn.style.display = 'none';
+        });
+      }
+
+      if (closeIosInstallBtn && iosInstallOverlay) {
+        closeIosInstallBtn.addEventListener('click', () => {
+          iosInstallOverlay.classList.remove('active');
         });
       }
 
