@@ -370,6 +370,58 @@
       }
     }
 
+    /* スマホ縦画面（ポートレート）プレイ最適化（ソロ・チュートリアル用） */
+    @media (max-width: 600px) and (orientation: portrait) {
+      #hud {
+        top: calc(74px + env(safe-area-inset-top, 0px));
+        left: calc(10px + env(safe-area-inset-left, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
+      }
+      .hud-group {
+        max-width: 100%;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+      }
+      .hud-box {
+        min-width: 0;
+        padding: 4px 6px;
+        text-align: center;
+      }
+      .hud-val {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #tutorialBar {
+        top: calc(78px + env(safe-area-inset-top, 0px));
+        width: calc(100vw - 20px);
+      }
+      #hudLegend {
+        left: calc(12px + env(safe-area-inset-left, 0px));
+        bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+        transform: none;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+        border-radius: 10px;
+        padding: 5px 9px;
+        font-size: 10px;
+      }
+      #touchHint {
+        left: calc(12px + env(safe-area-inset-left, 0px));
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      }
+      #parryTouchBtn {
+        width: 96px;
+        height: 96px;
+        right: calc(16px + env(safe-area-inset-right, 0px));
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
     /* スマホ縦画面ブロック用・横向きガイドオーバーレイ */
     #rotateOverlay {
       position: fixed;
@@ -421,6 +473,32 @@
     .rotate-sub {
       font-size: 11px;
       color: var(--text-sub);
+    }
+    .rotate-inapp-box {
+      max-width: 320px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      font-size: 12px;
+      color: #d7e6ff;
+      line-height: 1.55;
+      text-align: left;
+    }
+    .rotate-inapp-box strong {
+      color: #00f0ff;
+    }
+    .rotate-copy-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(0, 240, 255, 0.16);
+      border: 1px solid rgba(0, 240, 255, 0.6);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     /* スマホ用タッチUI */
@@ -1550,7 +1628,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v2.1.2</div>
+  <div id="appVersionBadge" class="font-cyber">v2.1.5</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
   <div id="rotateOverlay" role="dialog" aria-modal="true" aria-label="横画面にしてください">
@@ -1561,8 +1639,13 @@
       </svg>
     </div>
     <div class="rotate-title font-cyber">ROTATE TO LANDSCAPE</div>
-    <div class="rotate-desc">スマホを<strong>横向き</strong>にしてプレイしてください。<br />横向きにすると自動で再開します。</div>
+    <div class="rotate-desc"><strong>オンライン対戦</strong>はスマホを<strong>横向き</strong>にしてプレイしてください。<br />横向きにすると自動で再開します。</div>
     <div class="rotate-sub">画面の回転ロックがONの場合は解除してください</div>
+    <div class="rotate-inapp-box">
+      <div><strong>横向きにならない場合（Discord等）</strong></div>
+      <div>アプリ内ブラウザでは縦画面に固定されます。画面右下の <strong>Safari（コンパス）アイコン</strong> から開いてプレイしてください。</div>
+      <button type="button" class="rotate-copy-btn font-cyber" id="btnRotateCopyUrl">📋 URLをコピーしてSafariで開く</button>
+    </div>
   </div>
 
   <!-- タイトル画面 -->
@@ -1619,7 +1702,7 @@
       <div class="controls-info">
         <div><strong>[移動]</strong> WASD / 矢印キー（スマホ: 画面左側ドラッグ）</div>
         <div><strong>[パリィ]</strong> 左クリック / Space（スマホ: 右下PARRYボタン）</div>
-        <div><strong>[全画面・画面向き]</strong> <strong>Fキー</strong> / 右上 <strong>⛶ FULL</strong>（スマホは横画面専用）</div>
+        <div><strong>[全画面・画面向き]</strong> <strong>Fキー</strong> / 右上 <strong>⛶ FULL</strong>（オンライン対戦のみ横画面専用・ソロは縦横対応）</div>
         <div><strong>[ジャストパリィ]</strong> 当たる直前ギリギリで弾くと超加速＆カーブ弾道＆バイブ演出！</div>
         <div style="color:#ff7b9c;">※範囲外で空振りすると0.6秒のクールダウンが発生します</div>
       </div>
@@ -1898,7 +1981,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v2.1.2';
+    const APP_VERSION = 'v2.1.5';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -1964,6 +2047,7 @@
       constructor(overlayEl) {
         this.overlayEl = overlayEl;
         this.isMobileTouch = this.detectMobileTouch();
+        this.requireLandscape = false; // オンライン対戦中のみ true
         this.isPortraitBlocked = false;
         this.listeners = [];
         this.bindEvents();
@@ -1980,8 +2064,18 @@
         return isMobileUA || (coarsePointer && shortSide <= 950);
       }
 
+      setRequireLandscape(enabled) {
+        this.requireLandscape = !!enabled;
+        if (this.requireLandscape) {
+          this.tryLockLandscape();
+        } else {
+          this.tryUnlockOrientation();
+        }
+        return this.checkOrientation();
+      }
+
       async tryLockLandscape() {
-        if (!this.isMobileTouch) return false;
+        if (!this.isMobileTouch || !this.requireLandscape) return false;
         try {
           if (screen && screen.orientation && typeof screen.orientation.lock === 'function') {
             await screen.orientation.lock('landscape');
@@ -1993,6 +2087,14 @@
         return false;
       }
 
+      tryUnlockOrientation() {
+        try {
+          if (screen && screen.orientation && typeof screen.orientation.unlock === 'function') {
+            screen.orientation.unlock();
+          }
+        } catch {}
+      }
+
       onChange(cb) {
         if (typeof cb === 'function') this.listeners.push(cb);
       }
@@ -2000,7 +2102,7 @@
       checkOrientation() {
         this.isMobileTouch = this.detectMobileTouch();
         const isPortrait = window.innerHeight > window.innerWidth;
-        const shouldBlock = this.isMobileTouch && isPortrait;
+        const shouldBlock = this.requireLandscape && this.isMobileTouch && isPortrait;
         const changed = shouldBlock !== this.isPortraitBlocked;
         this.isPortraitBlocked = shouldBlock;
 
@@ -2281,6 +2383,9 @@
         this.lastInputPushAt = 0;
         this.lastStatePushAt = 0;
         this.localParrySeq = 0;
+        this.lastParryHit = false;
+        this.lastParryJust = false;
+        this.lastParryHitCount = -1;
 
         // UI / Engine へのコールバック
         this.onLobbyUpdate = null;
@@ -2629,6 +2734,9 @@
 
         if (forceParry) {
           this.localParrySeq++;
+          this.lastParryHit = !!(extra && extra.parryHit);
+          this.lastParryJust = !!(extra && extra.parryJust);
+          this.lastParryHitCount = (extra && typeof extra.hitCount === 'number') ? extra.hitCount : -1;
         } else {
           const minInterval = moved ? 48 : 260;
           if (now - this.lastInputPushAt < minInterval) return;
@@ -2649,15 +2757,14 @@
           vx: rVx,
           vy: rVy,
           parrySeq: this.localParrySeq,
+          parryHit: !!this.lastParryHit,
+          parryJust: !!this.lastParryJust,
+          parryHitCount: this.lastParryHitCount,
           ts: Date.now()
         };
         if (rX !== null) {
           payload.x = rX;
           payload.y = rY;
-        }
-        if (forceParry && extra) {
-          payload.parryHit = !!extra.parryHit;
-          payload.parryJust = !!extra.parryJust;
         }
         this.net.db.ref(`rooms/${this.roomId}/inputs/${this.myId}`).set(payload).catch(() => {});
       }
@@ -4462,9 +4569,9 @@
           this.offsetX = (w - this.arenaW * this.scale) * 0.5;
           this.offsetY = (h - this.arenaH * this.scale) * 0.5;
         } else {
-          // ソロ・チュートリアル時は横画面全面フル活用
-          const isCompactLandscape = w >= h && (this.isTouchDevice || h <= 540);
-          const targetShortSide = isCompactLandscape ? 580 : 740;
+          // ソロ・チュートリアル時は縦横どちらでも画面全面フル活用
+          const isCompactMobile = this.isTouchDevice || Math.min(w, h) <= 540;
+          const targetShortSide = isCompactMobile ? 580 : 740;
           this.scale = Math.min(w, h) / targetShortSide;
           this.arenaW = w / this.scale;
           this.arenaH = h / this.scale;
@@ -4723,6 +4830,12 @@
         this.versusPendingKo = null;
         this.localPredictedParryAt = 0;
         this.versusClientParryHandled = {};
+        if (this.versusMgr) {
+          this.versusMgr.localParrySeq = 0;
+          this.versusMgr.lastParryHit = false;
+          this.versusMgr.lastParryJust = false;
+          this.versusMgr.lastParryHitCount = -1;
+        }
         this.versusElimOrder = [];
         this.versusMatchEnded = false;
         this.versusResultsCache = null;
@@ -5184,21 +5297,26 @@
 
         const cx = this.arenaW / 2;
         const cy = this.arenaH / 2;
-        const leftX = Math.max(120, cx - Math.min(260, this.arenaW * 0.25));
-        const rightX = Math.min(this.arenaW - 120, cx + Math.min(260, this.arenaW * 0.25));
+        const isPortraitArena = this.arenaH > this.arenaW;
+        const startPos = isPortraitArena
+          ? { x: cx, y: Math.min(this.arenaH - 160, cy + Math.min(260, this.arenaH * 0.22)) }
+          : { x: Math.max(120, cx - Math.min(260, this.arenaW * 0.25)), y: cy };
+        const oppPos = isPortraitArena
+          ? { x: cx, y: Math.max(170, cy - Math.min(240, this.arenaH * 0.20)) }
+          : { x: Math.min(this.arenaW - 120, cx + Math.min(260, this.arenaW * 0.25)), y: cy };
 
         if (!this.player || !this.player.alive) {
           this.player = this.createFighter({
             id: 'player',
             name: 'YOU',
-            x: leftX,
-            y: cy,
+            x: startPos.x,
+            y: startPos.y,
             color: '#00f0ff',
             isPlayer: true
           });
         } else {
-          this.player.x = leftX;
-          this.player.y = cy;
+          this.player.x = startPos.x;
+          this.player.y = startPos.y;
         }
         this.player.vx = 0;
         this.player.vy = 0;
@@ -5225,16 +5343,16 @@
 
         if (step === 1) {
           titleEl.textContent = 'STEP 1: 移動の練習';
-          descEl.textContent = `${moveHint} で、右側の光る目標エリアまで移動しよう！`;
-          this.tutorial.targetZone = { x: rightX, y: cy, radius: 56 };
+          descEl.textContent = `${moveHint} で、${isPortraitArena ? '上側' : '右側'}の光る目標エリアまで移動しよう！`;
+          this.tutorial.targetZone = { x: oppPos.x, y: oppPos.y, radius: 56 };
         } else if (step === 2) {
           titleEl.textContent = 'STEP 2: 通常パリィ';
           descEl.textContent = `ボムが【緑色の枠（パリィ範囲）】に入ったら ${parryHint} で弾き返そう！`;
           this.fighters.push(this.createFighter({
             id: 'tut_dummy',
             name: 'PRACTICE',
-            x: rightX,
-            y: cy,
+            x: oppPos.x,
+            y: oppPos.y,
             color: '#ff006e',
             isPlayer: false,
             skill: 0
@@ -5246,8 +5364,8 @@
           this.fighters.push(this.createFighter({
             id: 'tut_dummy',
             name: 'PRACTICE',
-            x: rightX,
-            y: cy,
+            x: oppPos.x,
+            y: oppPos.y,
             color: '#ffaa00',
             isPlayer: false,
             skill: 0
@@ -5291,16 +5409,18 @@
         this.fighters = [];
         const cx = this.arenaW / 2;
         const cy = this.arenaH / 2;
+        const isPortraitArena = this.arenaH > this.arenaW;
         const dxDuel = Math.min(340, this.arenaW * 0.30);
-        const dxSurv = Math.min(280, this.arenaW * 0.25);
-        const dySurv = Math.min(180, this.arenaH * 0.24);
+        const dyDuel = Math.min(320, this.arenaH * 0.26);
+        const dxSurv = Math.min(280, this.arenaW * 0.26);
+        const dySurv = Math.min(260, this.arenaH * 0.23);
 
-        // プレイヤー生成
+        // プレイヤー生成（縦画面の1v1は下側、横画面は左側）
         this.player = this.createFighter({
           id: 'player',
           name: 'YOU',
-          x: this.mode === 'duel' ? cx - dxDuel : cx - dxSurv,
-          y: this.mode === 'duel' ? cy : cy + dySurv,
+          x: this.mode === 'duel' ? (isPortraitArena ? cx : cx - dxDuel) : cx - dxSurv,
+          y: this.mode === 'duel' ? (isPortraitArena ? cy + dyDuel : cy) : cy + dySurv,
           color: '#00f0ff',
           isPlayer: true
         });
@@ -5315,8 +5435,8 @@
           this.fighters.push(this.createFighter({
             id: 'cpu_1',
             name: `CPU LV.${this.stage}`,
-            x: cx + dxDuel,
-            y: cy,
+            x: isPortraitArena ? cx : cx + dxDuel,
+            y: isPortraitArena ? cy - dyDuel : cy,
             color: '#ff006e',
             isPlayer: false,
             skill: cpuSkill
@@ -5430,6 +5550,7 @@
           const aim = this.getPlayerAimDir();
           let parryHit = false;
           let parryJust = false;
+          const curHitCount = this.bomb ? Number(this.bomb.hitCount || 0) : -1;
           if (this.bomb && this.bomb.targetId === this.player.id) {
             const dist = Math.hypot(this.bomb.x - this.player.x, this.bomb.y - this.player.y);
             if (dist <= this.player.parryRadius + this.bomb.radius + 14) {
@@ -5452,6 +5573,14 @@
             });
             this.spawnParticles(this.bomb.x, this.bomb.y, parryJust ? 28 : 14, parryJust ? '#ffea00' : this.getBombColor(kmh), parryJust ? 440 : 280);
             this.addFloatingText(this.player.x, this.player.y - 38, parryJust ? 'JUST PARRY!!' : 'PARRY!', parryJust ? '#ffea00' : this.player.color, parryJust ? 21 : 15);
+            // ホスト確定までの間、手元でもボムが跳ね返ったように先行予測
+            if (this.bomb) {
+              const boost = parryJust ? 115 : 68;
+              this.bomb.speed = Math.min(1450, this.bomb.speed + boost);
+              this.bomb.vx = Math.cos(aim) * this.bomb.speed;
+              this.bomb.vy = Math.sin(aim) * this.bomb.speed;
+              this.bomb.targetId = '';
+            }
           } else {
             this.player.cooldown = 0.6;
             this.sfx.playWhiff();
@@ -5469,7 +5598,8 @@
                 vx: this.player.vx,
                 vy: this.player.vy,
                 parryHit,
-                parryJust
+                parryJust,
+                hitCount: curHitCount
               }
             );
           }
@@ -5498,11 +5628,18 @@
         const isTargeted = this.bomb.targetId === fighter.id;
         const baseRange = fighter.parryRadius + this.bomb.radius;
 
-        // リモートプレイヤー向けラグ補償（通信往復分の距離猶予＋クライアント画面上ヒット判定を許容）
+        // リモートプレイヤー向けラグ補償（同一打数のクライアント画面ヒット判定・直撃猶予中は確実に救済）
         const isRemoteHuman = !!(remoteInp && !fighter.isPlayer && fighter.isHuman);
-        const lagGraceRange = isRemoteHuman ? Math.min(260, this.bomb.speed * 0.26) : 0;
+        const sameBombHit = (
+          isRemoteHuman &&
+          !!remoteInp.parryHit &&
+          typeof remoteInp.parryHitCount === 'number' &&
+          remoteInp.parryHitCount === (this.bomb.hitCount || 0)
+        );
+        const lagGraceRange = isRemoteHuman ? Math.min(360, this.bomb.speed * 0.34) : 0;
         const hitByHost = isTargeted && dist <= baseRange;
         const hitByLagComp = isRemoteHuman && isTargeted && (
+          sameBombHit ||
           (remoteInp.parryHit && dist <= baseRange + lagGraceRange) ||
           (this.versusPendingKo && this.versusPendingKo.fighterId === fighter.id)
         );
@@ -6442,7 +6579,7 @@
         const maxTrail = Math.min(trailCap, (this.isMobilePerf ? 8 : 14) + Math.floor(b.speed / 45));
         while (b.trail.length > maxTrail) b.trail.shift();
 
-        // リモートプレイヤー向け直撃猶予（Grace Window: 145ms以内にパリィ要求が届けば助かる）
+        // リモートプレイヤー向け直撃猶予（Grace Window: 260ms以内にパリィ要求が届けば確実に救済）
         if (this.versusPendingKo) {
           const pko = this.versusPendingKo;
           const victim = this.fighters.find(f => f.id === pko.fighterId && f.alive);
@@ -6467,8 +6604,8 @@
           const dist = Math.hypot(b.x - target.x, b.y - target.y);
           if (dist <= b.radius + target.radius - 3) {
             if (this.mode === 'versus' && this.versusRole === 'host' && !target.isPlayer && target.isHuman) {
-              // ゲスト側の通信往復遅延を吸収するため145msだけ猶予を持つ
-              this.versusPendingKo = { fighterId: target.id, timer: 0.145 };
+              // ジャストパリィ等のギリギリ入力がFirebase経由で届くまで260ms猶予を持つ
+              this.versusPendingKo = { fighterId: target.id, timer: 0.26 };
               this.broadcastVersusState(true);
             } else {
               this.killFighter(target);
@@ -7235,6 +7372,15 @@
         });
       }
 
+      // 縦画面ガイド内の「URLをコピーしてSafariで開く」ボタン
+      const rotateCopyBtn = document.getElementById('btnRotateCopyUrl');
+      if (rotateCopyBtn) {
+        rotateCopyBtn.addEventListener('click', async () => {
+          const ok = await copyTextSafe(window.location.href);
+          showToast(ok ? 'URLをコピーしました！Safariに貼り付けて開いてください' : 'コピーに失敗しました');
+        });
+      }
+
       // PWA インストールボタン制御（Android / PC Chrome・Edge ＋ iPhone / iPad Safari対応）
       let deferredPrompt = null;
       const installBtn = document.getElementById('btnInstallApp');
@@ -7242,12 +7388,11 @@
       const closeIosInstallBtn = document.getElementById('btnCloseIosInstall');
 
       const ua = navigator.userAgent || '';
-      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+        ((navigator.platform === 'MacIntel' || /Macintosh/i.test(ua)) && navigator.maxTouchPoints > 1);
+      // SFSafariViewController等のアプリ内ブラウザで fullscreen が誤反応しないよう standalone のみで判定
       const isStandalone = window.navigator.standalone === true ||
-        (window.matchMedia && (
-          window.matchMedia('(display-mode: standalone)').matches ||
-          window.matchMedia('(display-mode: fullscreen)').matches
-        ));
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 
       // iPhone/iPadは beforeinstallprompt 非対応のため、未インストール時のみ案内ボタンを表示
       if (isIOS && !isStandalone && installBtn) {
@@ -7288,7 +7433,7 @@
       const orientation = new OrientationManager(document.getElementById('rotateOverlay'));
       const fullscreen = new FullscreenManager(
         document.getElementById('btnFullscreen'),
-        () => orientation.tryLockLandscape()
+        () => { if (orientation.requireLandscape) orientation.tryLockLandscape(); }
       );
       const network = new NetworkManager(firebaseConfig);
       const ranking = new RankingManager(network);
@@ -7430,22 +7575,22 @@
         showToast('チュートリアル完了！本番に挑戦しよう！');
       };
 
-      // モード開始ボタン
+      // モード開始ボタン（ソロ・チュートリアルは縦画面でもプレイ可能）
       document.getElementById('btnStartDuel').addEventListener('click', () => {
         fullscreen.handleAutoTrigger();
-        orientation.tryLockLandscape();
+        orientation.setRequireLandscape(false);
         titleOverlay.classList.remove('active');
         game.startGame('duel');
       });
       document.getElementById('btnStartSurvival').addEventListener('click', () => {
         fullscreen.handleAutoTrigger();
-        orientation.tryLockLandscape();
+        orientation.setRequireLandscape(false);
         titleOverlay.classList.remove('active');
         game.startGame('survival');
       });
       document.getElementById('btnStartTutorial').addEventListener('click', () => {
         fullscreen.handleAutoTrigger();
-        orientation.tryLockLandscape();
+        orientation.setRequireLandscape(false);
         titleOverlay.classList.remove('active');
         game.startTutorial();
       });
@@ -7464,6 +7609,7 @@
       // MENUボタン
       document.getElementById('quitBtn').addEventListener('click', (e) => {
         e.stopPropagation();
+        orientation.setRequireLandscape(false);
         game.stopToTitle();
         titleOverlay.classList.add('active');
       });
@@ -7790,7 +7936,7 @@
       };
       versus.onMatchStart = (meta, players) => {
         fullscreen.handleAutoTrigger();
-        orientation.tryLockLandscape();
+        orientation.setRequireLandscape(true);
         versusMenuOverlay.classList.remove('active');
         versusLobbyOverlay.classList.remove('active');
         versusResultOverlay.classList.remove('active');
@@ -7807,6 +7953,7 @@
         }
       };
       versus.onReturnToLobby = (meta, players) => {
+        orientation.setRequireLandscape(false);
         versusResultOverlay.classList.remove('active');
         if (game.state === 'playing') game.stopToTitle();
         bgm.setDucking(false);
@@ -7814,6 +7961,7 @@
         versusLobbyOverlay.classList.add('active');
       };
       versus.onRoomClosed = (reason) => {
+        orientation.setRequireLandscape(false);
         versusLobbyOverlay.classList.remove('active');
         versusResultOverlay.classList.remove('active');
         if (game.mode === 'versus' && game.state === 'playing') {
@@ -7824,6 +7972,7 @@
       };
 
       game.onVersusFinished = (res) => {
+        orientation.setRequireLandscape(false);
         showVersusResult(res);
       };
 
