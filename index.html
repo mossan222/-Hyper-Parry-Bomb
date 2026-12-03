@@ -551,6 +551,47 @@
       letter-spacing: 0.05em;
     }
 
+    /* ロビーチャット：ニコニコ動画風 弾幕コメントレイヤー */
+    #lobbyDanmakuLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .lobby-danmaku-item {
+      position: absolute;
+      left: 100vw;
+      white-space: nowrap;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow:
+        -2px -2px 0 rgba(0, 0, 0, 0.92),
+         2px -2px 0 rgba(0, 0, 0, 0.92),
+        -2px  2px 0 rgba(0, 0, 0, 0.92),
+         2px  2px 0 rgba(0, 0, 0, 0.92),
+         0 0 12px rgba(0, 240, 255, 0.55);
+      will-change: transform;
+      animation: lobbyDanmakuFlow linear forwards;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      letter-spacing: 0.03em;
+    }
+    .lobby-danmaku-name {
+      font-size: 0.62em;
+      color: #7dd3fc;
+      opacity: 0.92;
+    }
+    @keyframes lobbyDanmakuFlow {
+      from {
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        transform: translate3d(calc(-100vw - 100% - 80px), 0, 0);
+      }
+    }
+
     /* トースト通知 */
     #toastBox {
       position: fixed;
@@ -2964,11 +3005,14 @@
     </div>
   </div>
 
+  <!-- ロビーチャット弾幕レイヤー -->
+  <div id="lobbyDanmakuLayer" aria-hidden="true"></div>
+
   <!-- トースト通知 -->
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.7</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.10</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -3967,7 +4011,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.7';
+    const APP_VERSION = 'v5.2.10';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -4481,7 +4525,7 @@
         id: 'zero_cd', label: 'ZERO CD', short: 'ZERO CD', color: '#4ade80', bg: 'rgba(74,222,128,0.32)',
         cat: 'buff', catLabel: 'バフ系・8秒間', icon: '∞',
         catchphrase: 'NO COOLDOWN', cutinSub: '空振り硬直 ゼロ！',
-        desc: '8秒間、空振りしても0.6秒のクールダウンが発生しない。FAKE DROP への最強カウンター。'
+        desc: '8秒間（最大20回発動まで）、空振りしても0.6秒のクールダウンが発生しない。20回発動すると強制終了。FAKE DROP への最強カウンター。'
       },
       target_swap: {
         id: 'target_swap', label: 'TARGET SWAP', short: 'SWAP', color: '#ff006e', bg: 'rgba(255,0,110,0.32)',
@@ -4926,16 +4970,31 @@
         this.refs.push({ ref: statsRef, event: 'value', fn: onStats });
 
         const chatRef = roomRef.child('lobbyChat');
+        const seenChatIds = new Set();
+        let chatInitialized = false;
         const onChat = (snap) => {
           const val = snap.val();
           const list = Array.isArray(val) ? val : (val && typeof val === 'object' ? Object.values(val) : []);
           const sorted = list.filter(Boolean).sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0)).slice(-5);
+          const newMsgs = [];
+          const nowServer = this.net.getServerTime();
+          for (const m of sorted) {
+            if (!m || !m.id) continue;
+            if (!seenChatIds.has(m.id)) {
+              seenChatIds.add(m.id);
+              // 入室直後の古い過去ログは流さず、新着または直近4秒以内のコメントだけ弾幕として流す
+              if (chatInitialized || (nowServer - Number(m.ts || 0)) < 4000) {
+                newMsgs.push(m);
+              }
+            }
+          }
+          chatInitialized = true;
           const last = sorted[sorted.length - 1];
-          const isNew = !!(last && last.id && last.id !== this.lastChatKey);
-          if (isNew) this.lastChatKey = last.id;
+          if (last && last.id) this.lastChatKey = last.id;
           this.lobbyChat = sorted;
+          const hasOtherNew = newMsgs.some(m => m.actorId !== this.myId);
           if (typeof this.onLobbyChatUpdate === 'function') {
-            this.onLobbyChatUpdate(sorted, isNew && last && last.actorId !== this.myId);
+            this.onLobbyChatUpdate(sorted, hasOtherNew, newMsgs);
           }
         };
         chatRef.on('value', onChat);
@@ -5587,6 +5646,9 @@
         const hasCall = !!(extra && extra.callId);
         const hasDash = !!(extra && extra.dash);
         const hasBossSkill = !!(extra && extra.bossSkill);
+        if (hasDash && typeof extra.dashAngle === 'number' && Number.isFinite(extra.dashAngle)) {
+          this.lastDashAngle = Math.round(extra.dashAngle * 1000) / 1000;
+        }
         if (forceParry) {
           this.localParrySeq++;
           this.lastParryHit = !!(extra && extra.parryHit);
@@ -5628,6 +5690,7 @@
           callSeq: this.localCallSeq,
           callId: this.lastCallId || '',
           dashSeq: this.localDashSeq,
+          dashAngle: typeof this.lastDashAngle === 'number' ? this.lastDashAngle : null,
           bossSkillSeq: this.localBossSkillSeq,
           ts: this.net.getServerTime()
         };
@@ -7662,6 +7725,7 @@
         this.keys = {};
         this.mouse = { x: this.arenaW / 2, y: this.arenaH / 2 };
         this.joystick = { active: false, id: null, startX: 0, startY: 0, curX: 0, curY: 0, dx: 0, dy: 0 };
+        this.lastTouchTime = 0;
 
         // ゲームエンティティ（ボム配列化：最大5個同時稼働に対応）
         this.fighters = [];
@@ -7878,6 +7942,9 @@
         });
         this.canvas.addEventListener('mousedown', (e) => {
           if (this.state !== 'playing') return;
+          // スマホのタッチ操作（移動スティックタップ等）由来の互換マウスイベントでは弾かない
+          if (this.isTouchDevice && (performance.now() - this.lastTouchTime < 800 || this.joystick.active)) return;
+          if (performance.now() - this.lastTouchTime < 700) return;
           if (e.button === 0) {
             this.bgm.ensureStarted();
             this.triggerPlayerParry(false);
@@ -7892,9 +7959,11 @@
           }
         });
 
-        // タッチ（左半分ドラッグで移動）
+        // タッチ（左半分ドラッグで移動・タップでパリィは誤爆防止のため無効）
         this.canvas.addEventListener('touchstart', (e) => {
+          this.lastTouchTime = performance.now();
           if (this.state !== 'playing') return;
+          e.preventDefault();
           this.bgm.ensureStarted();
           for (const t of e.changedTouches) {
             if (!this.joystick.active && t.clientX < window.innerWidth * 0.65) {
@@ -7921,7 +7990,7 @@
               const vy = t.clientY - this.joystick.startY;
               const maxR = 52;
               const dist = Math.hypot(vx, vy);
-              if (dist > 4) {
+              if (dist > 2) {
                 const clamped = Math.min(dist, maxR) / maxR;
                 this.joystick.dx = (vx / dist) * clamped;
                 this.joystick.dy = (vy / dist) * clamped;
@@ -7934,6 +8003,7 @@
         }, { passive: false });
 
         const endTouch = (e) => {
+          this.lastTouchTime = performance.now();
           for (const t of e.changedTouches) {
             if (this.joystick.active && t.identifier === this.joystick.id) {
               this.joystick.active = false;
@@ -7958,6 +8028,7 @@
         parryBtn.addEventListener('touchend', () => parryBtn.classList.remove('pressed'));
         parryBtn.addEventListener('mousedown', (e) => {
           e.stopPropagation();
+          if (performance.now() - this.lastTouchTime < 700) return;
           this.bgm.ensureStarted();
           if (this.state === 'playing') this.triggerPlayerParry(false);
         });
@@ -8729,6 +8800,7 @@
           f.dashCooldown = 0;
           f.dashVx = 0;
           f.dashVy = 0;
+          f.lastMoveAngle = null;
           f.outOfZoneTimer = 0;
           f.callText = '';
           f.callColor = r.color;
@@ -8737,6 +8809,7 @@
           f.wideParryTimer = 0;
           f.barrierTimer = 0;
           f.zeroCdTimer = 0;
+          f.zeroCdUses = 0;
           f.targetX = f.x;
           f.targetY = f.y;
           this.fighters.push(f);
@@ -9190,11 +9263,7 @@
         bar.classList.toggle('enraged', !!boss.enraged);
       }
 
-      triggerPlayerDash() {
-        if (this.orientationPaused || this.countdownRemaining > 0 || this.wipeout.active) return;
-        if (!this.isDashEnabled() || !this.player || !this.player.alive) return;
-        if ((this.player.dashCooldown || 0) > 0) return;
-
+      getPlayerMoveInput() {
         let dx = 0, dy = 0;
         if (this.keys[keybinds.get('moveUp')] || this.keys['ArrowUp']) dy -= 1;
         if (this.keys[keybinds.get('moveDown')] || this.keys['ArrowDown']) dy += 1;
@@ -9204,15 +9273,36 @@
           dx += this.joystick.dx;
           dy += this.joystick.dy;
         }
+        return { dx, dy, len: Math.hypot(dx, dy) };
+      }
+
+      triggerPlayerDash() {
+        if (this.orientationPaused || this.countdownRemaining > 0 || this.wipeout.active) return;
+        if (!this.isDashEnabled() || !this.player || !this.player.alive) return;
+        if ((this.player.dashCooldown || 0) > 0) return;
+
+        // 入れている移動方向（WASD / 矢印キー / 左ドラッグ）を最優先で回避方向にする
+        // ニュートラル時はマウス位置に吸われず、現在の移動方向 → 直前の移動方向へ回避する
+        const { dx, dy, len } = this.getPlayerMoveInput();
         const aim = this.getPlayerAimDir();
-        const len = Math.hypot(dx, dy);
-        const dirAngle = len > 0.08 ? Math.atan2(dy, dx) : aim;
+        let dirAngle;
+        if (len > 0.02) {
+          dirAngle = Math.atan2(dy, dx);
+          this.player.lastMoveAngle = dirAngle;
+        } else if (Math.hypot(this.player.vx || 0, this.player.vy || 0) > 15) {
+          dirAngle = Math.atan2(this.player.vy, this.player.vx);
+          this.player.lastMoveAngle = dirAngle;
+        } else if (typeof this.player.lastMoveAngle === 'number') {
+          dirAngle = this.player.lastMoveAngle;
+        } else {
+          dirAngle = aim;
+        }
         this.executeFighterDash(this.player, dirAngle);
 
         if (this.versusRole === 'client' && this.versusMgr) {
           this.versusMgr.pushClientInput(
             Math.cos(dirAngle), Math.sin(dirAngle), aim, false,
-            { x: this.player.x, y: this.player.y, vx: this.player.vx, vy: this.player.vy, dash: true }
+            { x: this.player.x, y: this.player.y, vx: this.player.vx, vy: this.player.vy, dash: true, dashAngle: dirAngle }
           );
         }
       }
@@ -9224,15 +9314,16 @@
         // 一瞬の無敵時間でボムを貫通（すり抜け）し、さらにボムが0.5秒間ターゲットを見失う
         let isJustDodge = false;
         const dodgedBombs = [];
-        const justDodgeBase = Math.max(92, this.getFighterParryRadius(f) * 1.05);
+        const justDodgeBase = Math.max(115, this.getFighterParryRadius(f) * 1.28);
         for (const b of this.getActiveBombs()) {
           if (!this.canBombDamageFighter(b, f) && b.targetId !== f.id) continue;
           if (b.isPass && this.isTeamBattle() && b.passTeam === f.team) continue;
           const d = Math.hypot(b.x - f.x, b.y - f.y);
+          const speedBonus = Math.min(45, (b.speed || 0) * 0.045);
           const isPendingThis =
             (f.isPlayer && this.localPendingKo && this.localPendingKo.bomb === b) ||
             (this.versusPendingKo && this.versusPendingKo.fighterId === f.id && this.versusPendingKo.bomb === b);
-          if (isPendingThis || d <= justDodgeBase + b.radius) {
+          if (isPendingThis || d <= justDodgeBase + b.radius + speedBonus) {
             isJustDodge = true;
             dodgedBombs.push(b);
             if (f.isPlayer && this.localPendingKo && this.localPendingKo.bomb === b) {
@@ -9256,7 +9347,7 @@
         f.dashVy = Math.sin(dirAngle) * dashSpeed;
 
         if (isJustDodge) {
-          f.dodgeInvulnTimer = 0.28; // 一瞬の無敵時間（この間ボムが自分を貫通する）
+          f.dodgeInvulnTimer = 0.38; // 無敵時間（少し長めの猶予・この間ボムが自分を貫通する）
           this.sfx.playBlinkWarp();
           this.sfx.playParry(240, true);
           this.shakePower = Math.max(this.shakePower, 10);
@@ -10475,7 +10566,8 @@
             item: f.heldItem || '',
             wp: Math.round((f.wideParryTimer || 0) * 10) / 10,
             br: Math.round((f.barrierTimer || 0) * 10) / 10,
-            zc: Math.round((f.zeroCdTimer || 0) * 10) / 10
+            zc: Math.round((f.zeroCdTimer || 0) * 10) / 10,
+            zcu: f.zeroCdUses || 0
           })),
           eventSeq: this.versusEventSeq,
           events: this.versusEventQueue.length ? this.versusEventQueue : null
@@ -10599,6 +10691,7 @@
           f.wideParryTimer = Number(sf.wp || 0);
           f.barrierTimer = Number(sf.br || 0);
           f.zeroCdTimer = Number(sf.zc || 0);
+          f.zeroCdUses = f.zeroCdTimer > 0 ? Number(sf.zcu || 0) : 0;
         });
 
         // チーム共有残機＆蘇生ゾーン同期
@@ -11108,6 +11201,24 @@
         } else if (ev.type === 'potato_boom') {
           this.sfx.playExplosion();
           this.addFloatingText(ev.x, ev.y - 42, '💣 TIME UP!!', '#ff2a55', 26);
+        } else if (ev.type === 'zero_cd_end') {
+          const actor = this.fighters.find(f => f.id === ev.actorId);
+          if (actor) {
+            actor.zeroCdTimer = 0;
+            actor.zeroCdUses = 0;
+          }
+          const alreadyLocal = !!(actor && actor.isPlayer && (performance.now() - (actor._zeroCdEndedAt || 0)) < 600);
+          if (!alreadyLocal) {
+            if (ev.actorId === myId) {
+              triggerVibrate([70, 40, 110]);
+              this.sfx.playWhiff();
+              this.shakePower = Math.max(this.shakePower, 10);
+              this.flashAlpha = Math.max(this.flashAlpha, 0.16);
+              this.flashColor = '#ff4d6d';
+              this.addFloatingText(ev.x, ev.y - 38, 'ZERO CD 強制終了!! (20/20)', '#ff4d6d', 17);
+            }
+            this.shockwaves.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 110, alpha: 0.85, color: '#ff4d6d' });
+          }
         } else if (ev.type === 'just_dodge') {
           if (ev.actorId !== myId) {
             this.sfx.playBlinkWarp();
@@ -11434,6 +11545,7 @@
         this.player.wideParryTimer = 0;
         this.player.barrierTimer = 0;
         this.player.zeroCdTimer = 0;
+        this.player.zeroCdUses = 0;
         this.fighters = [this.player];
         this.tutorial.zeroCdTested = false;
 
@@ -11641,6 +11753,7 @@
           this.player.wideParryTimer = 0;
           this.player.barrierTimer = 0;
           this.player.zeroCdTimer = 0;
+          this.player.zeroCdUses = 0;
           this.tutorial.itemPicked = false;
         }
         if (this.items.length === 0) {
@@ -11744,12 +11857,14 @@
           maxLives: 1,
           invulnTimer: 0,
           dodgeInvulnTimer: 0,
+          lastMoveAngle: null,
           cooldown: 0,
           parryFlash: 0,
           heldItem: null,
           wideParryTimer: 0,
           barrierTimer: 0,
           zeroCdTimer: 0,
+          zeroCdUses: 0,
           skill,
           aiStrafeAngle: Math.random() * Math.PI * 2,
           aiStrafeTimer: 0.5 + Math.random(),
@@ -11923,6 +12038,8 @@
             hitBomb.localParryGuardHitCount = curHitCount;
           } else {
             if (this.player.zeroCdTimer > 0) {
+              this.consumeZeroCdUse(this.player, true);
+            } else if (this.hasMutator('zero_cd')) {
               this.player.cooldown = 0;
               this.addFloatingText(this.player.x, this.player.y - 36, 'ZERO CD!', '#4ade80', 14);
             } else {
@@ -12021,8 +12138,12 @@
           const reqPass = !!isPass || !!(remoteInp && remoteInp.parryIsPass);
           this.executeParry(fighter, isJust, chosenBomb, reqPass);
         } else {
-          // ZERO CD 効果中（またはミューテーター）は空振りペナルティなし！
-          if (fighter.zeroCdTimer > 0 || this.hasMutator('zero_cd')) {
+          // ZERO CD 効果中（アイテムは20回発動で強制終了＋バイブ、ミューテーターは無制限）
+          if (fighter.zeroCdTimer > 0) {
+            this.consumeZeroCdUse(fighter, false);
+            return;
+          }
+          if (this.hasMutator('zero_cd')) {
             fighter.cooldown = 0;
             if (fighter.isPlayer) {
               this.addFloatingText(fighter.x, fighter.y - 36, 'ZERO CD!', '#4ade80', 14);
@@ -12039,6 +12160,39 @@
             this.emitVersusEvent({ type: 'whiff', actorId: fighter.id, x: fighter.x, y: fighter.y });
           }
         }
+      }
+
+      consumeZeroCdUse(fighter, isClientPredict = false) {
+        if (!fighter || !(fighter.zeroCdTimer > 0)) return false;
+        const maxUses = 20;
+        fighter.zeroCdUses = (fighter.zeroCdUses || 0) + 1;
+        fighter.cooldown = 0;
+        const remaining = Math.max(0, maxUses - fighter.zeroCdUses);
+        if (fighter.zeroCdUses >= maxUses) {
+          fighter.zeroCdTimer = 0;
+          fighter.zeroCdUses = 0;
+          fighter._zeroCdEndedAt = performance.now();
+          if (fighter.isPlayer) {
+            triggerVibrate([70, 40, 110]);
+            this.sfx.playWhiff();
+            this.shakePower = Math.max(this.shakePower, 10);
+            this.flashAlpha = Math.max(this.flashAlpha, 0.16);
+            this.flashColor = '#ff4d6d';
+            this.shockwaves.push({ x: fighter.x, y: fighter.y, radius: 14, maxRadius: 115, alpha: 0.9, color: '#ff4d6d' });
+            this.addFloatingText(fighter.x, fighter.y - 38, 'ZERO CD 強制終了!! (20/20)', '#ff4d6d', 17);
+          } else {
+            this.shockwaves.push({ x: fighter.x, y: fighter.y, radius: 12, maxRadius: 95, alpha: 0.75, color: '#ff4d6d' });
+          }
+          if (!isClientPredict && this.mode === 'versus' && this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'zero_cd_end', actorId: fighter.id, x: fighter.x, y: fighter.y });
+            this.broadcastVersusState(true);
+          }
+          return true;
+        }
+        if (fighter.isPlayer) {
+          this.addFloatingText(fighter.x, fighter.y - 36, `ZERO CD! (残${remaining})`, '#4ade80', 14);
+        }
+        return false;
       }
 
       executeParry(fighter, isJust, targetBomb = null, isPassRequest = false) {
@@ -13144,6 +13298,7 @@
               const moveSpeed = (this.player.isReviving ? 195 : 350) * this.getFighterBoostMult(this.player);
               const isIce = this.mode === 'versus' && this.stageGimmicks && this.stageGimmicks.isIce;
               if (len > 0.05) {
+                this.player.lastMoveAngle = Math.atan2(my, mx);
                 const norm = Math.min(1, len);
                 mx = (mx / len) * norm;
                 my = (my / len) * norm;
@@ -13217,7 +13372,7 @@
           for (const f of this.fighters) {
             if (f.wideParryTimer > 0) f.wideParryTimer = Math.max(0, f.wideParryTimer - dt);
             if (f.barrierTimer > 0) f.barrierTimer = Math.max(0, f.barrierTimer - dt);
-            if (f.zeroCdTimer > 0) f.zeroCdTimer = Math.max(0, f.zeroCdTimer - dt);
+            if (f.zeroCdTimer > 0) { f.zeroCdTimer = Math.max(0, f.zeroCdTimer - dt); if (f.zeroCdTimer <= 0) f.zeroCdUses = 0; }
             if (f.invulnTimer > 0) f.invulnTimer = Math.max(0, f.invulnTimer - dt);
           if (f.dodgeInvulnTimer > 0) f.dodgeInvulnTimer = Math.max(0, f.dodgeInvulnTimer - dt);
             if (f.callTimer > 0) f.callTimer = Math.max(0, f.callTimer - dt);
@@ -13330,6 +13485,7 @@
             const moveSpeed = (this.player.isReviving ? 195 : 350) * this.getFighterBoostMult(this.player);
             const isIce = this.mode === 'versus' && this.stageGimmicks && this.stageGimmicks.isIce;
             if (len > 0.05) {
+              this.player.lastMoveAngle = Math.atan2(my, mx);
               const norm = Math.min(1, len);
               const tvx = (mx / len) * moveSpeed * norm;
               const tvy = (my / len) * moveSpeed * norm;
@@ -13386,7 +13542,7 @@
           if (f.parryFlash > 0) f.parryFlash = Math.max(0, f.parryFlash - dt);
           if (f.wideParryTimer > 0) f.wideParryTimer = Math.max(0, f.wideParryTimer - dt);
           if (f.barrierTimer > 0) f.barrierTimer = Math.max(0, f.barrierTimer - dt);
-          if (f.zeroCdTimer > 0) f.zeroCdTimer = Math.max(0, f.zeroCdTimer - dt);
+          if (f.zeroCdTimer > 0) { f.zeroCdTimer = Math.max(0, f.zeroCdTimer - dt); if (f.zeroCdTimer <= 0) f.zeroCdUses = 0; }
           if (f.invulnTimer > 0) f.invulnTimer = Math.max(0, f.invulnTimer - dt);
           if (f.dodgeInvulnTimer > 0) f.dodgeInvulnTimer = Math.max(0, f.dodgeInvulnTimer - dt);
           if (f.callTimer > 0) f.callTimer = Math.max(0, f.callTimer - dt);
@@ -13468,9 +13624,11 @@
                 const dHandled = this.versusClientDashHandled[f.id] || 0;
                 if (dSeq > dHandled && this.isDashEnabled()) {
                   this.versusClientDashHandled[f.id] = dSeq;
-                  const dAng = (Math.hypot(Number(inp.mx || 0), Number(inp.my || 0)) > 0.08)
-                    ? Math.atan2(Number(inp.my || 0), Number(inp.mx || 0))
-                    : Number(inp.aim || 0);
+                  const dAng = (typeof inp.dashAngle === 'number' && Number.isFinite(inp.dashAngle))
+                    ? inp.dashAngle
+                    : ((Math.hypot(Number(inp.mx || 0), Number(inp.my || 0)) > 0.02)
+                      ? Math.atan2(Number(inp.my || 0), Number(inp.mx || 0))
+                      : Number(inp.aim || 0));
                   this.executeFighterDash(f, dAng);
                 }
                 const bsSeq = Number(inp.bossSkillSeq || 0);
@@ -13609,6 +13767,7 @@
                   this.spawnTutorialBomb(210);
                 } else if (it.type === 'zero_cd') {
                   this.player.zeroCdTimer = 8.0;
+                  this.player.zeroCdUses = 0;
                   this.addFloatingText(this.player.x, this.player.y - 36, 'ZERO CD ON! 連打OK！', '#4ade80', 20);
                   this.spawnTutorialBomb(195);
                 } else if (it.type === 'target_swap') {
@@ -14030,6 +14189,7 @@
           this.triggerItemCutin('barrier', fighter.name, fighter.color);
         } else if (def.id === 'zero_cd') {
           fighter.zeroCdTimer = 8.0;
+          fighter.zeroCdUses = 0;
           fighter.cooldown = 0;
           this.shockwaves.push({ x: fighter.x, y: fighter.y, radius: 16, maxRadius: 185, alpha: 1, color: '#4ade80' });
           this.spawnParticles(fighter.x, fighter.y, 26, '#4ade80', 360);
@@ -15906,7 +16066,7 @@
           }
         };
 
-        const skinRot = f.isPlayer ? this.getPlayerAimDir() : (f.aim || 0);
+        const skinRot = (f.dashTimer > 0 && Math.hypot(f.dashVx || 0, f.dashVy || 0) > 10) ? Math.atan2(f.dashVy, f.dashVx) : (f.isPlayer ? this.getPlayerAimDir() : (f.aim || 0));
         if (f.isPlayer) {
           ctx.save();
           ctx.shadowColor = f.color;
@@ -16142,7 +16302,7 @@
         }
         if (f.wideParryTimer > 0) statusTags.push({ text: `WIDE ${Math.ceil(f.wideParryTimer)}s`, color: '#ffea00' });
         if (f.barrierTimer > 0) statusTags.push({ text: `🛡 ${Math.ceil(f.barrierTimer)}s`, color: '#22d3ee' });
-        if (f.zeroCdTimer > 0) statusTags.push({ text: `∞CD ${Math.ceil(f.zeroCdTimer)}s`, color: '#4ade80' });
+        if (f.zeroCdTimer > 0) statusTags.push({ text: `∞CD ${Math.ceil(f.zeroCdTimer)}s (${Math.max(0, 20 - (f.zeroCdUses || 0))}回)`, color: '#4ade80' });
         if (f.lastManAwaken) statusTags.push({ text: '⚡ AWAKEN', color: '#ffea00' });
         if (f.isReviving) statusTags.push({ text: '⚠ REVIVING', color: '#ff2a55' });
         if (f.isPlayer && f.isBoss) {
@@ -18441,7 +18601,38 @@
           versus.sendLobbyChat(btn.dataset.chat || btn.textContent);
         });
       });
-      versus.onLobbyChatUpdate = (list, playSound) => {
+      const lobbyDanmakuLayer = document.getElementById('lobbyDanmakuLayer');
+      let lobbyDanmakuLane = 0;
+      function spawnLobbyDanmaku(msg) {
+        if (!lobbyDanmakuLayer || !msg) return;
+        if (!versusLobbyOverlay || !versusLobbyOverlay.classList.contains('active')) return;
+        const el = document.createElement('div');
+        el.className = 'lobby-danmaku-item';
+        const lanes = 7;
+        const lane = lobbyDanmakuLane % lanes;
+        lobbyDanmakuLane++;
+        const topPct = 10 + lane * 11.5 + (Math.random() * 2.5 - 1.25);
+        const fontSize = Math.round(20 + Math.random() * 8);
+        const durSec = (4.6 + Math.random() * 1.6).toFixed(2);
+        el.style.top = `${topPct}%`;
+        el.style.fontSize = `${fontSize}px`;
+        el.style.animationDuration = `${durSec}s`;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'lobby-danmaku-name';
+        nameSpan.textContent = String(msg.name || 'PLAYER');
+        const textSpan = document.createElement('span');
+        textSpan.textContent = String(msg.text || '');
+        el.appendChild(nameSpan);
+        el.appendChild(textSpan);
+
+        lobbyDanmakuLayer.appendChild(el);
+        const removeEl = () => { if (el.parentNode) el.parentNode.removeChild(el); };
+        el.addEventListener('animationend', removeEl, { once: true });
+        setTimeout(removeEl, Math.ceil(Number(durSec) * 1000) + 500);
+      }
+
+      versus.onLobbyChatUpdate = (list, playSound, newMsgs = []) => {
         if (!lobbyChatLog) return;
         if (!list || list.length === 0) {
           lobbyChatLog.innerHTML = '<div style="color: var(--text-sub); font-size: 10.5px;">定型文ボタンで挨拶しよう！</div>';
@@ -18451,6 +18642,9 @@
           `<div class="lobby-chat-line"><span class="lobby-chat-name">${escHtml(m.name)}:</span>${escHtml(m.text)}</div>`
         ).join('');
         lobbyChatLog.scrollTop = lobbyChatLog.scrollHeight;
+        if (Array.isArray(newMsgs) && newMsgs.length > 0) {
+          newMsgs.forEach((m) => spawnLobbyDanmaku(m));
+        }
         if (playSound) sfx.playTargetSwitch();
       };
 
