@@ -3064,7 +3064,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.14</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.15</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -3390,7 +3390,10 @@
       <div class="vs-section" id="lobbyRuleSummaryBox">
         <div class="vs-section-label font-cyber" style="margin-bottom: 6px;">
           <span>📋 CURRENT RULES</span>
-          <button type="button" class="icon-btn active-accent font-cyber" id="btnOpenRulesModal" style="display:none; padding: 5px 11px; font-size: 11px;">⚙ ルール設定</button>
+          <div style="display:inline-flex; gap:6px; align-items:center;">
+            <button type="button" class="icon-btn font-cyber" id="btnTogglePublicQuick" style="display:none; padding: 5px 10px; font-size: 11px;">🔒 非公開</button>
+            <button type="button" class="icon-btn active-accent font-cyber" id="btnOpenRulesModal" style="display:none; padding: 5px 11px; font-size: 11px;">⚙ ルール設定</button>
+          </div>
         </div>
         <div class="vs-rule-badges" id="lobbyRuleBadges"></div>
         <div id="lobbyQuickPresetWrap" style="display:none; margin-top: 8px; padding-top: 7px; border-top: 1px dashed rgba(255,255,255,0.14);">
@@ -4087,7 +4090,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.14';
+    const APP_VERSION = 'v5.2.15';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -4764,7 +4767,7 @@
           code = this.generateRoomCode();
         }
         const roomRef = this.net.db.ref(`rooms/${code}`);
-        const now = Date.now();
+        const now = this.net.getServerTime();
 
         const meta = {
           hostId: this.myId,
@@ -4834,6 +4837,7 @@
           this.players = { [this.myId]: playerObj };
           this.updateBrowserRoomParam(code);
           this.attachRoomListeners(code);
+          this.syncPublicRoomIndex();
           return { ok: true, roomId: code };
         } catch (err) {
           console.error('createRoom failed:', err);
@@ -4921,6 +4925,7 @@
         myInputRef.onDisconnect().remove();
         if (this.isHost) {
           roomRef.child('meta/status').onDisconnect().set('closed');
+          this.net.db.ref(`rooms/_public/${code}`).onDisconnect().remove();
         }
 
         const metaRef = roomRef.child('meta');
@@ -4941,9 +4946,14 @@
           this.isHost = val.hostId === this.myId;
           if (!wasHost && this.isHost) {
             roomRef.child('meta/status').onDisconnect().set('closed');
+            this.net.db.ref(`rooms/_public/${code}`).onDisconnect().remove();
             showToast('👑 ホスト権限を引き継ぎました！');
           } else if (wasHost && !this.isHost) {
             roomRef.child('meta/status').onDisconnect().cancel();
+            this.net.db.ref(`rooms/_public/${code}`).onDisconnect().cancel();
+          }
+          if (this.isHost) {
+            this.syncPublicRoomIndex();
           }
 
           if (typeof this.onLobbyUpdate === 'function') {
@@ -4980,8 +4990,12 @@
               this.isHost = true;
               roomRef.child('meta/hostId').set(this.myId).catch(() => {});
               roomRef.child('meta/status').onDisconnect().set('closed');
+              this.net.db.ref(`rooms/_public/${code}`).onDisconnect().remove();
               showToast('あなたが新しいホストになりました');
             }
+          }
+          if (this.isHost) {
+            this.syncPublicRoomIndex();
           }
           if (typeof this.onLobbyUpdate === 'function') {
             this.onLobbyUpdate(this.meta, this.players);
@@ -5124,6 +5138,7 @@
         const roomRef = this.net.db.ref(`rooms/${this.roomId}`);
         try {
           roomRef.child('meta/status').onDisconnect().cancel();
+          this.net.db.ref(`rooms/_public/${this.roomId}`).onDisconnect().cancel();
           await roomRef.child('meta/hostId').set(targetId);
           showToast(`👑 ${this.players[targetId].name || 'PLAYER'} にホストを委譲しました`);
         } catch (err) {
@@ -5145,40 +5160,111 @@
         this.net.db.ref(`rooms/${this.roomId}/lobbyChat`).set(nextList).catch(() => {});
       }
 
+      syncPublicRoomIndex() {
+        if (!this.isHost || !this.roomId || !this.net.db || !this.meta) return;
+        const pubRef = this.net.db.ref(`rooms/_public/${this.roomId}`);
+        const m = this.meta;
+        const pMap = this.players || {};
+        const pList = Object.values(pMap).filter(Boolean);
+        const maxP = Math.max(2, Math.min(10, Number(m.maxPlayers || 4)));
+        if (m.status === 'lobby' && m.isPublic && pList.length > 0 && pList.length < maxP) {
+          const hostObj = pMap[m.hostId] || pList[0];
+          const entry = {
+            code: this.roomId,
+            hostId: m.hostId || this.myId,
+            hostName: (hostObj && hostObj.name) || this.getPlayerName(),
+            playerCount: pList.length,
+            maxPlayers: maxP,
+            arenaStage: m.arenaStage || 'standard',
+            modeLabel: m.infectionMode ? '感染モード' : (m.bossRaid ? 'ボス戦' : (m.teamMode ? 'チーム戦' : '個人戦')),
+            createdAt: Number(m.createdAt || this.net.getServerTime()),
+            updatedAt: this.net.getServerTime()
+          };
+          pubRef.set(entry).catch(() => {});
+        } else {
+          pubRef.remove().catch(() => {});
+        }
+      }
+
       async fetchPublicRooms() {
         if (!this.net.isOnline || !this.net.db) return [];
+        const now = this.net.getServerTime();
+        const resultMap = new Map();
+
+        // 1. 軽量な公開インデックス rooms/_public から取得（rooms/$roomId ルールだけで動作）
         try {
-          const snap = await this.net.db.ref('rooms').once('value');
-          const all = snap.val() || {};
-          const now = Date.now();
-          const result = [];
-          for (const [code, r] of Object.entries(all)) {
-            if (!r || !r.meta) continue;
-            const m = r.meta;
-            if (m.status !== 'lobby' || !m.isPublic) continue;
-            if (m.createdAt && (now - Number(m.createdAt)) > 1000 * 60 * 180) continue;
-            const pMap = r.players || {};
-            const pList = Object.values(pMap);
-            if (pList.length === 0) continue;
-            const maxP = Math.max(2, Math.min(10, Number(m.maxPlayers || 4)));
-            if (pList.length >= maxP) continue;
-            const hostObj = pMap[m.hostId] || pList[0];
-            result.push({
-              code,
-              hostName: (hostObj && hostObj.name) || 'HOST',
-              playerCount: pList.length,
-              maxPlayers: maxP,
-              arenaStage: m.arenaStage || 'standard',
-              modeLabel: m.infectionMode ? '感染モード' : (m.bossRaid ? 'ボス戦' : (m.teamMode ? 'チーム戦' : '個人戦')),
-              createdAt: Number(m.createdAt || 0)
-            });
-          }
-          result.sort((a, b) => b.createdAt - a.createdAt);
-          return result;
+          const pubSnap = await this.net.db.ref('rooms/_public').once('value');
+          const pubAll = pubSnap.val() || {};
+          const entries = Object.entries(pubAll);
+          await Promise.all(entries.map(async ([code, info]) => {
+            if (!info || typeof info !== 'object') return;
+            const refTime = Number(info.updatedAt || info.createdAt || 0);
+            if (refTime && (now - refTime) > 1000 * 60 * 180) {
+              this.net.db.ref(`rooms/_public/${code}`).remove().catch(() => {});
+              return;
+            }
+            try {
+              const [metaSnap, playersSnap] = await Promise.all([
+                this.net.db.ref(`rooms/${code}/meta`).once('value'),
+                this.net.db.ref(`rooms/${code}/players`).once('value')
+              ]);
+              const m = metaSnap.val();
+              const pMap = playersSnap.val() || {};
+              const pList = Object.values(pMap).filter(Boolean);
+              const maxP = Math.max(2, Math.min(10, Number((m && m.maxPlayers) || info.maxPlayers || 4)));
+              if (!m || m.status !== 'lobby' || !m.isPublic || pList.length === 0) {
+                this.net.db.ref(`rooms/_public/${code}`).remove().catch(() => {});
+                return;
+              }
+              if (pList.length >= maxP) return;
+              const hostObj = pMap[m.hostId] || pList[0];
+              resultMap.set(code, {
+                code,
+                hostName: (hostObj && hostObj.name) || info.hostName || 'HOST',
+                playerCount: pList.length,
+                maxPlayers: maxP,
+                arenaStage: m.arenaStage || 'standard',
+                modeLabel: m.infectionMode ? '感染モード' : (m.bossRaid ? 'ボス戦' : (m.teamMode ? 'チーム戦' : '個人戦')),
+                createdAt: Number(m.createdAt || info.createdAt || 0)
+              });
+            } catch {}
+          }));
         } catch (err) {
-          console.warn('fetchPublicRooms failed:', err);
-          return [];
+          console.warn('fetchPublicRooms(_public) skipped:', err);
         }
+
+        // 2. フォールバック：rooms 親ノード読み取りが可能な環境では旧形式の部屋も拾う
+        if (resultMap.size === 0) {
+          try {
+            const snap = await this.net.db.ref('rooms').once('value');
+            const all = snap.val() || {};
+            for (const [code, r] of Object.entries(all)) {
+              if (code === '_public' || !r || !r.meta) continue;
+              const m = r.meta;
+              if (m.status !== 'lobby' || !m.isPublic) continue;
+              if (m.createdAt && (now - Number(m.createdAt)) > 1000 * 60 * 180) continue;
+              const pMap = r.players || {};
+              const pList = Object.values(pMap).filter(Boolean);
+              if (pList.length === 0) continue;
+              const maxP = Math.max(2, Math.min(10, Number(m.maxPlayers || 4)));
+              if (pList.length >= maxP) continue;
+              const hostObj = pMap[m.hostId] || pList[0];
+              resultMap.set(code, {
+                code,
+                hostName: (hostObj && hostObj.name) || 'HOST',
+                playerCount: pList.length,
+                maxPlayers: maxP,
+                arenaStage: m.arenaStage || 'standard',
+                modeLabel: m.infectionMode ? '感染モード' : (m.bossRaid ? 'ボス戦' : (m.teamMode ? 'チーム戦' : '個人戦')),
+                createdAt: Number(m.createdAt || 0)
+              });
+            }
+          } catch {}
+        }
+
+        const result = Array.from(resultMap.values());
+        result.sort((a, b) => b.createdAt - a.createdAt);
+        return result;
       }
 
       async quickMatch(playerName) {
@@ -5674,6 +5760,7 @@
           const resetReady = {};
           Object.keys(this.players || {}).forEach(pid => { resetReady[`players/${pid}/ready`] = false; });
           if (Object.keys(resetReady).length > 0) await roomRef.update(resetReady);
+          await this.net.db.ref(`rooms/_public/${this.roomId}`).remove().catch(() => {});
           await roomRef.child('meta').update(startPatch);
           return { ok: true };
         } catch (err) {
@@ -5881,6 +5968,8 @@
             roomRef.child(`inputs/${this.myId}`).onDisconnect().cancel();
             if (wasHost) {
               roomRef.child('meta/status').onDisconnect().cancel();
+              this.net.db.ref(`rooms/_public/${code}`).onDisconnect().cancel();
+              this.net.db.ref(`rooms/_public/${code}`).remove().catch(() => {});
               await roomRef.child('meta/status').set('closed');
               setTimeout(() => roomRef.remove().catch(() => {}), 800);
             } else {
@@ -18560,6 +18649,7 @@
 
       const lobbyIsPublic = document.getElementById('lobbyIsPublic');
       const lobbyIsPublicLabel = document.getElementById('lobbyIsPublicLabel');
+      const btnTogglePublicQuick = document.getElementById('btnTogglePublicQuick');
       const lobbyBotDifficulty = document.getElementById('lobbyBotDifficulty');
       const lobbySpectatorOnly = document.getElementById('lobbySpectatorOnly');
       const lobbySpectatorOnlyLabel = document.getElementById('lobbySpectatorOnlyLabel');
@@ -18761,6 +18851,11 @@
         }
 
         if (versus.isHost) {
+          if (btnTogglePublicQuick) {
+            btnTogglePublicQuick.style.display = 'inline-flex';
+            btnTogglePublicQuick.textContent = isPublicOn ? '🌐 公開中' : '🔒 非公開';
+            btnTogglePublicQuick.classList.toggle('active-accent', isPublicOn);
+          }
           if (btnOpenRulesModal) btnOpenRulesModal.style.display = 'inline-flex';
           if (lobbyQuickPresetWrap) lobbyQuickPresetWrap.style.display = 'block';
           btnStartVersusMatch.style.display = 'inline-flex';
@@ -18834,6 +18929,7 @@
             }
           });
         } else {
+          if (btnTogglePublicQuick) btnTogglePublicQuick.style.display = 'none';
           if (btnOpenRulesModal) btnOpenRulesModal.style.display = 'none';
           if (lobbyQuickPresetWrap) lobbyQuickPresetWrap.style.display = 'none';
           if (versusRulesOverlay) versusRulesOverlay.classList.remove('active');
@@ -19475,7 +19571,16 @@
         });
       });
 
-      if (lobbyIsPublic) lobbyIsPublic.addEventListener('change', () => versus.updateHostSettings({ isPublic: lobbyIsPublic.checked }));
+      if (lobbyIsPublic) lobbyIsPublic.addEventListener('change', () => {
+        versus.updateHostSettings({ isPublic: lobbyIsPublic.checked });
+        showToast(lobbyIsPublic.checked ? '🌐 公開ルーム一覧に掲載しました！' : '🔒 非公開ルームに切り替えました');
+      });
+      if (btnTogglePublicQuick) btnTogglePublicQuick.addEventListener('click', () => {
+        if (!versus.isHost || !versus.meta) return;
+        const nextPub = !versus.meta.isPublic;
+        versus.updateHostSettings({ isPublic: nextPub });
+        showToast(nextPub ? '🌐 公開ルーム一覧に掲載しました！' : '🔒 非公開ルームに切り替えました');
+      });
       if (lobbyBotDifficulty) lobbyBotDifficulty.addEventListener('change', () => versus.updateHostSettings({ botDifficulty: lobbyBotDifficulty.value }));
       if (lobbySpectatorOnly) lobbySpectatorOnly.addEventListener('change', () => versus.setMySpectatorOnly(lobbySpectatorOnly.checked));
       if (btnToggleReady) {
