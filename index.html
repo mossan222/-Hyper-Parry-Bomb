@@ -2129,9 +2129,18 @@
       transform: scale(0.92);
     }
     #dashTouchBtn.cooldown {
-      opacity: 0.5;
+      opacity: 0.72;
+      background: radial-gradient(circle at 30% 30%, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.9));
       border-color: #64748b;
       box-shadow: none;
+    }
+    #dashTouchBtn.cooldown #dashTouchSub,
+    #passTouchBtn.cooldown #passTouchSub {
+      color: #ffea00;
+      font-size: 12px !important;
+      font-weight: 900;
+      opacity: 1 !important;
+      margin-top: 1px;
     }
     #passTouchBtn.boss-skill {
       background: radial-gradient(circle at 30% 30%, rgba(232, 121, 249, 0.48), rgba(168, 85, 247, 0.25));
@@ -2139,9 +2148,31 @@
       box-shadow: 0 0 18px rgba(232, 121, 249, 0.48);
     }
     #passTouchBtn.cooldown {
-      opacity: 0.5;
+      opacity: 0.72;
+      background: radial-gradient(circle at 30% 30%, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.9));
       border-color: #64748b;
       box-shadow: none;
+    }
+    /* PC画面でも回避(DASH)・スキル/パス(PASS/SKILL)ボタンとクールタイムを表示 */
+    #touchControls.pc-hud-mode #touchHint,
+    #touchControls.pc-hud-mode #parryTouchBtn {
+      display: none !important;
+    }
+    #touchControls.pc-hud-mode #dashTouchBtn {
+      right: 22px;
+      bottom: 24px;
+      width: 72px;
+      height: 72px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    #touchControls.pc-hud-mode #passTouchBtn {
+      right: 106px;
+      bottom: 24px;
+      width: 72px;
+      height: 72px;
+      font-size: 11.5px;
+      cursor: pointer;
     }
     .vs-sub-panel {
       display: none;
@@ -2904,7 +2935,7 @@
   <canvas id="gameCanvas"></canvas>
 
   <!-- 非表示BGMファイル選択インプット -->
-  <input type="file" id="bgmFileInput" accept="audio/*" style="display:none;" />
+  <input type="file" id="bgmFileInput" style="display:none;" />
 
   <!-- 右上常設コントロールバー -->
   <div id="topRightBar">
@@ -3064,7 +3095,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.15</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.16</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -4090,7 +4121,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.15';
+    const APP_VERSION = 'v5.2.16';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -6780,12 +6811,26 @@
         this.stopSynth();
         this.audio.pause();
 
-        this.attachBlobSource(file, file.name, 'indexeddb');
+        // スマホ等でMIMEタイプが空になるMP3等を確実に再生できるよう補正
+        let audioBlob = file;
+        if (!file.type && file.name) {
+          const ext = file.name.split('.').pop().toLowerCase();
+          const mimeMap = {
+            mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4',
+            ogg: 'audio/ogg', aac: 'audio/aac', flac: 'audio/flac',
+            webm: 'audio/webm', opus: 'audio/opus'
+          };
+          if (mimeMap[ext]) {
+            audioBlob = new Blob([file], { type: mimeMap[ext] });
+          }
+        }
+
+        this.attachBlobSource(audioBlob, file.name, 'indexeddb');
         this.started = true;
         this.setDucking(false);
 
         try {
-          await this.saveToIndexedDB(file, file.name);
+          await this.saveToIndexedDB(audioBlob, file.name);
         } catch (err) {
           console.warn('IndexedDB save failed (will play in current session):', err);
         }
@@ -8408,6 +8453,55 @@
           b.y = Math.max(m, Math.min(this.arenaH - m, b.y));
         }
         this.rebuildArenaCache();
+        if (this.state === 'playing') {
+          this.updateTouchControlsMode();
+        }
+      }
+
+      isCompactTouchUI() {
+        return !!(this.isTouchDevice || window.innerWidth <= 960 || window.innerHeight <= 540);
+      }
+
+      updateTouchControlsMode() {
+        const tc = document.getElementById('touchControls');
+        if (!tc) return;
+        const isTouch = this.isCompactTouchUI();
+        tc.classList.add('active');
+        tc.classList.toggle('pc-hud-mode', !isTouch);
+      }
+
+      updateActionButtonsUI() {
+        if (!this.player) return;
+        const isTouch = this.isCompactTouchUI();
+        const dBtn = document.getElementById('dashTouchBtn');
+        const dSub = document.getElementById('dashTouchSub');
+        if (dBtn) {
+          const dashCd = Math.max(0, this.player.dashCooldown || 0);
+          const isDashCd = dashCd > 0;
+          dBtn.classList.toggle('cooldown', isDashCd);
+          if (dSub) {
+            const nextTxt = isDashCd
+              ? `${dashCd.toFixed(1)}s`
+              : (isTouch ? '回避' : `[${keybinds.label('dash')}]`);
+            if (dSub.textContent !== nextTxt) dSub.textContent = nextTxt;
+          }
+        }
+        const pBtn = document.getElementById('passTouchBtn');
+        const pSub = document.getElementById('passTouchSub');
+        if (pBtn) {
+          const isBoss = !!this.player.isBoss;
+          const pCdVal = isBoss
+            ? Math.max(0, this.player.bossSkillCooldown || 0)
+            : Math.max(0, this.player.cooldown || 0);
+          const isPCd = pCdVal > 0;
+          pBtn.classList.toggle('cooldown', isPCd);
+          if (pSub) {
+            const nextTxt = isPCd
+              ? `${pCdVal.toFixed(1)}s`
+              : (isTouch ? (isBoss ? '減速' : '味方へ') : `[${keybinds.label('passSkill')}]`);
+            if (pSub.textContent !== nextTxt) pSub.textContent = nextTxt;
+          }
+        }
       }
 
       rebuildArenaCache() {
@@ -8505,15 +8599,12 @@
         this.goBannerTimer = 0;
         this.resetWipeout();
 
-        if (this.isTouchDevice || window.innerWidth <= 960 || window.innerHeight <= 540) {
-          document.getElementById('touchControls').classList.add('active');
-        } else {
-          document.getElementById('touchControls').classList.remove('active');
-        }
+        this.updateTouchControlsMode();
         const dBtnSolo = document.getElementById('dashTouchBtn');
         if (dBtnSolo) dBtnSolo.classList.add('active');
 
         this.setupRound();
+        this.updateActionButtonsUI();
         this.updateHUD();
       }
 
@@ -8732,7 +8823,7 @@
         this.bgm.setDucking(false);
         document.getElementById('hud').classList.remove('active');
         document.getElementById('hudLegend').classList.remove('active');
-        document.getElementById('touchControls').classList.remove('active');
+        document.getElementById('touchControls').classList.remove('active', 'pc-hud-mode');
         document.getElementById('tutorialBar').classList.remove('active');
         document.getElementById('spectateBanner').classList.remove('active');
         const tBar = document.getElementById('teamScoreBar');
@@ -8891,11 +8982,7 @@
         document.getElementById('quitBtn').style.display = 'inline-flex';
         document.getElementById('hudWaveLabel').textContent = 'ALIVE';
 
-        if (this.isTouchDevice || window.innerWidth <= 960 || window.innerHeight <= 540) {
-          document.getElementById('touchControls').classList.add('active');
-        } else {
-          document.getElementById('touchControls').classList.remove('active');
-        }
+        this.updateTouchControlsMode();
 
         // 参加者リスト構築（最大10人・残りBOT埋め）
         const maxPlayers = Math.max(2, Math.min(10, Number((meta && meta.maxPlayers) || 4)));
@@ -12239,7 +12326,7 @@
         this.bgm.setDucking(true);
         document.getElementById('hud').classList.remove('active');
         document.getElementById('hudLegend').classList.remove('active');
-        document.getElementById('touchControls').classList.remove('active');
+        document.getElementById('touchControls').classList.remove('active', 'pc-hud-mode');
         document.getElementById('spectateBanner').classList.remove('active');
         const tBar = document.getElementById('teamScoreBar');
         if (tBar) tBar.classList.remove('active');
@@ -12324,11 +12411,7 @@
         if (pBtn) pBtn.classList.toggle('active', course === 'team' || course === 'boss');
         const dBtn = document.getElementById('dashTouchBtn');
         if (dBtn) dBtn.classList.toggle('active', course === 'dash');
-        if (this.isTouchDevice || window.innerWidth <= 960 || window.innerHeight <= 540) {
-          document.getElementById('touchControls').classList.add('active');
-        } else {
-          document.getElementById('touchControls').classList.remove('active');
-        }
+        this.updateTouchControlsMode();
 
         this.setupTutorialStep(1);
       }
@@ -13941,7 +14024,7 @@
         this.state = 'gameover';
         document.getElementById('hud').classList.remove('active');
         document.getElementById('hudLegend').classList.remove('active');
-        document.getElementById('touchControls').classList.remove('active');
+        document.getElementById('touchControls').classList.remove('active', 'pc-hud-mode');
         document.getElementById('quitBtn').style.display = 'none';
         this.onGameOver({
           mode: this.mode,
@@ -14239,15 +14322,7 @@
             }
             // 自機は完全にローカル制御（引き戻し無しでソロと同じ0ms操作感）
             this.moveFighter(this.player, dt);
-            const dBtn = document.getElementById('dashTouchBtn');
-            if (dBtn) dBtn.classList.toggle('cooldown', (this.player.dashCooldown || 0) > 0);
-            const pBtn = document.getElementById('passTouchBtn');
-            if (pBtn) {
-              const pCd = this.player.isBoss
-                ? (this.player.bossSkillCooldown || 0) > 0
-                : (this.player.cooldown || 0) > 0;
-              pBtn.classList.toggle('cooldown', pCd);
-            }
+            this.updateActionButtonsUI();
 
             this.player._lastMx = mx;
             this.player._lastMy = my;
@@ -14426,15 +14501,7 @@
               this.player.vy *= fric;
             }
           }
-          const dBtn = document.getElementById('dashTouchBtn');
-          if (dBtn) dBtn.classList.toggle('cooldown', (this.player.dashCooldown || 0) > 0);
-          const pBtn = document.getElementById('passTouchBtn');
-          if (pBtn) {
-            const pCd = this.player.isBoss
-              ? (this.player.bossSkillCooldown || 0) > 0
-              : (this.player.cooldown || 0) > 0;
-            pBtn.classList.toggle('cooldown', pCd);
-          }
+          this.updateActionButtonsUI();
 
           const prevPx = this.player.x;
           const prevPy = this.player.y;
@@ -18180,11 +18247,22 @@
       hudBgmLoadBtn.addEventListener('click', openFilePicker);
       titleBgmLoadBtn.addEventListener('click', openFilePicker);
 
+      // iOS / スマホでは accept="audio/*" でMP3がグレーアウトするOS不具合があるため無指定にし、PCのみ拡張子フィルタを適用
+      const isMobilePicker = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || '') || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent || ''));
+      if (!isMobilePicker) {
+        bgmFileInput.setAttribute('accept', '.mp3,.wav,.m4a,.ogg,.aac,.flac,.webm,audio/*');
+      }
+
       bgmFileInput.addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
-        if (file) {
-          await bgm.loadLocalFile(file);
+        if (!file) return;
+        const isAudioType = file.type && file.type.startsWith('audio/');
+        const isAudioExt = /\.(mp3|wav|m4a|ogg|aac|flac|webm|opus|mp4)$/i.test(file.name || '');
+        if (!isAudioType && !isAudioExt) {
+          showToast('音声ファイル（MP3 / WAV / M4A 等）を選択してください');
+          return;
         }
+        await bgm.loadLocalFile(file);
       });
 
       const handleClearBgm = async (e) => {
