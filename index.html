@@ -3257,7 +3257,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.22</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.23</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -4319,7 +4319,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.22';
+    const APP_VERSION = 'v5.2.23';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -9028,7 +9028,14 @@
         delete payload.id;
         try {
           await this.net.db.ref(`rooms/_ghosts/${key}`).set(payload);
-        } catch {}
+          const idx = this.globalGhosts.findIndex(g => g.id === key);
+          const cached = Object.assign({ id: key }, payload);
+          if (idx >= 0) this.globalGhosts[idx] = cached;
+          else this.globalGhosts.push(cached);
+          if (typeof this.onUpdate === 'function') this.onUpdate();
+        } catch (err) {
+          console.warn('uploadOwnCloudGhost failed:', err);
+        }
       }
 
       async fetchGlobalGhosts(force = false) {
@@ -9272,9 +9279,8 @@
         if (!s || s.finalized) return false;
         s.finalized = true;
 
-        // 放置や即死（荒らし）を弾くフィルタ：生存12秒以上（オンライン共有は15秒以上）かつパリィ3回以上
-        const minAlive = isVersus ? 15 : 12;
-        if (s.aliveTime < minAlive || s.parryTotal < 3) return false;
+        // 放置や即死（荒らし）を弾くフィルタ：生存8秒以上かつパリィ3回以上
+        if (s.aliveTime < 8 || s.parryTotal < 3) return false;
 
         const totalTicks = Math.max(1, s.targetTicks + s.nonTargetTicks);
         const obs = {
@@ -9308,10 +9314,11 @@
         }
         this.save();
 
-        // オンライン共有条件：生存15秒以上かつパリィ3回以上
-        if (this.shareEnabled && s.aliveTime >= 15 && s.parryTotal >= 3) {
+        // オンライン共有（共有ONならFirebaseへ自動同期）
+        if (this.shareEnabled) {
           this.uploadOwnCloudGhost(cleanName);
         }
+        showToast(`👻 ゴーストAIが学習しました！（累計 ${lp.samples}試合）`);
         return true;
       }
     }
@@ -15917,6 +15924,7 @@
           const prevPx = this.player.x;
           const prevPy = this.player.y;
           this.moveFighter(this.player, dt);
+          if (this.ghostAI) this.ghostAI.sampleTick(this, dt);
 
           // 放置（棒立ち）検知：ボム稼働中のプレイヤー移動量をトラッキング
           if (this.bomb && this.countdownRemaining <= 0) {
