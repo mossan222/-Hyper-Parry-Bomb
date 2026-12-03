@@ -1958,19 +1958,68 @@
     }
     #replayControlsBar {
       position: fixed;
-      top: calc(14px + env(safe-area-inset-top, 0px));
+      top: calc(12px + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%);
       z-index: 95;
       display: none;
       align-items: center;
-      gap: 12px;
-      padding: 7px 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
+      padding: 6px 14px;
       border-radius: 999px;
       background: rgba(20, 6, 14, 0.94);
       border: 2px solid #ff2a55;
       box-shadow: 0 0 24px rgba(255, 42, 85, 0.45);
       pointer-events: auto;
+    }
+    #savedReplaysOverlay {
+      z-index: 76;
+    }
+    .replay-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 48dvh;
+      overflow-y: auto;
+      margin: 10px 0 12px;
+      text-align: left;
+    }
+    .replay-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(12, 20, 42, 0.9);
+      border: 1px solid rgba(255, 42, 85, 0.35);
+      flex-wrap: wrap;
+    }
+    .replay-card-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .replay-card-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .replay-card-meta {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+    .replay-card-actions {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+      flex-shrink: 0;
     }
     #replayControlsBar.active {
       display: inline-flex;
@@ -2922,8 +2971,11 @@
 
   <!-- ラスト3秒スローリプレイ（KILLCAM）再生バー -->
   <div id="replayControlsBar" class="font-cyber">
-    <span style="color:#ff2a55; font-weight:900; font-size:12px;">🔴 KILLCAM REPLAY (0.4x)</span>
-    <button type="button" class="icon-btn danger font-cyber" id="btnSkipReplay">⏭ リザルトへ戻る</button>
+    <span id="replayBadgeText" style="color:#ff2a55; font-weight:900; font-size:11.5px;">🔴 KILLCAM REPLAY (0.4x)</span>
+    <button type="button" class="icon-btn font-cyber" id="btnReplaySpeed">⏩ 0.4x</button>
+    <button type="button" class="icon-btn active-accent font-cyber" id="btnReplaySaveBar">💾 記録</button>
+    <button type="button" class="icon-btn font-cyber" id="btnReplayExportBar" style="border-color:rgba(255,234,0,0.6); color:#ffea00;">📹 動画保存</button>
+    <button type="button" class="icon-btn danger font-cyber" id="btnSkipReplay">⏭ 戻る</button>
   </div>
 
   <!-- BOSS RAID 上部大型 HP バー -->
@@ -3012,7 +3064,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.11</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.13</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -3103,6 +3155,9 @@
           📖 TUTORIAL
         </button>
       </div>
+      <button type="button" class="btn btn-secondary font-cyber" id="btnOpenSavedReplays" style="margin-top: 8px; border-color: rgba(255, 42, 85, 0.55); color: #ff8aa4;">
+        🎬 SAVED REPLAYS（記録済みリプレイ）
+      </button>
 
       <button class="btn btn-secondary font-cyber" id="btnInstallApp" style="margin-top: 10px; display: none; border-color: rgba(0, 255, 136, 0.5); color: #00ff88;">
         ⬇ APP INSTALL
@@ -3166,6 +3221,11 @@
           <div class="stat-label font-cyber">JUST PARRIES</div>
           <div class="stat-value font-cyber" id="resJust">0</div>
         </div>
+      </div>
+
+      <div class="btn-row" id="soloReplayRow" style="display:none; margin-bottom: 8px;">
+        <button type="button" class="btn btn-secondary font-cyber" id="btnWatchReplaySolo" style="border-color: rgba(255,42,85,0.65); color: #ff8aa4;">🎬 リプレイを見る</button>
+        <button type="button" class="btn btn-secondary font-cyber" id="btnSaveReplaySolo" style="border-color: rgba(0,255,136,0.55); color: #86efac;">💾 リプレイを記録</button>
       </div>
 
       <div class="share-bar">
@@ -3400,7 +3460,10 @@
       <div class="vs-mvp-box" id="vsResultMvpBox"></div>
       <div class="vs-titles-box" id="vsResultTitlesBox"></div>
 
-      <button type="button" class="btn btn-secondary font-cyber" id="btnWatchReplay" style="display:none; margin-bottom: 8px; border-color: rgba(255,42,85,0.65); color: #ff8aa4;">🎬 ラスト3秒スローリプレイを見る (KILLCAM)</button>
+      <div class="btn-row" id="vsReplayRow" style="display:none; margin-bottom: 8px;">
+        <button type="button" class="btn btn-secondary font-cyber" id="btnWatchReplay" style="border-color: rgba(255,42,85,0.65); color: #ff8aa4;">🎬 リプレイを見る</button>
+        <button type="button" class="btn btn-secondary font-cyber" id="btnSaveReplayVersus" style="border-color: rgba(0,255,136,0.55); color: #86efac;">💾 リプレイを記録</button>
+      </div>
 
       <div class="share-bar">
         <button type="button" class="btn btn-share-x font-cyber" id="btnShareXVersus">𝕏 Xで共有</button>
@@ -3456,6 +3519,19 @@
         </table>
       </div>
       <button type="button" class="btn btn-primary font-cyber" id="btnCloseRoomStats">閉じる</button>
+    </div>
+  </div>
+
+  <!-- 保存済みリプレイ一覧モーダル -->
+  <div id="savedReplaysOverlay" class="overlay">
+    <div class="panel" style="max-width: 600px;">
+      <div class="mode-badge font-cyber" style="background: rgba(255,42,85,0.2); color: #ff8aa4; margin-bottom: 4px;">SAVED REPLAYS // MAX 12</div>
+      <h2 class="game-title font-cyber" style="font-size: 24px; margin-bottom: 4px;">🎬 記録済みリプレイ</h2>
+      <div class="game-subtitle" style="margin-bottom: 6px;">保存したハイライトの再生・動画書き出し(.webm)ができます</div>
+      <div class="replay-list" id="savedReplayList">
+        <div class="ranking-empty">読み込み中...</div>
+      </div>
+      <button type="button" class="btn btn-primary font-cyber" id="btnCloseSavedReplays">閉じる</button>
     </div>
   </div>
 
@@ -4011,7 +4087,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.11';
+    const APP_VERSION = 'v5.2.13';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -7455,6 +7531,107 @@
 
     /**
      * =========================================================================
+     * ReplayStorageManager: IndexedDB にリプレイを記録・一覧・削除する管理クラス
+     * =========================================================================
+     */
+    class ReplayStorageManager {
+      constructor() {
+        this.dbName = 'HyperParryBombReplaysDB';
+        this.storeName = 'replays';
+        this.maxItems = 12;
+      }
+
+      openDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error('IndexedDB not supported'));
+            return;
+          }
+          const req = indexedDB.open(this.dbName, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(this.storeName)) {
+              db.createObjectStore(this.storeName, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async saveReplay(record) {
+        if (!record || !Array.isArray(record.frames) || record.frames.length < 5) {
+          return { ok: false, error: '保存できるリプレイデータがありません' };
+        }
+        try {
+          const db = await this.openDB();
+          const item = Object.assign({
+            id: 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            savedAt: Date.now()
+          }, record);
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(this.storeName, 'readwrite');
+            tx.objectStore(this.storeName).put(item);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          // 上限超過分は古い順に削除
+          const all = await this.listReplays(db);
+          if (all.length > this.maxItems) {
+            const toDel = all.slice(this.maxItems);
+            await new Promise((resolve) => {
+              const tx = db.transaction(this.storeName, 'readwrite');
+              const st = tx.objectStore(this.storeName);
+              for (const d of toDel) st.delete(d.id);
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            });
+          }
+          db.close();
+          return { ok: true, id: item.id };
+        } catch (err) {
+          console.warn('saveReplay failed:', err);
+          return { ok: false, error: 'リプレイの保存に失敗しました' };
+        }
+      }
+
+      async listReplays(existingDb = null) {
+        try {
+          const db = existingDb || await this.openDB();
+          const rows = await new Promise((resolve, reject) => {
+            const tx = db.transaction(this.storeName, 'readonly');
+            const req = tx.objectStore(this.storeName).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+          });
+          if (!existingDb) db.close();
+          rows.sort((a, b) => Number(b.savedAt || 0) - Number(a.savedAt || 0));
+          return rows;
+        } catch (err) {
+          console.warn('listReplays failed:', err);
+          return [];
+        }
+      }
+
+      async deleteReplay(id) {
+        try {
+          const db = await this.openDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(this.storeName, 'readwrite');
+            tx.objectStore(this.storeName).delete(id);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
      * GraphicsSettings: グラフィック品質プリセット＆個別軽量化設定（localStorage保存）
      * =========================================================================
      */
@@ -7803,7 +7980,7 @@
         this.replaySampleAccum = 0;
         this.replayKoEffects = [];
         this.replayTailTimer = 0;
-        this.replay = { active: false, index: 0, accum: 0, onEnd: null };
+        this.replay = { active: false, index: 0, accum: 0, speedMode: 'slow', onEnd: null, frames: null, meta: null, prevStage: null, recorder: null, chunks: [] };
         this.versusMatchFormat = 'normal';
         this.versusSeriesInfo = null;
         this.versusSpecDropEnabled = true;
@@ -8227,6 +8404,11 @@
         document.getElementById('quitBtn').style.display = 'inline-flex';
         document.getElementById('hudWaveLabel').textContent = mode === 'duel' ? 'STAGE' : 'ROUND';
 
+        this.replayFrames = [];
+        this.replaySampleAccum = 0;
+        this.replayKoEffects = [];
+        this.replayTailTimer = 0;
+        this.stopKillcamReplay(false);
         this.playerIdleTime = 0;
         this.rallyCount = 0;
         this.countdownRemaining = 0;
@@ -8469,7 +8651,7 @@
         const qBar = document.getElementById('quickCallBar');
         if (qBar) qBar.classList.remove('active');
         const pBtn = document.getElementById('passTouchBtn');
-        if (pBtn) pBtn.classList.remove('active', 'boss-skill');
+        if (pBtn) pBtn.classList.remove('active', 'boss-skill', 'cooldown');
         const dBtn = document.getElementById('dashTouchBtn');
         if (dBtn) dBtn.classList.remove('active');
         const bBar = document.getElementById('bossHpBar');
@@ -8830,6 +9012,7 @@
         if (qBar) qBar.classList.toggle('active', this.isTeamBattle() && !(this.player && this.player.isBoss));
         if (pBtn) {
           pBtn.classList.toggle('active', this.isTeamBattle());
+          pBtn.classList.remove('cooldown');
           const pMain = document.getElementById('passTouchMain');
           const pSub = document.getElementById('passTouchSub');
           if (this.player && this.player.isBoss) {
@@ -8942,7 +9125,7 @@
       }
 
       pushReplayKoEffect(x, y, color, name, radius = 19) {
-        if (this.mode !== 'versus') return;
+        if (this.mode === 'tutorial') return;
         const shards = [];
         for (let i = 0; i < 14; i++) {
           const ang = (i / 14) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
@@ -8961,7 +9144,7 @@
       }
 
       recordReplayFrame(dt, allowDuringWipeout = false) {
-        if (this.mode !== 'versus' || this.state !== 'playing' || this.countdownRemaining > 0) return;
+        if (this.mode === 'tutorial' || this.state !== 'playing' || this.countdownRemaining > 0) return;
         if (this.wipeout.active && !allowDuringWipeout) return;
 
         for (let i = this.replayKoEffects.length - 1; i >= 0; i--) {
@@ -8980,52 +9163,255 @@
           flashAlpha: Math.min(0.45, this.flashAlpha || 0),
           flashColor: this.flashColor || '#ff2a55',
           shake: Math.min(18, this.shakePower || 0),
+          stageTime: Math.round((this.stageTime || 0) * 100) / 100,
+          safeZone: (this.versusShrinkArena && this.safeZone) ? {
+            x: Math.round(this.safeZone.x), y: Math.round(this.safeZone.y),
+            w: Math.round(this.safeZone.w), h: Math.round(this.safeZone.h)
+          } : null,
+          items: (this.items || []).map(it => ({
+            id: it.id || 0, type: it.type, x: Math.round(it.x * 10) / 10, y: Math.round(it.y * 10) / 10,
+            r: it.radius || 19, sa: Math.round((it.spawnAnim || 0) * 100) / 100
+          })),
+          itemBeams: (this.itemBeams || []).slice(-6).map(bm => ({
+            x1: Math.round(bm.x1), y1: Math.round(bm.y1), x2: Math.round(bm.x2), y2: Math.round(bm.y2),
+            color: bm.color || '#00ff88', w: bm.width || 4, a: Math.max(0, bm.life / (bm.maxLife || 0.3))
+          })),
+          reviveZones: (this.reviveZones || []).map(z => ({
+            x: Math.round(z.x), y: Math.round(z.y), name: z.name || '',
+            p: Math.round((z.progress || 0) * 100) / 100, color: z.color || '#00f0ff', act: !!z.reviverId
+          })),
+          afterimages: (this.dashAfterimages || []).slice(-18).map(ai => ({
+            x: Math.round(ai.x * 10) / 10, y: Math.round(ai.y * 10) / 10,
+            r: ai.r || 18, color: ai.color || '#00ff88', a: Math.max(0, (ai.life || 0) / (ai.maxLife || 0.18))
+          })),
           fighters: this.fighters.map(f => ({
-            x: f.x, y: f.y, r: f.radius, color: f.color, alive: f.alive,
-            skin: f.skin || 'standard', aim: f.aim || 0,
-            name: f.isPlayer ? 'YOU' : f.name, isBoss: !!f.isBoss, isVip: !!f.isVip, isBounty: !!f.isBounty,
-            parryFlash: f.parryFlash || 0, pRad: this.getFighterParryRadius(f)
+            id: f.id,
+            x: Math.round(f.x * 10) / 10, y: Math.round(f.y * 10) / 10, r: f.radius, color: f.color, alive: f.alive,
+            skin: f.skin || 'standard',
+            aim: Math.round(((f.dashTimer > 0 && Math.hypot(f.dashVx || 0, f.dashVy || 0) > 10) ? Math.atan2(f.dashVy, f.dashVx) : (f.isPlayer ? this.getPlayerAimDir() : (f.aim || 0))) * 100) / 100,
+            name: f.isPlayer ? 'YOU' : f.name, isPlayer: !!f.isPlayer,
+            isBoss: !!f.isBoss, enraged: !!f.enraged, isVip: !!f.isVip, isBounty: !!f.isBounty,
+            parryFlash: Math.round((f.parryFlash || 0) * 100) / 100,
+            pRad: Math.round(this.getFighterParryRadius(f)),
+            jRad: Math.round(this.getFighterJustRadius(f)),
+            cd: Math.round((f.cooldown || 0) * 100) / 100,
+            maxCd: Math.round(this.getFighterMaxCooldown(f) * 100) / 100,
+            dashT: Math.round((f.dashTimer || 0) * 100) / 100,
+            inv: Math.round((f.invulnTimer || 0) * 100) / 100,
+            dInv: Math.round((f.dodgeInvulnTimer || 0) * 100) / 100,
+            held: f.heldItem || null,
+            wT: Math.round((f.wideParryTimer || 0) * 10) / 10,
+            bT: Math.round((f.barrierTimer || 0) * 10) / 10,
+            zT: Math.round((f.zeroCdTimer || 0) * 10) / 10,
+            zU: f.zeroCdUses || 0,
+            rev: !!f.isReviving,
+            awk: !!f.lastManAwaken,
+            cTxt: (f.callTimer > 0 && f.callText) ? f.callText : '',
+            cCol: f.callColor || f.color
           })),
           bombs: this.getActiveBombs().map(b => ({
-            x: b.x, y: b.y, r: b.radius, kmh: this.getSpeedKmh(b),
-            potatoTimer: b.potatoTimer || 0, trail: b.trail ? b.trail.slice(-8) : []
+            x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, r: b.radius, kmh: this.getSpeedKmh(b),
+            tId: b.targetId || null,
+            fdT: Math.round((b.fakeDropTimer || 0) * 100) / 100,
+            fdA: !!b.fakeDropArmed,
+            st: !!b.stealthActive,
+            od: !!b.overdriveActive,
+            ps: !!b.isPass,
+            cs: !!b.isComboSpike,
+            lt: Math.round((b.lostTargetTimer || 0) * 100) / 100,
+            potatoTimer: Math.round((b.potatoTimer || 0) * 10) / 10,
+            trail: b.trail ? b.trail.slice(-10).map(pt => ({ x: Math.round(pt.x), y: Math.round(pt.y) })) : []
           })),
-          shockwaves: this.shockwaves.slice(-8).map(sw => ({
-            x: sw.x, y: sw.y, radius: sw.radius, alpha: sw.alpha, color: sw.color
+          shockwaves: this.shockwaves.slice(-10).map(sw => ({
+            x: Math.round(sw.x), y: Math.round(sw.y), radius: Math.round(sw.radius),
+            alpha: Math.round((sw.alpha || 0) * 100) / 100, color: sw.color, style: sw.style || 'neon'
           })),
-          particles: this.particles.slice(-42).map(p => ({
-            x: p.x, y: p.y, size: p.size, color: p.color, a: Math.max(0, p.life / (p.maxLife || 0.5))
+          particles: this.particles.slice(-45).map(p => ({
+            x: Math.round(p.x), y: Math.round(p.y), size: p.size, color: p.color, a: Math.max(0, p.life / (p.maxLife || 0.5))
           })),
           koEffects: this.replayKoEffects.map(k => ({
             x: k.x, y: k.y, color: k.color, name: k.name, r: k.r, t: k.t, maxT: k.maxT, shards: k.shards
           })),
-          texts: this.floatingTexts.slice(-6).map(ft => ({
-            x: ft.x, y: ft.y, text: ft.text, color: ft.color, size: ft.size, a: Math.max(0, ft.life / (ft.maxLife || 1))
-          }))
+          texts: this.floatingTexts.slice(-8).map(ft => ({
+            x: Math.round(ft.x), y: Math.round(ft.y), text: ft.text, color: ft.color, size: ft.size, a: Math.max(0, ft.life / (ft.maxLife || 1))
+          })),
+          cutin: (this.cutin && this.cutin.active) ? {
+            label: this.cutin.label, icon: this.cutin.icon, color: this.cutin.color,
+            sub: this.cutin.subText, actor: this.cutin.actorName,
+            p: Math.min(1, (this.cutin.timer || 0) / (this.cutin.duration || 1.05))
+          } : null
         });
         if (this.replayFrames.length > 115) this.replayFrames.shift();
       }
 
-      startKillcamReplay(onEnd = null) {
-        if (!this.replayFrames || this.replayFrames.length < 5) {
+      buildReplaySnapshot(meta = {}) {
+        const frames = (this.replay && this.replay.active && this.replay.frames) ? this.replay.frames : this.replayFrames;
+        if (!frames || frames.length < 5) return null;
+        const mode = meta.mode || (this.replay && this.replay.meta && this.replay.meta.mode) || this.mode || 'versus';
+        const stage = meta.stage || (this.replay && this.replay.meta && this.replay.meta.stage) || (mode === 'versus' ? (this.versusArenaStage || 'standard') : 'standard');
+        const arenaW = Math.round(meta.arenaW || (this.replay && this.replay.meta && this.replay.meta.arenaW) || this.arenaW || 1280);
+        const arenaH = Math.round(meta.arenaH || (this.replay && this.replay.meta && this.replay.meta.arenaH) || this.arenaH || 720);
+        const modeLabel = mode === 'versus' ? 'ONLINE VERSUS' : (mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL');
+        const title = meta.title || (meta.winnerName ? `${modeLabel} // ${meta.winnerName}` : modeLabel);
+        return {
+          title,
+          mode,
+          stage,
+          arenaW,
+          arenaH,
+          winnerName: meta.winnerName || '',
+          maxSpeed: Number(meta.maxSpeed || this.maxSpeedKmh || 0),
+          frameCount: frames.length,
+          savedAt: Date.now(),
+          frames: JSON.parse(JSON.stringify(frames))
+        };
+      }
+
+      toggleReplaySpeed() {
+        if (!this.replay) return 'slow';
+        this.replay.speedMode = this.replay.speedMode === 'slow' ? 'normal' : 'slow';
+        this.updateReplayBarUI();
+        return this.replay.speedMode;
+      }
+
+      updateReplayBarUI() {
+        const badge = document.getElementById('replayBadgeText');
+        const spdBtn = document.getElementById('btnReplaySpeed');
+        const isRec = !!(this.replay && this.replay.recorder);
+        const spdTxt = (this.replay && this.replay.speedMode === 'normal') ? '1.0x' : '0.4x';
+        if (badge) {
+          badge.textContent = isRec ? `⏺ REC VIDEO (${spdTxt})...` : `🔴 KILLCAM REPLAY (${spdTxt})`;
+        }
+        if (spdBtn) {
+          spdBtn.textContent = `⏩ ${spdTxt}`;
+        }
+      }
+
+      startKillcamReplay(onEnd = null, customReplay = null, opts = {}) {
+        const frames = (customReplay && Array.isArray(customReplay.frames)) ? customReplay.frames : this.replayFrames;
+        if (!frames || frames.length < 5) {
           showToast('リプレイデータがありません');
           if (typeof onEnd === 'function') onEnd();
-          return;
+          return false;
         }
+        this.stopKillcamReplay(false);
         this.replay.active = true;
         this.replay.index = 0;
         this.replay.accum = 0;
+        this.replay.speedMode = (opts && opts.speedMode) || 'slow';
         this.replay.onEnd = onEnd;
+        this.replay.frames = frames;
+        this.replay.meta = customReplay ? {
+          title: customReplay.title,
+          mode: customReplay.mode || 'versus',
+          stage: customReplay.stage || 'standard',
+          arenaW: customReplay.arenaW || 1280,
+          arenaH: customReplay.arenaH || 720,
+          winnerName: customReplay.winnerName || '',
+          isSavedRecord: true
+        } : {
+          mode: this.mode,
+          stage: this.mode === 'versus' ? (this.versusArenaStage || 'standard') : 'standard',
+          arenaW: this.arenaW,
+          arenaH: this.arenaH,
+          isSavedRecord: false
+        };
+        this.replay.prevStage = this.versusArenaStage;
+        const stg = this.replay.meta.stage || 'standard';
+        if (stg !== this.versusArenaStage) {
+          this.initStageGimmicks(stg);
+        }
         const bar = document.getElementById('replayControlsBar');
         if (bar) bar.classList.add('active');
+        const saveBarBtn = document.getElementById('btnReplaySaveBar');
+        if (saveBarBtn) {
+          saveBarBtn.style.display = this.replay.meta.isSavedRecord ? 'none' : 'inline-flex';
+          saveBarBtn.disabled = false;
+          saveBarBtn.textContent = '💾 記録';
+        }
+        this.updateReplayBarUI();
+        return true;
+      }
+
+      exportReplayVideo(customReplay = null, onFinish = null) {
+        if (typeof MediaRecorder === 'undefined' || !this.canvas || typeof this.canvas.captureStream !== 'function') {
+          showToast('このブラウザは動画録画(.webm)に非対応です（リプレイ記録は利用可能です）', 3400);
+          if (typeof onFinish === 'function') onFinish(false);
+          return;
+        }
+        const snap = customReplay || this.buildReplaySnapshot();
+        if (!snap || !snap.frames || snap.frames.length < 5) {
+          showToast('録画できるリプレイデータがありません');
+          if (typeof onFinish === 'function') onFinish(false);
+          return;
+        }
+        const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+        const mime = mimeTypes.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+        const stream = this.canvas.captureStream(30);
+        let recorder;
+        try {
+          recorder = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3500000 }) : new MediaRecorder(stream);
+        } catch (err) {
+          showToast('動画録画の開始に失敗しました');
+          if (typeof onFinish === 'function') onFinish(false);
+          return;
+        }
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          try { stream.getTracks().forEach(t => t.stop()); } catch {}
+          if (chunks.length > 0) {
+            const blob = new Blob(chunks, { type: mime || 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hyper-parry-bomb-replay-${Date.now()}.webm`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            showToast('📹 リプレイ動画(.webm)を保存しました！', 3200);
+          }
+          if (typeof onFinish === 'function') onFinish(true);
+        };
+
+        const prevOnEnd = this.replay && this.replay.active ? this.replay.onEnd : null;
+        const ok = this.startKillcamReplay(() => {
+          if (this.replay && this.replay.recorder && this.replay.recorder.state === 'recording') {
+            try { this.replay.recorder.stop(); } catch {}
+            this.replay.recorder = null;
+          }
+          if (typeof prevOnEnd === 'function') prevOnEnd();
+        }, snap, { speedMode: (this.replay && this.replay.speedMode) || 'slow' });
+
+        if (!ok) {
+          try { stream.getTracks().forEach(t => t.stop()); } catch {}
+          if (typeof onFinish === 'function') onFinish(false);
+          return;
+        }
+        this.replay.recorder = recorder;
+        this.replay.chunks = chunks;
+        recorder.start(100);
+        this.updateReplayBarUI();
+        showToast('📹 リプレイ動画を録画中... 終了すると自動保存されます', 3000);
       }
 
       stopKillcamReplay(invokeCb = true) {
         const wasActive = this.replay && this.replay.active;
         const cb = this.replay ? this.replay.onEnd : null;
         if (this.replay) {
+          if (this.replay.recorder && this.replay.recorder.state === 'recording') {
+            const rec = this.replay.recorder;
+            this.replay.recorder = null;
+            try { rec.stop(); } catch {}
+          }
+          if (this.replay.prevStage && this.replay.prevStage !== this.versusArenaStage) {
+            this.initStageGimmicks(this.replay.prevStage);
+          }
           this.replay.active = false;
           this.replay.onEnd = null;
+          this.replay.frames = null;
+          this.replay.meta = null;
         }
         const bar = document.getElementById('replayControlsBar');
         if (bar) bar.classList.remove('active');
@@ -9033,63 +9419,401 @@
       }
 
       renderKillcamFrame(ctx, w, h) {
-        const idx = Math.min(this.replayFrames.length - 1, Math.floor(this.replay.index));
-        const frame = this.replayFrames[idx];
+        const frames = (this.replay && this.replay.frames) ? this.replay.frames : this.replayFrames;
+        const idx = Math.min(frames.length - 1, Math.floor(this.replay.index));
+        const frame = frames[idx];
         if (!frame) return;
+
+        const rMeta = (this.replay && this.replay.meta) || {};
+        const rArenaW = Number(rMeta.arenaW || this.arenaW || 1280);
+        const rArenaH = Number(rMeta.arenaH || this.arenaH || 720);
+        const rScale = Math.min(w / rArenaW, h / rArenaH);
+        const rOffX = (w - rArenaW * rScale) * 0.5;
+        const rOffY = (h - rArenaH * rScale) * 0.5;
+        const t = this.bgTime || 0;
 
         const sh = frame.shake || 0;
         const shX = sh > 0.5 ? (Math.random() - 0.5) * sh : 0;
         const shY = sh > 0.5 ? (Math.random() - 0.5) * sh : 0;
 
         ctx.save();
-        ctx.translate(this.offsetX + shX, this.offsetY + shY);
-        ctx.scale(this.scale, this.scale);
-        this.drawArena(ctx);
-        if (this.mode === 'versus') this.drawStageGimmicks(ctx);
+        ctx.translate(rOffX + shX, rOffY + shY);
+        ctx.scale(rScale, rScale);
 
+        // アリーナ背景
+        ctx.fillStyle = '#080c18';
+        ctx.fillRect(0, 0, rArenaW, rArenaH);
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let gx = 0; gx <= rArenaW; gx += 55) { ctx.moveTo(gx, 0); ctx.lineTo(gx, rArenaH); }
+        for (let gy = 0; gy <= rArenaH; gy += 55) { ctx.moveTo(0, gy); ctx.lineTo(rArenaW, gy); }
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(rArenaW / 2, rArenaH / 2, 135, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(2, 2, rArenaW - 4, rArenaH - 4);
+
+        if (rMeta.stage && rMeta.stage !== 'standard') {
+          const prevSt = this.stageTime;
+          if (typeof frame.stageTime === 'number') this.stageTime = frame.stageTime;
+          this.drawStageGimmicks(ctx);
+          this.stageTime = prevSt;
+        }
+
+        // 縮小アリーナ（安全地帯）
+        if (frame.safeZone) {
+          const sz = frame.safeZone;
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 20, 60, 0.20)';
+          ctx.fillRect(0, 0, rArenaW, sz.y);
+          ctx.fillRect(0, sz.y + sz.h, rArenaW, rArenaH - (sz.y + sz.h));
+          ctx.fillRect(0, sz.y, sz.x, sz.h);
+          ctx.fillRect(sz.x + sz.w, sz.y, rArenaW - (sz.x + sz.w), sz.h);
+          ctx.strokeStyle = '#ff2a55';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([12, 8]);
+          ctx.strokeRect(sz.x, sz.y, sz.w, sz.h);
+          ctx.restore();
+        }
+
+        // 蘇生ゾーン
+        if (frame.reviveZones && frame.reviveZones.length > 0) {
+          for (const z of frame.reviveZones) {
+            ctx.save();
+            ctx.strokeStyle = z.color || '#00f0ff';
+            ctx.globalAlpha = 0.7;
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.arc(z.x, z.y, 46, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            if (z.p > 0) {
+              ctx.globalAlpha = 1;
+              ctx.strokeStyle = '#00ff88';
+              ctx.lineWidth = 5;
+              ctx.beginPath();
+              ctx.arc(z.x, z.y, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, z.p));
+              ctx.stroke();
+            }
+            ctx.font = '800 10px Orbitron, "Noto Sans JP", sans-serif';
+            ctx.fillStyle = '#fff';
+            ctx.textAlign = 'center';
+            ctx.fillText(z.act ? `REVIVING ${Math.round(z.p * 100)}%` : `DOWN: ${z.name}`, z.x, z.y + 60);
+            ctx.restore();
+          }
+        }
+
+        // アイテムビーム演出
+        if (frame.itemBeams && frame.itemBeams.length > 0) {
+          for (const bm of frame.itemBeams) {
+            ctx.save();
+            ctx.globalAlpha = bm.a;
+            ctx.strokeStyle = bm.color;
+            ctx.lineWidth = bm.w;
+            ctx.beginPath();
+            ctx.moveTo(bm.x1, bm.y1);
+            ctx.lineTo(bm.x2, bm.y2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // フィールドアイテム描画
+        if (frame.items && frame.items.length > 0) {
+          for (const it of frame.items) {
+            const def = VERSUS_ITEMS[it.type] || VERSUS_ITEMS.fake_drop;
+            const pulse = 1 + Math.sin(t * 7.5 + (it.id || 0) * 1.3) * 0.10;
+            const spawnPop = it.sa > 0 ? (1 + (it.sa / 0.45) * 0.45) : 1;
+            const rr = (it.r || 19) * pulse * spawnPop;
+            ctx.save();
+            ctx.translate(it.x, it.y);
+            ctx.fillStyle = def.color;
+            ctx.globalAlpha = 0.22;
+            ctx.beginPath();
+            ctx.arc(0, 0, rr * 1.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.globalAlpha = 0.95;
+            ctx.fillStyle = def.bg || 'rgba(10, 18, 36, 0.85)';
+            ctx.strokeStyle = def.color;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            if (def.cat === 'shot') {
+              ctx.moveTo(0, -rr);
+              ctx.lineTo(rr, 0);
+              ctx.lineTo(0, rr);
+              ctx.lineTo(-rr, 0);
+              ctx.closePath();
+            } else {
+              ctx.arc(0, 0, rr, 0, Math.PI * 2);
+            }
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '900 13px Orbitron, "Noto Sans JP", sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(def.icon || '★', 0, 1);
+
+            ctx.font = '900 10px Orbitron, "Noto Sans JP", sans-serif';
+            ctx.fillStyle = def.color;
+            ctx.fillText(def.short || def.label, 0, rr + 12);
+            ctx.restore();
+          }
+        }
+
+        // ダッシュ残像（回避モーション）
+        if (frame.afterimages && frame.afterimages.length > 0) {
+          for (const ai of frame.afterimages) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, ai.a * 0.48);
+            ctx.fillStyle = ai.color;
+            ctx.beginPath();
+            ctx.arc(ai.x, ai.y, ai.r * (0.7 + ai.a * 0.3), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // 衝撃波（パリィエフェクトスタイル反映）
         for (const sw of frame.shockwaves) {
           ctx.save();
           ctx.globalAlpha = Math.max(0, sw.alpha);
-          ctx.strokeStyle = sw.color;
+          ctx.strokeStyle = sw.style === 'rainbow' ? `hsl(${(t * 240 + sw.radius * 3) % 360}, 100%, 62%)` : sw.color;
           ctx.lineWidth = 4;
           ctx.beginPath();
           ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
           ctx.stroke();
+          if (sw.style === 'ring') {
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(sw.x, sw.y, Math.max(4, sw.radius * 0.72), 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (sw.style === 'slash') {
+            ctx.lineWidth = 3;
+            for (let si = 0; si < 4; si++) {
+              const sa = si * (Math.PI / 2) + sw.radius * 0.02;
+              ctx.beginPath();
+              ctx.moveTo(sw.x + Math.cos(sa) * sw.radius * 0.4, sw.y + Math.sin(sa) * sw.radius * 0.4);
+              ctx.lineTo(sw.x + Math.cos(sa) * sw.radius * 1.15, sw.y + Math.sin(sa) * sw.radius * 1.15);
+              ctx.stroke();
+            }
+          }
           ctx.restore();
         }
+
+        // ファイター描画（スキン形状・向き・モーション・バフ・所持アイテム）
+        const traceSkin = (cx, cy, rad, skin, rot) => {
+          ctx.beginPath();
+          if (skin === 'delta') {
+            for (let i = 0; i < 3; i++) {
+              const a = rot + (i * Math.PI * 2) / 3;
+              const px = cx + Math.cos(a) * rad * 1.18;
+              const py = cy + Math.sin(a) * rad * 1.18;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+          } else if (skin === 'hexa') {
+            for (let i = 0; i < 6; i++) {
+              const a = rot + (i * Math.PI) / 3;
+              const px = cx + Math.cos(a) * rad * 1.08;
+              const py = cy + Math.sin(a) * rad * 1.08;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+          } else if (skin === 'star') {
+            for (let i = 0; i < 10; i++) {
+              const a = rot + (i * Math.PI) / 5;
+              const rr = (i % 2 === 0) ? rad * 1.24 : rad * 0.62;
+              const px = cx + Math.cos(a) * rr;
+              const py = cy + Math.sin(a) * rr;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+          } else {
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          }
+        };
+
         for (const f of frame.fighters) {
           if (!f.alive) continue;
           ctx.save();
-          ctx.strokeStyle = f.color;
-          ctx.globalAlpha = 0.25 + (f.parryFlash > 0 ? 0.55 : 0);
-          ctx.lineWidth = 2;
+          // パリィ範囲リング＆ジャスト範囲リング
+          ctx.strokeStyle = f.cd > 0 ? '#ff2a55' : (f.parryFlash > 0 ? '#ffffff' : f.color);
+          ctx.globalAlpha = f.cd > 0 ? 0.55 : (0.24 + (f.parryFlash > 0 ? 0.62 : 0));
+          ctx.lineWidth = f.parryFlash > 0 ? 4 : 2;
           ctx.beginPath();
-          ctx.arc(f.x, f.y, f.pRad, 0, Math.PI * 2);
+          ctx.arc(f.x, f.y, f.pRad || 86, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = f.color;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+
+          if (f.jRad) {
+            ctx.strokeStyle = '#ffea00';
+            ctx.globalAlpha = 0.25;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.jRad, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // 空振りクールダウン進捗リング
+          if (f.cd > 0 && f.maxCd > 0) {
+            ctx.globalAlpha = 0.85;
+            ctx.strokeStyle = '#ff2a55';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, f.cd / f.maxCd));
+            ctx.stroke();
+          }
+
+          // ジャスト回避 貫通無敵オーラ
+          if (f.dInv > 0) {
+            ctx.globalAlpha = 0.95;
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r + 12, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = '#ffea00';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r + 18, t * 8, t * 8 + Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // バリアシールドリング
+          if (f.bT > 0) {
+            ctx.globalAlpha = 0.85;
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r + 10, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // ZERO CD オーラ
+          if (f.zT > 0) {
+            ctx.globalAlpha = 0.8;
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([7, 5]);
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r + 15, -t * 5, -t * 5 + Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // 本体（スキン＋向き）
+          ctx.globalAlpha = (f.dInv > 0 || f.inv > 0) ? 0.65 : 1;
+          ctx.fillStyle = f.parryFlash > 0 ? '#ffffff' : f.color;
+          traceSkin(f.x, f.y, f.r, f.skin || 'standard', f.aim || 0);
           ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // 向きポインタ
+          const px = f.x + Math.cos(f.aim || 0) * (f.r + 6);
+          const py = f.y + Math.sin(f.aim || 0) * (f.r + 6);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 名前・肩書
+          ctx.globalAlpha = 1;
           ctx.font = '800 11px Orbitron, "Noto Sans JP", sans-serif';
-          ctx.fillStyle = '#fff';
+          ctx.fillStyle = f.isBoss ? '#ffea00' : '#fff';
           ctx.textAlign = 'center';
-          ctx.fillText(f.name, f.x, f.y - f.r - 8);
+          const prefix = f.isBoss ? '👑 ' : (f.isVip ? '👑VIP ' : (f.isBounty ? '🎯 ' : ''));
+          ctx.fillText(prefix + f.name, f.x, f.y - f.r - 10);
+
+          // 所持アイテム＆アクティブバフ表記
+          const tags = [];
+          if (f.held && VERSUS_ITEMS[f.held]) tags.push({ txt: VERSUS_ITEMS[f.held].short, col: VERSUS_ITEMS[f.held].color });
+          if (f.wT > 0) tags.push({ txt: `WIDE ${f.wT.toFixed(0)}s`, col: '#ffea00' });
+          if (f.bT > 0) tags.push({ txt: `🛡 ${f.bT.toFixed(0)}s`, col: '#22d3ee' });
+          if (f.zT > 0) tags.push({ txt: `∞CD ${f.zT.toFixed(0)}s`, col: '#4ade80' });
+          if (tags.length > 0) {
+            ctx.font = '900 10px Orbitron, "Noto Sans JP", sans-serif';
+            tags.forEach((tg, ti) => {
+              ctx.fillStyle = tg.col;
+              ctx.fillText(tg.txt, f.x, f.y + f.r + 14 + ti * 13);
+            });
+          }
+
+          // 連携コール吹き出し
+          if (f.cTxt) {
+            ctx.font = '900 12px "Noto Sans JP", Orbitron, sans-serif';
+            ctx.fillStyle = f.cCol || '#ffea00';
+            ctx.fillText(f.cTxt, f.x, f.y - f.r - 25);
+          }
           ctx.restore();
         }
+
+        // ボム描画（ロックオンライン・特殊アイテム状態・モーション）
         for (const b of frame.bombs) {
-          const col = this.getBombColor(b.kmh);
+          const col = b.ps ? '#ffea00' : (b.cs ? '#ff00ff' : (b.od ? '#ff5500' : (b.fdT > 0 ? '#e879f9' : this.getBombColor(b.kmh))));
+          const tgt = b.tId ? frame.fighters.find(f => f.id === b.tId && f.alive) : null;
+
+          // ロックオンライン
+          if (tgt && !b.st && !(b.lt > 0)) {
+            ctx.save();
+            ctx.strokeStyle = b.ps ? '#ffea00' : (b.cs ? '#ff00ff' : col);
+            ctx.globalAlpha = 0.28;
+            ctx.lineWidth = b.cs ? 3 : 2;
+            ctx.setLineDash([8, 8]);
+            ctx.beginPath();
+            ctx.moveTo(b.x, b.y);
+            ctx.lineTo(tgt.x, tgt.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+
           ctx.save();
+          const bAlpha = b.st ? 0.22 : 1;
           if (b.trail && b.trail.length > 1) {
             ctx.strokeStyle = col;
-            ctx.lineWidth = 6;
-            ctx.globalAlpha = 0.45;
+            ctx.lineWidth = b.od ? 9 : 6;
+            ctx.globalAlpha = 0.48 * bAlpha;
             ctx.beginPath();
             ctx.moveTo(b.trail[0].x, b.trail[0].y);
             for (let i = 1; i < b.trail.length; i++) ctx.lineTo(b.trail[i].x, b.trail[i].y);
             ctx.stroke();
           }
-          ctx.globalAlpha = 1;
+
+          // FAKE DROP 急ブレーキリング
+          if (b.fdT > 0) {
+            ctx.globalAlpha = 0.9;
+            ctx.strokeStyle = '#e879f9';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r + 12 + Math.sin(t * 25) * 4, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          // OVERDRIVE 炎スパイクリング
+          if (b.od) {
+            ctx.globalAlpha = 0.85;
+            ctx.strokeStyle = '#ff5500';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r + 9, t * 12, t * 12 + Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          ctx.globalAlpha = bAlpha;
           ctx.fillStyle = col;
           ctx.beginPath();
           ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
@@ -9098,8 +9822,30 @@
           ctx.beginPath();
           ctx.arc(b.x, b.y, b.r * 0.48, 0, Math.PI * 2);
           ctx.fill();
+
+          // ボム状態テキスト（LOST / HOT POTATO / FAKE / SPEED）
+          ctx.globalAlpha = 1;
+          ctx.textAlign = 'center';
+          if (b.lt > 0) {
+            ctx.font = '900 12px Orbitron, sans-serif';
+            ctx.fillStyle = '#00f0ff';
+            ctx.fillText('? LOST', b.x, b.y - b.r - 10);
+          } else if (b.potatoTimer > 0) {
+            ctx.font = '900 12px Orbitron, sans-serif';
+            ctx.fillStyle = b.potatoTimer <= 3 ? '#ff2a55' : '#ffea00';
+            ctx.fillText(`💣 ${b.potatoTimer.toFixed(1)}s`, b.x, b.y - b.r - 10);
+          } else if (b.fdT > 0) {
+            ctx.font = '900 11px Orbitron, sans-serif';
+            ctx.fillStyle = '#e879f9';
+            ctx.fillText('FAKE!!', b.x, b.y - b.r - 10);
+          } else if (!b.st && b.kmh > 0) {
+            ctx.font = '800 10px Orbitron, sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(`${b.kmh}km/h`, b.x, b.y + b.r + 12);
+          }
           ctx.restore();
         }
+
         // パーティクル描画
         if (frame.particles && frame.particles.length > 0) {
           ctx.save();
@@ -9184,6 +9930,32 @@
 
         ctx.restore();
 
+        // カットイン帯（リプレイ再現）
+        if (frame.cutin) {
+          const ci = frame.cutin;
+          const alpha = ci.p < 0.15 ? (ci.p / 0.15) : (ci.p > 0.8 ? (1 - ci.p) / 0.2 : 1);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha)) * 0.92;
+          const barH = Math.min(68, h * 0.13);
+          const barY = h * 0.15;
+          ctx.fillStyle = 'rgba(6, 10, 24, 0.88)';
+          ctx.fillRect(0, barY, w, barH);
+          ctx.fillStyle = ci.color || '#00f0ff';
+          ctx.fillRect(0, barY, w, 3);
+          ctx.fillRect(0, barY + barH - 3, w, 3);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `900 ${Math.round(barH * 0.38)}px Orbitron, "Noto Sans JP", sans-serif`;
+          ctx.fillStyle = ci.color || '#00f0ff';
+          ctx.fillText(`${ci.icon || '⚡'} ${ci.label}  //  ${ci.actor || ''}`, w / 2, barY + barH * 0.38);
+          if (ci.sub) {
+            ctx.font = `800 ${Math.round(barH * 0.24)}px "Noto Sans JP", sans-serif`;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(ci.sub, w / 2, barY + barH * 0.74);
+          }
+          ctx.restore();
+        }
+
         if (frame.flashAlpha > 0.01) {
           ctx.save();
           ctx.globalAlpha = frame.flashAlpha;
@@ -9196,7 +9968,7 @@
         ctx.strokeStyle = 'rgba(255, 42, 85, 0.78)';
         ctx.lineWidth = 8;
         ctx.strokeRect(4, 4, w - 8, h - 8);
-        const prog = this.replayFrames.length > 1 ? idx / (this.replayFrames.length - 1) : 1;
+        const prog = frames.length > 1 ? idx / (frames.length - 1) : 1;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
         ctx.fillRect(0, h - 8, w, 8);
         ctx.fillStyle = '#ff2a55';
@@ -11376,7 +12148,7 @@
         const qBar = document.getElementById('quickCallBar');
         if (qBar) qBar.classList.remove('active');
         const pBtn = document.getElementById('passTouchBtn');
-        if (pBtn) pBtn.classList.remove('active', 'boss-skill');
+        if (pBtn) pBtn.classList.remove('active', 'boss-skill', 'cooldown');
         const dBtn = document.getElementById('dashTouchBtn');
         if (dBtn) dBtn.classList.remove('active');
         const bBar = document.getElementById('bossHpBar');
@@ -11542,6 +12314,7 @@
         }
         const pBtnTut = document.getElementById('passTouchBtn');
         if (pBtnTut) {
+          pBtnTut.classList.remove('cooldown');
           const pMain = document.getElementById('passTouchMain');
           const pSub = document.getElementById('passTouchSub');
           if (this.player.isBoss) {
@@ -11719,19 +12492,44 @@
             const allyF = makeDummy({ id: 'tut_ally2', name: 'ALLY', x: bossAllyPos.x, y: bossAllyPos.y, color: '#00d2ff', team: 1, tutAutoParry: true, tutOnlyReceivePass: true });
             this.fighters.push(bossF, allyF);
             this.updateBossHpBar();
-            this.spawnTutorialBomb(185);
-            if (this.bomb) {
-              this.bomb.isPass = true;
-              this.bomb.passTeam = 1;
-              this.bomb.passFromId = allyF.id;
-              const ang = Math.atan2(this.player.y - allyF.y, this.player.x - allyF.x);
-              this.bomb.x = allyF.x + Math.cos(ang) * 32;
-              this.bomb.y = allyF.y + Math.sin(ang) * 32;
-              this.bomb.vx = Math.cos(ang) * 185;
-              this.bomb.vy = Math.sin(ang) * 185;
-            }
+            this.spawnTutorialBossPassBomb(185);
           }
         }
+      }
+
+      spawnTutorialBossPassBomb(speed = 185) {
+        if (!this.player) return;
+        const allyF = this.fighters.find(f => f.id === 'tut_ally2' && f.alive)
+          || this.fighters.find(f => !f.isPlayer && f.alive && this.isSameTeam(f, this.player));
+        const baseX = allyF ? allyF.x : Math.max(120, this.arenaW * 0.25);
+        const baseY = allyF ? allyF.y : this.arenaH * 0.45;
+        const ang = Math.atan2(this.player.y - baseY, this.player.x - baseX);
+        const safeOffset = (allyF ? allyF.radius : 18) + 28;
+        this.bomb = {
+          x: baseX + Math.cos(ang) * safeOffset,
+          y: baseY + Math.sin(ang) * safeOffset,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          speed,
+          radius: 15,
+          targetId: this.player.id,
+          lastHitterId: allyF ? allyF.id : null,
+          lastHitterTeam: 1,
+          isPass: true,
+          passTeam: 1,
+          passFromId: allyF ? allyF.id : 'tut_ally2',
+          passTimer: 6.0,
+          hitGraceTimer: 0.35,
+          trail: [],
+          turnRate: 4.5,
+          curveBoostTimer: 0
+        };
+        if (allyF) {
+          allyF.parryFlash = 0.25;
+          this.shockwaves.push({ x: allyF.x, y: allyF.y, radius: 14, maxRadius: 85, alpha: 0.9, color: '#ffea00' });
+          this.addFloatingText(allyF.x, allyF.y - 34, '⚡ PASS!!', '#ffea00', 17);
+        }
+        this.sfx.playTargetSwitch();
       }
 
       spawnTutorialBomb(speed) {
@@ -12456,7 +13254,12 @@
               this.addFloatingText(fighter.x, fighter.y - 42, `${kh.ps} で味方にパスしよう！`, '#ffea00', 17);
             }
           } else if (c === 'boss' && st === 2) {
-            this.completeTutorialStep('COMBO SPIKE!! COMPLETE!', 'ボスへ2ダメージのコンボスパイク炸裂！ボス戦コースクリア！', 1.7, true);
+            if (isComboSpike && !doTeamPass) {
+              this.completeTutorialStep('COMBO SPIKE!! COMPLETE!', 'ボスへ2ダメージのコンボスパイク炸裂！ボス戦コースクリア！', 1.7, true);
+            } else {
+              const kh = this.getTutorialKeyHints();
+              this.addFloatingText(fighter.x, fighter.y - 42, `金色のパス弾を ${kh.pr} でボスへ弾こう！`, '#ffea00', 16);
+            }
           }
           return;
         }
@@ -13120,14 +13923,17 @@
         this.bgTime += rawDt;
 
         if (this.replay && this.replay.active) {
-          const curF = this.replayFrames[Math.min(this.replayFrames.length - 1, Math.floor(this.replay.index))];
-          const speedScale = (curF && curF.isKoMoment) ? 0.22 : 0.42;
+          const rFrames = this.replay.frames || this.replayFrames;
+          const curF = rFrames[Math.min(rFrames.length - 1, Math.floor(this.replay.index))];
+          const speedScale = this.replay.speedMode === 'normal'
+            ? ((curF && curF.isKoMoment) ? 0.55 : 1.0)
+            : ((curF && curF.isKoMoment) ? 0.22 : 0.42);
           this.replay.accum += rawDt * speedScale;
           while (this.replay.accum >= 0.033) {
             this.replay.accum -= 0.033;
             this.replay.index++;
           }
-          if (this.replay.index >= this.replayFrames.length) {
+          if (this.replay.index >= rFrames.length) {
             this.stopKillcamReplay(true);
           }
         }
@@ -13337,9 +14143,12 @@
             this.moveFighter(this.player, dt);
             const dBtn = document.getElementById('dashTouchBtn');
             if (dBtn) dBtn.classList.toggle('cooldown', (this.player.dashCooldown || 0) > 0);
-            if (this.player.isBoss) {
-              const pBtn = document.getElementById('passTouchBtn');
-              if (pBtn) pBtn.classList.toggle('cooldown', (this.player.bossSkillCooldown || 0) > 0);
+            const pBtn = document.getElementById('passTouchBtn');
+            if (pBtn) {
+              const pCd = this.player.isBoss
+                ? (this.player.bossSkillCooldown || 0) > 0
+                : (this.player.cooldown || 0) > 0;
+              pBtn.classList.toggle('cooldown', pCd);
             }
 
             this.player._lastMx = mx;
@@ -13521,9 +14330,12 @@
           }
           const dBtn = document.getElementById('dashTouchBtn');
           if (dBtn) dBtn.classList.toggle('cooldown', (this.player.dashCooldown || 0) > 0);
-          if (this.player.isBoss) {
-            const pBtn = document.getElementById('passTouchBtn');
-            if (pBtn) pBtn.classList.toggle('cooldown', (this.player.bossSkillCooldown || 0) > 0);
+          const pBtn = document.getElementById('passTouchBtn');
+          if (pBtn) {
+            const pCd = this.player.isBoss
+              ? (this.player.bossSkillCooldown || 0) > 0
+              : (this.player.cooldown || 0) > 0;
+            pBtn.classList.toggle('cooldown', pCd);
           }
 
           const prevPx = this.player.x;
@@ -13873,6 +14685,8 @@
                 } else if (info.spawnNow || this.tutorial.itemPicked) {
                   this.spawnTutorialBomb(165);
                 }
+              } else if (tc === 'boss' && this.tutorial.step === 2) {
+                this.spawnTutorialBossPassBomb(185);
               } else {
                 this.spawnTutorialBomb(this.tutorial.step === 3 ? 205 : 195);
               }
@@ -16886,6 +17700,7 @@
       );
       const network = new NetworkManager(firebaseConfig);
       const ranking = new RankingManager(network);
+      const replayStore = new ReplayStorageManager();
       const shareMgr = new ShareManager(SHARE_CONFIG);
       const gfx = new GraphicsSettings();
       const sfx = new SoundManager();
@@ -17548,6 +18363,15 @@
         const declineBtn = document.getElementById('btnDeclineScore');
 
         bestInfoEl.textContent = `PERSONAL BEST: ${pb.bestScore.toLocaleString()}`;
+        const soloReplayRow = document.getElementById('soloReplayRow');
+        const btnSaveReplaySolo = document.getElementById('btnSaveReplaySolo');
+        if (soloReplayRow) {
+          soloReplayRow.style.display = (game.replayFrames && game.replayFrames.length >= 5) ? 'grid' : 'none';
+        }
+        if (btnSaveReplaySolo) {
+          btnSaveReplaySolo.disabled = false;
+          btnSaveReplaySolo.textContent = '💾 リプレイを記録';
+        }
         askBox.style.display = 'block';
 
         if (pb.isNewBest) {
@@ -18194,8 +19018,13 @@
           return Number(b.elimOrder || 0) - Number(a.elimOrder || 0);
         });
         document.getElementById('vsResultWinner').textContent = res.winnerName || (standings[0] ? standings[0].name : 'WINNER');
-        if (btnWatchReplay) {
-          btnWatchReplay.style.display = (game.replayFrames && game.replayFrames.length >= 5) ? 'inline-flex' : 'none';
+        const vsReplayRow = document.getElementById('vsReplayRow');
+        const btnSaveReplayVersus = document.getElementById('btnSaveReplayVersus');
+        const hasRep = !!(game.replayFrames && game.replayFrames.length >= 5);
+        if (vsReplayRow) vsReplayRow.style.display = hasRep ? 'grid' : 'none';
+        if (btnSaveReplayVersus) {
+          btnSaveReplayVersus.disabled = false;
+          btnSaveReplayVersus.textContent = '💾 リプレイを記録';
         }
         const mvpEl = document.getElementById('vsResultMvpBox');
         if (mvpEl) {
@@ -18775,6 +19604,40 @@
       if (lobbyVipMode) lobbyVipMode.addEventListener('change', () => versus.updateHostSettings({ vipMode: lobbyVipMode.checked }));
       if (lobbyInfectionMode) lobbyInfectionMode.addEventListener('change', () => versus.updateHostSettings({ infectionMode: lobbyInfectionMode.checked }));
       if (lobbyMysteryMutator) lobbyMysteryMutator.addEventListener('change', () => versus.updateHostSettings({ mysteryMutator: lobbyMysteryMutator.checked }));
+      async function saveCurrentReplayWithFeedback(meta = {}, btnEl = null) {
+        const snap = game.buildReplaySnapshot(meta);
+        if (!snap) {
+          showToast('記録できるリプレイデータがありません');
+          return;
+        }
+        if (btnEl) {
+          btnEl.disabled = true;
+          btnEl.textContent = '保存中...';
+        }
+        const res = await replayStore.saveReplay(snap);
+        if (res.ok) {
+          showToast('💾 リプレイを記録しました！（タイトルの「SAVED REPLAYS」から再生可能）', 3200);
+          if (btnEl) btnEl.textContent = '✓ 記録済み';
+        } else {
+          showToast(res.error || 'リプレイの保存に失敗しました');
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.textContent = '💾 リプレイを記録';
+          }
+        }
+      }
+
+      const btnSaveReplayVersus = document.getElementById('btnSaveReplayVersus');
+      const btnWatchReplaySolo = document.getElementById('btnWatchReplaySolo');
+      const btnSaveReplaySolo = document.getElementById('btnSaveReplaySolo');
+      const btnReplaySpeed = document.getElementById('btnReplaySpeed');
+      const btnReplaySaveBar = document.getElementById('btnReplaySaveBar');
+      const btnReplayExportBar = document.getElementById('btnReplayExportBar');
+      const savedReplaysOverlay = document.getElementById('savedReplaysOverlay');
+      const savedReplayList = document.getElementById('savedReplayList');
+      const btnOpenSavedReplays = document.getElementById('btnOpenSavedReplays');
+      const btnCloseSavedReplays = document.getElementById('btnCloseSavedReplays');
+
       if (btnWatchReplay) {
         btnWatchReplay.addEventListener('click', () => {
           versusResultOverlay.classList.remove('active');
@@ -18783,9 +19646,114 @@
           });
         });
       }
+      if (btnSaveReplayVersus) {
+        btnSaveReplayVersus.addEventListener('click', () => {
+          const wName = (lastVersusResult && lastVersusResult.winnerName) || '';
+          saveCurrentReplayWithFeedback({ mode: 'versus', winnerName: wName }, btnSaveReplayVersus);
+        });
+      }
+      if (btnWatchReplaySolo) {
+        btnWatchReplaySolo.addEventListener('click', () => {
+          resultOverlay.classList.remove('active');
+          game.startKillcamReplay(() => {
+            resultOverlay.classList.add('active');
+          });
+        });
+      }
+      if (btnSaveReplaySolo) {
+        btnSaveReplaySolo.addEventListener('click', () => {
+          const m = (lastResult && lastResult.mode) || game.mode || 'duel';
+          const sc = (lastResult && lastResult.score) ? `${lastResult.score.toLocaleString()}pts` : '';
+          saveCurrentReplayWithFeedback({
+            mode: m,
+            title: `${m === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL'} ${sc}`.trim(),
+            maxSpeed: (lastResult && lastResult.maxSpeed) || game.maxSpeedKmh
+          }, btnSaveReplaySolo);
+        });
+      }
+      if (btnReplaySpeed) {
+        btnReplaySpeed.addEventListener('click', () => {
+          game.toggleReplaySpeed();
+        });
+      }
+      if (btnReplaySaveBar) {
+        btnReplaySaveBar.addEventListener('click', () => {
+          saveCurrentReplayWithFeedback({}, btnReplaySaveBar);
+        });
+      }
+      if (btnReplayExportBar) {
+        btnReplayExportBar.addEventListener('click', () => {
+          game.exportReplayVideo();
+        });
+      }
       if (btnSkipReplay) {
         btnSkipReplay.addEventListener('click', () => {
           game.stopKillcamReplay(true);
+        });
+      }
+
+      async function renderSavedReplaysList() {
+        if (!savedReplayList) return;
+        savedReplayList.innerHTML = '<div class="ranking-empty">読み込み中...</div>';
+        const list = await replayStore.listReplays();
+        if (!list.length) {
+          savedReplayList.innerHTML = '<div class="ranking-empty">記録されたリプレイはまだありません。<br/>試合後のリザルト画面から「💾 リプレイを記録」で保存できます。</div>';
+          return;
+        }
+        savedReplayList.innerHTML = '';
+        list.forEach((rec) => {
+          const card = document.createElement('div');
+          card.className = 'replay-card';
+          const d = new Date(rec.savedAt || Date.now());
+          const dateStr = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          const stDef = ARENA_STAGES[rec.stage];
+          const stName = stDef ? stDef.short : '通常';
+          const spdTxt = rec.maxSpeed ? ` / MAX ${rec.maxSpeed}km/h` : '';
+          card.innerHTML = `
+            <div class="replay-card-info">
+              <div class="replay-card-title">${escHtml(rec.title || 'REPLAY')}</div>
+              <div class="replay-card-meta">${dateStr} ・ 🏟 ${escHtml(stName)}${spdTxt}</div>
+            </div>
+            <div class="replay-card-actions">
+              <button type="button" class="icon-btn active-accent font-cyber" data-act="play">▶ 再生</button>
+              <button type="button" class="icon-btn font-cyber" data-act="video" style="border-color:rgba(255,234,0,0.55); color:#ffea00;">📹 動画</button>
+              <button type="button" class="icon-btn danger font-cyber" data-act="del">🗑</button>
+            </div>
+          `;
+          card.querySelector('[data-act="play"]').addEventListener('click', () => {
+            savedReplaysOverlay.classList.remove('active');
+            titleOverlay.classList.remove('active');
+            game.startKillcamReplay(() => {
+              titleOverlay.classList.add('active');
+              savedReplaysOverlay.classList.add('active');
+            }, rec);
+          });
+          card.querySelector('[data-act="video"]').addEventListener('click', () => {
+            savedReplaysOverlay.classList.remove('active');
+            titleOverlay.classList.remove('active');
+            game.exportReplayVideo(rec, () => {
+              titleOverlay.classList.add('active');
+              savedReplaysOverlay.classList.add('active');
+            });
+          });
+          card.querySelector('[data-act="del"]').addEventListener('click', async () => {
+            await replayStore.deleteReplay(rec.id);
+            showToast('リプレイを削除しました');
+            renderSavedReplaysList();
+          });
+          savedReplayList.appendChild(card);
+        });
+      }
+
+      if (btnOpenSavedReplays) {
+        btnOpenSavedReplays.addEventListener('click', () => {
+          savedReplaysOverlay.classList.add('active');
+          renderSavedReplaysList();
+        });
+      }
+      if (btnCloseSavedReplays) {
+        btnCloseSavedReplays.addEventListener('click', () => {
+          savedReplaysOverlay.classList.remove('active');
         });
       }
       if (lobbyBossRaid) {
