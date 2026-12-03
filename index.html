@@ -3196,7 +3196,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.19</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.20</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -4222,7 +4222,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.19';
+    const APP_VERSION = 'v5.2.20';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -4582,8 +4582,12 @@
               this.isOnline = true;
               badge.className = 'online font-cyber';
               badgeText.textContent = 'ONLINE';
-              this.startPingLoop();
-              this.measurePing();
+              if (this.connMode) {
+                this.startPingLoop();
+                this.measurePing();
+              } else {
+                this.updatePingBadge();
+              }
             } else {
               this.setLocalMode(badge, badgeText);
             }
@@ -4603,14 +4607,14 @@
       startPingLoop() {
         if (this.pingTimer) return;
         this.pingTimer = setInterval(() => {
-          if (this.isOnline && !document.hidden) {
+          if (this.isOnline && this.connMode && !document.hidden) {
             this.measurePing();
           }
         }, 2500);
       }
 
       async measurePing() {
-        if (!this.isOnline || !this.db || this.pingInFlight) return this.pingMs;
+        if (!this.isOnline || !this.db || !this.connMode || this.pingInFlight) return this.pingMs;
         this.pingInFlight = true;
         let measured = null;
         try {
@@ -4648,15 +4652,23 @@
       }
 
       setConnMode(mode) {
+        const prev = this.connMode;
         this.connMode = mode || null;
+        if (!this.connMode) {
+          this.pingMs = null;
+        } else if (!prev && this.isOnline) {
+          this.startPingLoop();
+          this.measurePing();
+        }
         this.updatePingBadge();
       }
 
       updatePingBadge() {
         const el = document.getElementById('networkPingText');
         const modeEl = document.getElementById('networkConnMode');
+        const showVersusNet = !!(this.isOnline && this.connMode);
         if (modeEl) {
-          if (!this.isOnline || !this.connMode) {
+          if (!showVersusNet) {
             modeEl.style.display = 'none';
           } else {
             modeEl.style.display = 'inline';
@@ -4670,7 +4682,7 @@
           }
         }
         if (!el) return;
-        if (!this.isOnline) {
+        if (!showVersusNet) {
           el.style.display = 'none';
           return;
         }
