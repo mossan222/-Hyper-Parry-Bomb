@@ -3064,7 +3064,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.13</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.14</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -3527,7 +3527,7 @@
     <div class="panel" style="max-width: 600px;">
       <div class="mode-badge font-cyber" style="background: rgba(255,42,85,0.2); color: #ff8aa4; margin-bottom: 4px;">SAVED REPLAYS // MAX 12</div>
       <h2 class="game-title font-cyber" style="font-size: 24px; margin-bottom: 4px;">🎬 記録済みリプレイ</h2>
-      <div class="game-subtitle" style="margin-bottom: 6px;">保存したハイライトの再生・動画書き出し(.webm)ができます</div>
+      <div class="game-subtitle" style="margin-bottom: 6px;">保存したハイライトの再生・動画書き出し(.mp4)ができます</div>
       <div class="replay-list" id="savedReplayList">
         <div class="ranking-empty">読み込み中...</div>
       </div>
@@ -4087,7 +4087,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.13';
+    const APP_VERSION = 'v5.2.14';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -9335,7 +9335,7 @@
 
       exportReplayVideo(customReplay = null, onFinish = null) {
         if (typeof MediaRecorder === 'undefined' || !this.canvas || typeof this.canvas.captureStream !== 'function') {
-          showToast('このブラウザは動画録画(.webm)に非対応です（リプレイ記録は利用可能です）', 3400);
+          showToast('このブラウザは動画録画(.mp4)に非対応です（リプレイ記録は利用可能です）', 3400);
           if (typeof onFinish === 'function') onFinish(false);
           return;
         }
@@ -9345,8 +9345,16 @@
           if (typeof onFinish === 'function') onFinish(false);
           return;
         }
-        const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-        const mime = mimeTypes.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+        const mp4Types = [
+          'video/mp4;codecs=avc1.42E01E',
+          'video/mp4;codecs=avc1.4D401E',
+          'video/mp4;codecs=avc1',
+          'video/mp4;codecs=h264',
+          'video/mp4'
+        ];
+        const webmTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+        const supportedMp4 = mp4Types.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+        const mime = supportedMp4 || webmTypes.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
         const stream = this.canvas.captureStream(30);
         let recorder;
         try {
@@ -9361,16 +9369,17 @@
         recorder.onstop = () => {
           try { stream.getTracks().forEach(t => t.stop()); } catch {}
           if (chunks.length > 0) {
-            const blob = new Blob(chunks, { type: mime || 'video/webm' });
+            const actualMime = (recorder && recorder.mimeType) || mime || 'video/mp4';
+            const blob = new Blob(chunks, { type: actualMime });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `hyper-parry-bomb-replay-${Date.now()}.webm`;
+            a.download = `hyper-parry-bomb-replay-${Date.now()}.mp4`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 2000);
-            showToast('📹 リプレイ動画(.webm)を保存しました！', 3200);
+            showToast('📹 リプレイ動画(.mp4)を保存しました！', 3200);
           }
           if (typeof onFinish === 'function') onFinish(true);
         };
