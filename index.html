@@ -145,6 +145,22 @@
     #networkBadge.local .dot {
       background: var(--yellow);
     }
+    #networkConnMode {
+      margin-left: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      background: rgba(0, 240, 255, 0.16);
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      color: #00f0ff;
+    }
+    #networkConnMode.is-rtdb {
+      background: rgba(255, 234, 0, 0.12);
+      border-color: rgba(255, 234, 0, 0.45);
+      color: #ffea00;
+    }
     #networkPingText {
       margin-left: 3px;
       padding-left: 6px;
@@ -3023,6 +3039,7 @@
       <div id="networkBadge" class="local font-cyber">
         <span class="dot"></span>
         <span id="networkBadgeText">CHECKING...</span>
+        <span id="networkConnMode" style="display:none;">RTDB</span>
         <span id="networkPingText" style="display:none;">--ms</span>
       </div>
       <button class="icon-btn font-cyber" id="btnOpenGfx" title="判定調整・グラフィック設定">⚙ 設定</button>
@@ -3179,7 +3196,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.18</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.19</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -4205,7 +4222,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.18';
+    const APP_VERSION = 'v5.2.19';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -4524,6 +4541,7 @@
         this.isOnline = false;
         this.serverTimeOffset = 0;
         this.pingMs = null;
+        this.connMode = null; // 'p2p' | 'rtdb' | null
         this.pingInFlight = false;
         this.pingTimer = null;
         this.onPingProbe = null;
@@ -4629,8 +4647,28 @@
         return this.pingMs;
       }
 
+      setConnMode(mode) {
+        this.connMode = mode || null;
+        this.updatePingBadge();
+      }
+
       updatePingBadge() {
         const el = document.getElementById('networkPingText');
+        const modeEl = document.getElementById('networkConnMode');
+        if (modeEl) {
+          if (!this.isOnline || !this.connMode) {
+            modeEl.style.display = 'none';
+          } else {
+            modeEl.style.display = 'inline';
+            if (this.connMode === 'p2p') {
+              modeEl.textContent = '⚡P2P';
+              modeEl.classList.remove('is-rtdb');
+            } else {
+              modeEl.textContent = 'RTDB';
+              modeEl.classList.add('is-rtdb');
+            }
+          }
+        }
         if (!el) return;
         if (!this.isOnline) {
           el.style.display = 'none';
@@ -4649,6 +4687,7 @@
       setLocalMode(badge, badgeText) {
         this.isOnline = false;
         this.pingMs = null;
+        this.connMode = null;
         badge.className = 'local font-cyber';
         badgeText.textContent = 'LOCAL MODE';
         this.updatePingBadge();
@@ -4896,23 +4935,486 @@
         this.onLobbyChatUpdate = null;
         this.onPlayersPingUpdate = null;
 
+        // WebRTC P2P直結（ホスト⇄クライアント スター型・失敗時はRTDB自動フォールバック）
+        this.rtcSupported = typeof RTCPeerConnection !== 'undefined';
+        this.rtcIceServers = [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' }
+        ];
+        this.rtcPeers = new Map(); // host: clientId -> peerState
+        this.rtcHostPeer = null;   // client: peerState to host
+        this.rtcRefs = [];
+        this.rtcPingSeq = 0;
+        this.rtcPingPending = new Map();
+        this.rtcLastStateSendAt = 0;
+        this.rtcLastInputSendAt = 0;
+
         if (this.net) {
           this.net.onPingProbe = () => this.probeRoomPing();
         }
+      }
+
+      isClientP2PReady() {
+        const hp = this.rtcHostPeer;
+        return !!(hp && hp.fast && hp.fast.readyState === 'open');
+      }
+
+      isHostPeerP2PReady(peerId) {
+        const p = this.rtcPeers.get(peerId);
+        return !!(p && p.fast && p.fast.readyState === 'open');
+      }
+
+      getHostP2PReadyCount() {
+        let cnt = 0;
+        for (const p of this.rtcPeers.values()) {
+          if (p && p.fast && p.fast.readyState === 'open') cnt++;
+        }
+        return cnt;
+      }
+
+      hasAnyRTDBOnlyClients() {
+        if (!this.isHost) return false;
+        const pMap = this.players || {};
+        for (const pid of Object.keys(pMap)) {
+          if (pid === this.myId) continue;
+          if (!this.isHostPeerP2PReady(pid)) return true;
+        }
+        return false;
+      }
+
+      refreshMyConnMode() {
+        if (!this.roomId) {
+          if (this.net) this.net.setConnMode(null);
+          return;
+        }
+        let mode = 'rtdb';
+        if (this.isHost) {
+          mode = this.getHostP2PReadyCount() > 0 ? 'p2p' : 'rtdb';
+        } else {
+          mode = this.isClientP2PReady() ? 'p2p' : 'rtdb';
+        }
+        if (this.net) this.net.setConnMode(mode);
+        if (this.net && this.net.db && this.roomId) {
+          const cur = this.players && this.players[this.myId];
+          if (!cur || cur.conn !== mode) {
+            if (cur) cur.conn = mode;
+            this.net.db.ref(`rooms/${this.roomId}/players/${this.myId}/conn`).set(mode).catch(() => {});
+          }
+        }
+      }
+
+      initRtcForRoom(code) {
+        this.teardownRtc();
+        if (!this.rtcSupported || !this.net || !this.net.db || !code) {
+          this.refreshMyConnMode();
+          return;
+        }
+        this.refreshMyConnMode();
+        if (this.isHost) {
+          this.syncHostRtcPeers();
+        } else {
+          this.listenClientRtcOffer(code);
+        }
+      }
+
+      teardownRtc() {
+        for (const item of this.rtcRefs) {
+          try { item.ref.off(item.event, item.fn); } catch {}
+        }
+        this.rtcRefs = [];
+        for (const p of this.rtcPeers.values()) {
+          this.closeRtcPeerState(p);
+        }
+        this.rtcPeers.clear();
+        if (this.rtcHostPeer) {
+          this.closeRtcPeerState(this.rtcHostPeer);
+          this.rtcHostPeer = null;
+        }
+        for (const entry of this.rtcPingPending.values()) {
+          clearTimeout(entry.timer);
+          entry.resolve(null);
+        }
+        this.rtcPingPending.clear();
+      }
+
+      closeRtcPeerState(p) {
+        if (!p) return;
+        if (Array.isArray(p.refs)) {
+          for (const item of p.refs) {
+            try { item.ref.off(item.event, item.fn); } catch {}
+          }
+          p.refs = [];
+        }
+        try { if (p.fast) p.fast.close(); } catch {}
+        try { if (p.reliable) p.reliable.close(); } catch {}
+        try { if (p.pc) p.pc.close(); } catch {}
+        p.fast = null;
+        p.reliable = null;
+        p.pc = null;
+      }
+
+      syncHostRtcPeers() {
+        if (!this.isHost || !this.rtcSupported || !this.roomId || !this.net || !this.net.db) return;
+        const pMap = this.players || {};
+        const activeIds = new Set(Object.keys(pMap).filter(id => id !== this.myId));
+
+        // 退出したクライアントのP2P接続を掃除
+        for (const [cid, peer] of Array.from(this.rtcPeers.entries())) {
+          if (!activeIds.has(cid)) {
+            this.closeRtcPeerState(peer);
+            this.rtcPeers.delete(cid);
+            this.net.db.ref(`rooms/${this.roomId}/rtc/${cid}`).remove().catch(() => {});
+          }
+        }
+
+        // 新規クライアントへOfferを発行
+        for (const cid of activeIds) {
+          if (!this.rtcPeers.has(cid)) {
+            this.createHostRtcPeer(cid);
+          }
+        }
+        this.refreshMyConnMode();
+      }
+
+      async createHostRtcPeer(clientId) {
+        if (!this.isHost || !this.roomId || !this.net || !this.net.db) return;
+        const roomId = this.roomId;
+        const rtcRef = this.net.db.ref(`rooms/${roomId}/rtc/${clientId}`);
+
+        let pc;
+        try {
+          pc = new RTCPeerConnection({ iceServers: this.rtcIceServers });
+        } catch {
+          return;
+        }
+
+        const peer = {
+          id: clientId,
+          pc,
+          fast: null,
+          reliable: null,
+          remoteDescSet: false,
+          pendingIce: [],
+          refs: [],
+          answerApplied: false
+        };
+        this.rtcPeers.set(clientId, peer);
+
+        const setupChannel = (dc, kind) => {
+          dc.onopen = () => {
+            if (this.roomId !== roomId) return;
+            this.refreshMyConnMode();
+            if (this.net) this.net.measurePing();
+          };
+          dc.onclose = () => {
+            if (this.roomId !== roomId) return;
+            this.refreshMyConnMode();
+          };
+          dc.onerror = () => {};
+          dc.onmessage = (ev) => {
+            this.handleHostRtcMessage(clientId, ev.data);
+          };
+          peer[kind] = dc;
+        };
+
+        try {
+          const fastDc = pc.createDataChannel('fast', { ordered: false, maxRetransmits: 0 });
+          const relDc = pc.createDataChannel('reliable', { ordered: true });
+          setupChannel(fastDc, 'fast');
+          setupChannel(relDc, 'reliable');
+        } catch {
+          this.closeRtcPeerState(peer);
+          this.rtcPeers.delete(clientId);
+          return;
+        }
+
+        pc.onicecandidate = (ev) => {
+          if (ev.candidate && this.roomId === roomId && this.isHost) {
+            rtcRef.child('hostIce').push(ev.candidate.toJSON ? ev.candidate.toJSON() : {
+              candidate: ev.candidate.candidate,
+              sdpMid: ev.candidate.sdpMid,
+              sdpMLineIndex: ev.candidate.sdpMLineIndex
+            }).catch(() => {});
+          }
+        };
+
+        pc.onconnectionstatechange = () => {
+          if (this.roomId !== roomId) return;
+          const st = pc.connectionState;
+          if (st === 'connected') {
+            this.refreshMyConnMode();
+          } else if (st === 'failed' || st === 'closed' || st === 'disconnected') {
+            this.refreshMyConnMode();
+          }
+        };
+
+        // 古いシグナリング情報を掃除してからOffer作成
+        try {
+          await rtcRef.remove();
+          if (this.roomId !== roomId || !this.isHost) return;
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          await rtcRef.child('offer').set({
+            type: offer.type,
+            sdp: offer.sdp,
+            hostId: this.myId,
+            ts: Date.now()
+          });
+        } catch {
+          return;
+        }
+
+        // Answer監視
+        const ansRef = rtcRef.child('answer');
+        const onAnswer = async (snap) => {
+          const ans = snap.val();
+          if (!ans || !ans.sdp || peer.answerApplied || !peer.pc || this.roomId !== roomId) return;
+          peer.answerApplied = true;
+          try {
+            await peer.pc.setRemoteDescription(new RTCSessionDescription({ type: ans.type || 'answer', sdp: ans.sdp }));
+            peer.remoteDescSet = true;
+            while (peer.pendingIce.length > 0) {
+              const cand = peer.pendingIce.shift();
+              try { await peer.pc.addIceCandidate(new RTCIceCandidate(cand)); } catch {}
+            }
+          } catch {}
+        };
+        ansRef.on('value', onAnswer);
+        peer.refs.push({ ref: ansRef, event: 'value', fn: onAnswer });
+
+        // クライアント側ICE監視
+        const cIceRef = rtcRef.child('clientIce');
+        const onClientIce = async (snap) => {
+          const cand = snap.val();
+          if (!cand || !peer.pc || this.roomId !== roomId) return;
+          if (!peer.remoteDescSet) {
+            peer.pendingIce.push(cand);
+          } else {
+            try { await peer.pc.addIceCandidate(new RTCIceCandidate(cand)); } catch {}
+          }
+        };
+        cIceRef.on('child_added', onClientIce);
+        peer.refs.push({ ref: cIceRef, event: 'child_added', fn: onClientIce });
+      }
+
+      listenClientRtcOffer(code) {
+        if (this.isHost || !this.rtcSupported || !this.net || !this.net.db) return;
+        const roomId = code;
+        const rtcRef = this.net.db.ref(`rooms/${roomId}/rtc/${this.myId}`);
+        const offerRef = rtcRef.child('offer');
+        let lastOfferTs = 0;
+
+        const onOffer = async (snap) => {
+          const offer = snap.val();
+          if (!offer || !offer.sdp || this.isHost || this.roomId !== roomId) return;
+          if (offer.ts && offer.ts === lastOfferTs) return;
+          lastOfferTs = offer.ts || Date.now();
+
+          if (this.rtcHostPeer) {
+            this.closeRtcPeerState(this.rtcHostPeer);
+            this.rtcHostPeer = null;
+          }
+
+          let pc;
+          try {
+            pc = new RTCPeerConnection({ iceServers: this.rtcIceServers });
+          } catch {
+            return;
+          }
+
+          const peer = {
+            id: offer.hostId || 'host',
+            pc,
+            fast: null,
+            reliable: null,
+            remoteDescSet: false,
+            pendingIce: [],
+            refs: []
+          };
+          this.rtcHostPeer = peer;
+
+          pc.ondatachannel = (ev) => {
+            const dc = ev.channel;
+            if (!dc) return;
+            const kind = dc.label === 'reliable' ? 'reliable' : 'fast';
+            peer[kind] = dc;
+            dc.onopen = () => {
+              if (this.roomId !== roomId) return;
+              this.refreshMyConnMode();
+              if (this.net) this.net.measurePing();
+            };
+            dc.onclose = () => {
+              if (this.roomId !== roomId) return;
+              this.refreshMyConnMode();
+            };
+            dc.onerror = () => {};
+            dc.onmessage = (msgEv) => {
+              this.handleClientRtcMessage(msgEv.data);
+            };
+          };
+
+          pc.onicecandidate = (ev) => {
+            if (ev.candidate && this.roomId === roomId && !this.isHost) {
+              rtcRef.child('clientIce').push(ev.candidate.toJSON ? ev.candidate.toJSON() : {
+                candidate: ev.candidate.candidate,
+                sdpMid: ev.candidate.sdpMid,
+                sdpMLineIndex: ev.candidate.sdpMLineIndex
+              }).catch(() => {});
+            }
+          };
+
+          pc.onconnectionstatechange = () => {
+            if (this.roomId !== roomId) return;
+            this.refreshMyConnMode();
+          };
+
+          try {
+            await pc.setRemoteDescription(new RTCSessionDescription({ type: offer.type || 'offer', sdp: offer.sdp }));
+            peer.remoteDescSet = true;
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            await rtcRef.child('answer').set({
+              type: answer.type,
+              sdp: answer.sdp,
+              ts: Date.now()
+            });
+            while (peer.pendingIce.length > 0) {
+              const cand = peer.pendingIce.shift();
+              try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch {}
+            }
+          } catch {
+            return;
+          }
+
+          const hIceRef = rtcRef.child('hostIce');
+          const onHostIce = async (iceSnap) => {
+            const cand = iceSnap.val();
+            if (!cand || !peer.pc || this.roomId !== roomId) return;
+            if (!peer.remoteDescSet) {
+              peer.pendingIce.push(cand);
+            } else {
+              try { await peer.pc.addIceCandidate(new RTCIceCandidate(cand)); } catch {}
+            }
+          };
+          hIceRef.on('child_added', onHostIce);
+          peer.refs.push({ ref: hIceRef, event: 'child_added', fn: onHostIce });
+        };
+
+        offerRef.on('value', onOffer);
+        this.rtcRefs.push({ ref: offerRef, event: 'value', fn: onOffer });
+      }
+
+      handleHostRtcMessage(clientId, raw) {
+        if (!this.isHost) return;
+        let msg;
+        try { msg = JSON.parse(raw); } catch { return; }
+        if (!msg || !msg.t) return;
+        if (msg.t === 'in' && msg.d) {
+          this.remoteInputs[clientId] = msg.d;
+        } else if (msg.t === 'ping') {
+          const peer = this.rtcPeers.get(clientId);
+          const dc = peer && (peer.fast && peer.fast.readyState === 'open' ? peer.fast : (peer.reliable && peer.reliable.readyState === 'open' ? peer.reliable : null));
+          if (dc) {
+            try { dc.send(JSON.stringify({ t: 'pong', id: msg.id, ts: msg.ts })); } catch {}
+          }
+        }
+      }
+
+      handleClientRtcMessage(raw) {
+        if (this.isHost) return;
+        let msg;
+        try { msg = JSON.parse(raw); } catch { return; }
+        if (!msg || !msg.t) return;
+        if (msg.t === 'st' && msg.d) {
+          this.latestState = msg.d;
+          if (typeof this.onStateUpdate === 'function') {
+            this.onStateUpdate(msg.d);
+          }
+        } else if (msg.t === 'pong') {
+          const pending = this.rtcPingPending.get(msg.id);
+          if (pending) {
+            clearTimeout(pending.timer);
+            this.rtcPingPending.delete(msg.id);
+            const rtt = Math.max(1, Math.min(999, Math.round(performance.now() - pending.t0)));
+            pending.resolve(rtt);
+          }
+        }
+      }
+
+      measureP2PPingToHost() {
+        if (this.isHost || !this.isClientP2PReady()) return Promise.resolve(null);
+        const dc = this.rtcHostPeer.fast;
+        const id = ++this.rtcPingSeq;
+        const t0 = performance.now();
+        return new Promise((resolve) => {
+          const timer = setTimeout(() => {
+            this.rtcPingPending.delete(id);
+            resolve(null);
+          }, 1200);
+          this.rtcPingPending.set(id, { t0, timer, resolve });
+          try {
+            dc.send(JSON.stringify({ t: 'ping', id, ts: t0 }));
+          } catch {
+            clearTimeout(timer);
+            this.rtcPingPending.delete(id);
+            resolve(null);
+          }
+        });
       }
 
       async probeRoomPing() {
         if (!this.roomId || !this.net || !this.net.db) return null;
         const roomId = this.roomId;
         const myRef = this.net.db.ref(`rooms/${roomId}/players/${this.myId}`);
+
+        // クライアント側でP2P開通済みなら、ホストとの直接UDP往復時間(RTT)を計測
+        if (!this.isHost && this.isClientP2PReady()) {
+          const p2pRtt = await this.measureP2PPingToHost();
+          if (p2pRtt !== null && this.roomId === roomId) {
+            this.refreshMyConnMode();
+            myRef.update({ ping: p2pRtt, conn: 'p2p' }).catch(() => {});
+            if (this.players && this.players[this.myId]) {
+              this.players[this.myId].ping = p2pRtt;
+              this.players[this.myId].conn = 'p2p';
+            }
+            return p2pRtt;
+          }
+        }
+
+        // ホスト側でP2Pクライアントと直接接続中なら、接続中クライアントの平均Pingを表示（DB負荷も軽減）
+        if (this.isHost && this.getHostP2PReadyCount() > 0) {
+          this.refreshMyConnMode();
+          const peerPings = [];
+          for (const cid of this.rtcPeers.keys()) {
+            if (this.isHostPeerP2PReady(cid)) {
+              const cp = this.players && this.players[cid];
+              if (cp && Number.isFinite(Number(cp.ping))) peerPings.push(Number(cp.ping));
+            }
+          }
+          const hostRtt = peerPings.length > 0
+            ? Math.max(1, Math.round(peerPings.reduce((a, b) => a + b, 0) / peerPings.length))
+            : 1;
+          myRef.update({ ping: hostRtt, conn: 'p2p' }).catch(() => {});
+          if (this.players && this.players[this.myId]) {
+            this.players[this.myId].ping = hostRtt;
+            this.players[this.myId].conn = 'p2p';
+          }
+          return hostRtt;
+        }
+
+        // フォールバック：Firebase RTDB 往復計測
         const t0 = performance.now();
         try {
           await myRef.child('pingTs').set(Date.now());
           const rtt = Math.max(1, Math.min(999, Math.round(performance.now() - t0)));
           if (this.roomId === roomId) {
-            myRef.child('ping').set(rtt).catch(() => {});
+            this.refreshMyConnMode();
+            myRef.update({ ping: rtt, conn: 'rtdb' }).catch(() => {});
             if (this.players && this.players[this.myId]) {
               this.players[this.myId].ping = rtt;
+              this.players[this.myId].conn = 'rtdb';
             }
           }
           return rtt;
@@ -5177,6 +5679,8 @@
           const wasHost = this.isHost;
           this.meta = val;
           this.isHost = val.hostId === this.myId;
+          const prevHostId = this._lastRtcHostId || '';
+          const nextHostId = val.hostId || '';
           if (!wasHost && this.isHost) {
             roomRef.child('meta/status').onDisconnect().set('closed');
             this.net.db.ref(`rooms/_public/${code}`).onDisconnect().remove();
@@ -5184,6 +5688,12 @@
           } else if (wasHost && !this.isHost) {
             roomRef.child('meta/status').onDisconnect().cancel();
             this.net.db.ref(`rooms/_public/${code}`).onDisconnect().cancel();
+          }
+          if (wasHost !== this.isHost || (prevHostId && prevHostId !== nextHostId)) {
+            this._lastRtcHostId = nextHostId;
+            this.initRtcForRoom(code);
+          } else {
+            this._lastRtcHostId = nextHostId;
           }
           if (this.isHost) {
             this.syncPublicRoomIndex();
@@ -5229,6 +5739,7 @@
           }
           if (this.isHost) {
             this.syncPublicRoomIndex();
+            this.syncHostRtcPeers();
           }
           if (typeof this.onLobbyUpdate === 'function') {
             this.onLobbyUpdate(this.meta, this.players);
@@ -5238,6 +5749,7 @@
           }
         };
         playersRef.on('value', onPlayers);
+        this.initRtcForRoom(code);
         if (this.net && this.net.isOnline) {
           setTimeout(() => this.net.measurePing(), 150);
         }
@@ -5254,6 +5766,8 @@
         const onState = (snap) => {
           const st = snap.val();
           if (!st) return;
+          // P2P開通済みのクライアントは高速なP2Pチャンネルからのみ状態を受信
+          if (!this.isHost && this.isClientP2PReady()) return;
           this.latestState = st;
           if (!this.isHost && typeof this.onStateUpdate === 'function') {
             this.onStateUpdate(st);
@@ -5347,6 +5861,8 @@
           try { item.ref.off(item.event, item.fn); } catch {}
         }
         this.refs = [];
+        this.teardownRtc();
+        if (this.net) this.net.setConnMode(null);
       }
 
       setMyCosmetics(skin, fx) {
@@ -6065,8 +6581,9 @@
           this.localCallSeq++;
           this.lastCallId = String(extra.callId);
         } else {
-          if (this.inputInFlight) return;
-          const minInterval = moved ? 50 : 260;
+          const useP2PNow = this.isClientP2PReady();
+          if (!useP2PNow && this.inputInFlight) return;
+          const minInterval = useP2PNow ? (moved ? 25 : 160) : (moved ? 50 : 260);
           if (now - this.lastInputPushAt < minInterval) return;
         }
 
@@ -6101,7 +6618,20 @@
           payload.y = rY;
         }
 
-        if (this.inputInFlight && (forceParry || hasCall || hasDash || hasBossSkill)) {
+        // WebRTC P2P開通時はDBを通さずホストへ直接UDP/Reliable送信
+        const isImportant = !!(forceParry || hasCall || hasDash || hasBossSkill);
+        if (this.isClientP2PReady()) {
+          const hp = this.rtcHostPeer;
+          const dc = (isImportant && hp.reliable && hp.reliable.readyState === 'open') ? hp.reliable : hp.fast;
+          if (dc && dc.readyState === 'open' && (isImportant || (dc.bufferedAmount || 0) < 65536)) {
+            try {
+              dc.send(JSON.stringify({ t: 'in', d: payload }));
+              return;
+            } catch {}
+          }
+        }
+
+        if (this.inputInFlight && isImportant) {
           // 進行中パケットがあってもパリィ入力は最新を予約して完了直後に即送出
           this.pendingInput = payload;
           return;
@@ -6128,6 +6658,22 @@
       pushHostState(stateObj, force = false) {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const now = performance.now();
+
+        // 1. P2P開通済みのクライアントへは超低遅延（約33Hz / 重要時は即時）で直接ブロードキャスト
+        const p2pCount = this.getHostP2PReadyCount();
+        if (p2pCount > 0 && (force || (now - this.rtcLastStateSendAt) >= 30)) {
+          this.rtcLastStateSendAt = now;
+          const encoded = JSON.stringify({ t: 'st', d: stateObj });
+          for (const peer of this.rtcPeers.values()) {
+            const dc = (force && peer.reliable && peer.reliable.readyState === 'open') ? peer.reliable : peer.fast;
+            if (dc && dc.readyState === 'open' && (force || (dc.bufferedAmount || 0) < 65536)) {
+              try { dc.send(encoded); } catch {}
+            }
+          }
+        }
+
+        // 2. 全クライアントがP2P開通済みならRTDBへの毎フレーム書き込みをスキップして帯域節約
+        if (!this.hasAnyRTDBOnlyClients()) return;
 
         // 送信詰まり対策：前回の状態送信が完了するまで通常パケットを積み上げない
         if (this.stateInFlight && (now - this.stateInFlightSince) > 900) {
@@ -10453,7 +10999,8 @@
             ms = this.versusMgr.net.pingMs;
           }
           const col = getPingColor(ms);
-          const msTxt = ms !== null ? `${ms}ms` : '--ms';
+          const p2pMark = p.conn === 'p2p' ? '⚡' : '';
+          const msTxt = ms !== null ? `${p2pMark}${ms}ms` : '--ms';
           return `<div class="vpb-row${isMe ? ' is-me' : ''}"><span class="vpb-name">${esc(p.name || 'PLAYER')}</span><span class="vpb-ms" style="color:${col};">${msTxt}</span></div>`;
         });
         board.innerHTML = `<div class="vpb-title">PING (ALL)</div>${rows.join('')}`;
@@ -19307,7 +19854,8 @@
           const tags = [];
           const pPing = (p.ping !== undefined && p.ping !== null && Number.isFinite(Number(p.ping))) ? Number(p.ping) : (isMe && Number.isFinite(net.pingMs) ? net.pingMs : null);
           if (pPing !== null) {
-            tags.push(`<span class="vs-ping-tag font-cyber" style="color:${getPingColor(pPing)};">${pPing}ms</span>`);
+            const p2pMark = p.conn === 'p2p' ? '⚡' : '';
+            tags.push(`<span class="vs-ping-tag font-cyber" style="color:${getPingColor(pPing)};" title="${p.conn === 'p2p' ? 'P2P直接接続' : 'RTDB中継接続'}">${p2pMark}${pPing}ms</span>`);
           }
           if (p.spectatorOnly) tags.push('<span class="vs-chip-tag spec font-cyber">👁観戦</span>');
           else if (p.ready) tags.push('<span class="vs-chip-tag ready font-cyber">READY</span>');
@@ -19374,7 +19922,8 @@
             const tags = [`<span class="vs-chip-tag font-cyber" style="background:${td.bg}; color:${td.color};">${td.name}</span>`];
             const pPing = (p.ping !== undefined && p.ping !== null && Number.isFinite(Number(p.ping))) ? Number(p.ping) : (isMe && Number.isFinite(net.pingMs) ? net.pingMs : null);
             if (pPing !== null) {
-              tags.push(`<span class="vs-ping-tag font-cyber" style="color:${getPingColor(pPing)};">${pPing}ms</span>`);
+              const p2pMark = p.conn === 'p2p' ? '⚡' : '';
+              tags.push(`<span class="vs-ping-tag font-cyber" style="color:${getPingColor(pPing)};" title="${p.conn === 'p2p' ? 'P2P直接接続' : 'RTDB中継接続'}">${p2pMark}${pPing}ms</span>`);
             }
             if (p.spectatorOnly) tags.push('<span class="vs-chip-tag spec font-cyber">👁観戦</span>');
             else if (p.ready) tags.push('<span class="vs-chip-tag ready font-cyber">READY</span>');
