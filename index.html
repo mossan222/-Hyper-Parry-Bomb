@@ -3257,7 +3257,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.23</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.24</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -4319,7 +4319,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.23';
+    const APP_VERSION = 'v5.2.24';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -8905,9 +8905,25 @@
         this.localProfile = this.createDefaultProfile();
         this.globalGhosts = [];
         this.lastFetchAt = 0;
+        this.lastSyncedKey = '';
         this.session = null;
         this.onUpdate = null;
         this.load();
+        this.startAutoSyncWatcher();
+      }
+
+      startAutoSyncWatcher() {
+        let tries = 0;
+        const timer = setInterval(() => {
+          tries++;
+          if (this.net && this.net.isOnline && this.net.db) {
+            clearInterval(timer);
+            this.syncOwnCloudGhost();
+            this.fetchGlobalGhosts(true);
+          } else if (tries >= 25) {
+            clearInterval(timer);
+          }
+        }, 700);
       }
 
       clamp01(v, fallback = 0.5) {
@@ -9007,6 +9023,29 @@
         return this.ranking ? this.ranking.normalizePlayerKey(nm) : 'player';
       }
 
+      async syncOwnCloudGhost(playerName = null) {
+        if (!this.net || !this.net.isOnline || !this.net.db) return false;
+        const savedName = playerName || (this.ranking && this.ranking.getSavedPlayerName()) || '';
+        if (!savedName) return false;
+        const key = this.getOwnCloudKey(savedName);
+        try {
+          const snap = await this.net.db.ref(`rooms/_ghosts/${key}`).once('value');
+          const val = snap.val();
+          if (!val || typeof val !== 'object') return false;
+          const cloud = this.sanitizeProfile(val, savedName);
+          const localSamples = Number(this.localProfile.samples || 0);
+          const localUpdated = Number(this.localProfile.updatedAt || 0);
+          const sameName = this.getOwnCloudKey(this.localProfile.name) === key;
+          if (!sameName || cloud.samples > localSamples || (cloud.samples === localSamples && cloud.updatedAt > localUpdated)) {
+            this.localProfile = cloud;
+            this.lastSyncedKey = key;
+            this.save();
+            return true;
+          }
+        } catch {}
+        return false;
+      }
+
       async deleteOwnCloudGhost() {
         if (!this.net || !this.net.isOnline || !this.net.db) return;
         try {
@@ -9017,16 +9056,38 @@
         } catch {}
       }
 
-      async uploadOwnCloudGhost(playerName) {
+      async uploadOwnCloudGhost(playerName, latestObs = null) {
         if (!this.shareEnabled || !this.net || !this.net.isOnline || !this.net.db) return;
         const cleanName = String(playerName || this.localProfile.name || 'PLAYER').trim().replace(/\s+/g, ' ').slice(0, 10) || 'PLAYER';
         const key = this.getOwnCloudKey(cleanName);
-        const payload = Object.assign({}, this.sanitizeProfile(this.localProfile, cleanName), {
-          name: cleanName,
-          updatedAt: this.net.getServerTime()
-        });
-        delete payload.id;
+        const paramKeys = ['retreatBias', 'aggroBias', 'strafeFreq', 'centerBias', 'justGreed', 'whiffRate', 'speedComposure', 'dashUsage', 'cdEscapeRate', 'justDodgeGreed', 'itemGreed', 'passTendency'];
+
         try {
+          // 別端末からの上書き防止：クラウド側に既存データがあれば合算して引き継ぐ
+          const snap = await this.net.db.ref(`rooms/_ghosts/${key}`).once('value');
+          const existing = snap.val();
+          if (existing && typeof existing === 'object' && latestObs) {
+            const cloud = this.sanitizeProfile(existing, cleanName);
+            if (cloud.samples >= Number(this.localProfile.samples || 0)) {
+              const merged = Object.assign({}, cloud, {
+                name: cleanName,
+                samples: Math.min(9999, cloud.samples + 1),
+                updatedAt: this.net.getServerTime()
+              });
+              for (const k of paramKeys) {
+                merged[k] = this.clamp01(cloud[k] * 0.72 + this.clamp01(latestObs[k], cloud[k]) * 0.28, cloud[k]);
+              }
+              this.localProfile = merged;
+              this.save();
+            }
+          }
+
+          const payload = Object.assign({}, this.sanitizeProfile(this.localProfile, cleanName), {
+            name: cleanName,
+            updatedAt: this.net.getServerTime()
+          });
+          delete payload.id;
+
           await this.net.db.ref(`rooms/_ghosts/${key}`).set(payload);
           const idx = this.globalGhosts.findIndex(g => g.id === key);
           const cached = Object.assign({ id: key }, payload);
@@ -9050,11 +9111,21 @@
           const val = snap.val();
           if (val && typeof val === 'object') {
             const list = [];
+            const mySavedName = (this.ranking && this.ranking.getSavedPlayerName()) || '';
+            const myKey = mySavedName ? this.getOwnCloudKey(mySavedName) : '';
             for (const [k, v] of Object.entries(val)) {
               if (!v || typeof v !== 'object') continue;
               const p = this.sanitizeProfile(v, 'GHOST');
               p.id = k;
               list.push(p);
+              // 一覧取得時に自分の最新ゴーストが見つかればローカルにも自動同期
+              if (myKey && k === myKey) {
+                const localSamples = Number(this.localProfile.samples || 0);
+                if (p.samples > localSamples || (p.samples === localSamples && p.updatedAt > Number(this.localProfile.updatedAt || 0))) {
+                  this.localProfile = this.sanitizeProfile(p, mySavedName);
+                  this.save();
+                }
+              }
             }
             this.globalGhosts = list;
             if (typeof this.onUpdate === 'function') this.onUpdate();
@@ -9314,9 +9385,9 @@
         }
         this.save();
 
-        // オンライン共有（共有ONならFirebaseへ自動同期）
+        // オンライン共有（共有ONならFirebaseの既存データと合算して自動同期）
         if (this.shareEnabled) {
-          this.uploadOwnCloudGhost(cleanName);
+          this.uploadOwnCloudGhost(cleanName, obs);
         }
         showToast(`👻 ゴーストAIが学習しました！（累計 ${lp.samples}試合）`);
         return true;
@@ -19629,6 +19700,10 @@
         btnOpenGfx.addEventListener('click', (e) => {
           e.stopPropagation();
           syncGfxUI();
+          if (typeof ghostAI !== 'undefined') {
+            ghostAI.syncOwnCloudGhost();
+            ghostAI.fetchGlobalGhosts();
+          }
           gfxOverlay.classList.add('active');
         });
       }
@@ -21140,7 +21215,10 @@
 
       // 名前入力は入力のたびに保存
       vsNameInput.addEventListener('change', () => {
-        if (vsNameInput.value.trim()) versus.setPlayerName(vsNameInput.value);
+        if (vsNameInput.value.trim()) {
+          const clean = versus.setPlayerName(vsNameInput.value);
+          if (typeof ghostAI !== 'undefined') ghostAI.syncOwnCloudGhost(clean);
+        }
       });
 
       // ルーム作成（HOST）
