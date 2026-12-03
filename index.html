@@ -3012,7 +3012,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.10</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.11</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -4011,7 +4011,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.10';
+    const APP_VERSION = 'v5.2.11';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -9490,8 +9490,8 @@
           ];
         } else if (stageId === 'warp') {
           g.portals = [
-            { id: 0, pairId: 1, x: 295, y: 360, r: 36, color: '#00f0ff', flash: 0 },
-            { id: 1, pairId: 0, x: 985, y: 360, r: 36, color: '#ff006e', flash: 0 }
+            { id: 0, pairId: 1, x: 295, y: 360, r: 36, color: '#00f0ff', flash: 0, cooldown: 0, maxCooldown: 3.0 },
+            { id: 1, pairId: 0, x: 985, y: 360, r: 36, color: '#ff006e', flash: 0, cooldown: 0, maxCooldown: 3.0 }
           ];
         } else if (stageId === 'boost_gravity') {
           g.boostPads = [
@@ -9559,8 +9559,8 @@
             { id: 1, x: 640, y: 555, r: 30, color: '#ff006e', flash: 0 }
           ];
           g.portals = [
-            { id: 0, pairId: 1, x: 255, y: 360, r: 34, color: '#00f0ff', flash: 0 },
-            { id: 1, pairId: 0, x: 1025, y: 360, r: 34, color: '#ff006e', flash: 0 }
+            { id: 0, pairId: 1, x: 255, y: 360, r: 34, color: '#00f0ff', flash: 0, cooldown: 0, maxCooldown: 3.0 },
+            { id: 1, pairId: 0, x: 1025, y: 360, r: 34, color: '#ff006e', flash: 0, cooldown: 0, maxCooldown: 3.0 }
           ];
           g.boostPads = [
             { x: 150, y: 95, w: 230, h: 52, dir: 'h' },
@@ -9735,6 +9735,7 @@
         }
         for (const pt of this.stageGimmicks.portals) {
           if (pt.flash > 0) pt.flash = Math.max(0, pt.flash - dt);
+          if (pt.cooldown > 0) pt.cooldown = Math.max(0, pt.cooldown - dt);
         }
         if (this.stageGimmicks.pillars) {
           for (const pl of this.stageGimmicks.pillars) {
@@ -9985,14 +9986,18 @@
           }
         }
 
-        // 3. ワープゲート
+        // 3. ワープゲート（ポータル本体にクールタイム3.0秒あり）
         if (this.stageGimmicks.portals && this.stageGimmicks.portals.length > 0 && !(b.warpCooldown > 0)) {
           const portals = this.stageGimmicks.portals;
           for (const pt of portals) {
+            if ((pt.cooldown || 0) > 0) continue;
             const dist = Math.hypot(b.x - pt.x, b.y - pt.y);
             if (dist <= pt.r + b.radius * 0.55) {
               const dest = portals.find(p => p.id === pt.pairId);
-              if (dest) {
+              if (dest && !((dest.cooldown || 0) > 0)) {
+                const cdDur = pt.maxCooldown || 3.0;
+                pt.cooldown = cdDur;
+                dest.cooldown = cdDur;
                 b.warpCooldown = 0.45;
                 b.x = dest.x;
                 b.y = dest.y;
@@ -10521,6 +10526,9 @@
           arenaStage: this.versusArenaStage || 'standard',
           windDir: this.windDir || 0,
           stageTime: Math.round((this.stageTime || 0) * 100) / 100,
+          portalCd: (this.stageGimmicks && this.stageGimmicks.portals && this.stageGimmicks.portals.length > 0)
+            ? Math.round(Math.max(...this.stageGimmicks.portals.map(p => p.cooldown || 0)) * 100) / 100
+            : 0,
           laser: (this.stageGimmicks && this.stageGimmicks.hasLaserSweep) ? {
             ph: this.laserSweep.phase, ax: this.laserSweep.axis, pos: Math.round(this.laserSweep.pos)
           } : null,
@@ -10707,6 +10715,11 @@
         }
         if (typeof st.stageTime === 'number') {
           this.stageTime = st.stageTime;
+        }
+        if (typeof st.portalCd === 'number' && this.stageGimmicks && this.stageGimmicks.portals) {
+          for (const pt of this.stageGimmicks.portals) {
+            pt.cooldown = Math.max(0, st.portalCd);
+          }
         }
         if (st.laser && typeof st.laser === 'object') {
           const prevPh = this.laserSweep ? this.laserSweep.phase : 'idle';
@@ -11169,7 +11182,10 @@
           this.addFloatingText(ev.x, ev.y - 38, '⚡ LASER STUN!!', '#ff2a55', 18);
         } else if (ev.type === 'warp_gate') {
           if (this.stageGimmicks && this.stageGimmicks.portals) {
-            for (const pt of this.stageGimmicks.portals) pt.flash = 0.36;
+            for (const pt of this.stageGimmicks.portals) {
+              pt.flash = 0.36;
+              pt.cooldown = pt.maxCooldown || 3.0;
+            }
           }
           this.sfx.playBlinkWarp();
           this.shakePower = Math.max(this.shakePower, 10);
@@ -15429,36 +15445,73 @@
           ctx.restore();
         }
 
-        // 4. ワープゲート（WARP GATE）
+        // 4. ワープゲート（WARP GATE・クールタイム表示つき）
         if (g.portals && g.portals.length > 0) {
           ctx.save();
           for (const pt of g.portals) {
             const fl = Math.min(1, (pt.flash || 0) / 0.36);
+            const cd = pt.cooldown || 0;
+            const maxCd = pt.maxCooldown || 3.0;
+            const isCooling = cd > 0;
             const rr = pt.r + fl * 9;
-            const grad = ctx.createRadialGradient(pt.x, pt.y, 4, pt.x, pt.y, rr);
-            grad.addColorStop(0, '#ffffff');
-            grad.addColorStop(0.45, pt.color);
-            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.globalAlpha = 0.55 + fl * 0.4;
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, rr, 0, Math.PI * 2);
-            ctx.fill();
 
-            ctx.globalAlpha = 0.95;
-            ctx.strokeStyle = pt.color;
-            ctx.lineWidth = 3.5;
-            ctx.setLineDash([12, 8]);
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, rr, t * 3.2, t * 3.2 + Math.PI * 2);
-            ctx.stroke();
-            ctx.setLineDash([]);
+            if (isCooling) {
+              // クールタイム中：暗め表示＋リチャージ進捗リング＋残り秒数
+              ctx.globalAlpha = 0.25 + fl * 0.35;
+              ctx.fillStyle = '#1e293b';
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, rr, 0, Math.PI * 2);
+              ctx.fill();
 
-            ctx.font = '900 10px Orbitron, sans-serif';
-            ctx.fillStyle = '#ffffff';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('WARP', pt.x, pt.y);
+              ctx.globalAlpha = 0.45;
+              ctx.strokeStyle = '#64748b';
+              ctx.lineWidth = 3;
+              ctx.setLineDash([6, 6]);
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, rr, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              // 回復進捗アーク
+              const progress = Math.max(0, Math.min(1, 1 - cd / maxCd));
+              ctx.globalAlpha = 0.95;
+              ctx.strokeStyle = pt.color;
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+              ctx.stroke();
+
+              ctx.font = '900 11px Orbitron, sans-serif';
+              ctx.fillStyle = '#cbd5e1';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`${cd.toFixed(1)}s`, pt.x, pt.y);
+            } else {
+              const grad = ctx.createRadialGradient(pt.x, pt.y, 4, pt.x, pt.y, rr);
+              grad.addColorStop(0, '#ffffff');
+              grad.addColorStop(0.45, pt.color);
+              grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              ctx.globalAlpha = 0.55 + fl * 0.4;
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, rr, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.globalAlpha = 0.95;
+              ctx.strokeStyle = pt.color;
+              ctx.lineWidth = 3.5;
+              ctx.setLineDash([12, 8]);
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, rr, t * 3.2, t * 3.2 + Math.PI * 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.font = '900 10px Orbitron, sans-serif';
+              ctx.fillStyle = '#ffffff';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('WARP', pt.x, pt.y);
+            }
           }
           ctx.restore();
         }
