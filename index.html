@@ -145,6 +145,86 @@
     #networkBadge.local .dot {
       background: var(--yellow);
     }
+    #networkPingText {
+      margin-left: 3px;
+      padding-left: 6px;
+      border-left: 1px solid rgba(255, 255, 255, 0.22);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .vs-ping-tag {
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(5, 10, 22, 0.85);
+      border: 1px solid currentColor;
+      flex-shrink: 0;
+      letter-spacing: 0.03em;
+    }
+    /* オンライン対戦中：全員のPing一覧ミニパネル */
+    #versusPingBoard {
+      position: fixed;
+      top: 66px;
+      left: 12px;
+      z-index: 24;
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 126px;
+      max-width: 185px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(6, 10, 22, 0.82);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      pointer-events: none;
+    }
+    #versusPingBoard.active {
+      display: flex;
+    }
+    .vpb-title {
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--text-sub);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 2px;
+      margin-bottom: 1px;
+    }
+    .vpb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #e2e8f0;
+    }
+    .vpb-row.is-me {
+      color: #00f0ff;
+    }
+    .vpb-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 105px;
+    }
+    .vpb-ms {
+      flex-shrink: 0;
+      font-weight: 900;
+    }
+    @media (max-width: 960px), (max-height: 540px) {
+      #versusPingBoard {
+        top: calc(48px + env(safe-area-inset-top, 0px));
+        left: calc(10px + env(safe-area-inset-left, 0px));
+        padding: 4px 6px;
+        min-width: 104px;
+        max-width: 150px;
+      }
+      .vpb-row { font-size: 9.5px; gap: 5px; }
+      .vpb-name { max-width: 82px; }
+    }
 
     /* コントロールボタン＆音量スライダー */
     .ctrl-pill {
@@ -2943,6 +3023,7 @@
       <div id="networkBadge" class="local font-cyber">
         <span class="dot"></span>
         <span id="networkBadgeText">CHECKING...</span>
+        <span id="networkPingText" style="display:none;">--ms</span>
       </div>
       <button class="icon-btn font-cyber" id="btnOpenGfx" title="判定調整・グラフィック設定">⚙ 設定</button>
       <button class="icon-btn font-cyber" id="btnFullscreen" title="フルスクリーン切替 (Fキー)">⛶ FULL</button>
@@ -2980,6 +3061,9 @@
       </div>
     </div>
   </div>
+
+  <!-- オンライン対戦 全員Ping一覧パネル -->
+  <div id="versusPingBoard" class="font-cyber" aria-label="プレイヤーPing一覧"></div>
 
   <!-- プレイ画面内ミニ凡例 -->
   <div id="hudLegend">
@@ -3095,7 +3179,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.16</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.18</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -4121,7 +4205,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.16';
+    const APP_VERSION = 'v5.2.18';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -4166,6 +4250,24 @@
         box.classList.remove('show');
       }, duration);
     }
+
+    /**
+     * Ping値に応じた視認性カラー取得ヘルパー
+     */
+    function getPingColor(ms) {
+      const n = Number(ms);
+      if (!Number.isFinite(n) || n < 0) return '#8ba3c7';
+      if (n <= 60) return '#00ff88';
+      if (n <= 130) return '#ffea00';
+      return '#ff2a55';
+    }
+
+    // 右クリックメニュー（画像を保存等）をテキスト入力欄以外で完全ロック（右クリックはスキル専用）
+    document.addEventListener('contextmenu', (e) => {
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      e.preventDefault();
+    });
 
     /**
      * 安全なバイブレーション呼び出し（iOS Safari / PC など非対応端末では無害にスキップ）
@@ -4421,6 +4523,11 @@
         this.db = null;
         this.isOnline = false;
         this.serverTimeOffset = 0;
+        this.pingMs = null;
+        this.pingInFlight = false;
+        this.pingTimer = null;
+        this.onPingProbe = null;
+        this.onPingMeasured = null;
         this.init();
       }
 
@@ -4457,6 +4564,8 @@
               this.isOnline = true;
               badge.className = 'online font-cyber';
               badgeText.textContent = 'ONLINE';
+              this.startPingLoop();
+              this.measurePing();
             } else {
               this.setLocalMode(badge, badgeText);
             }
@@ -4473,10 +4582,76 @@
         }
       }
 
+      startPingLoop() {
+        if (this.pingTimer) return;
+        this.pingTimer = setInterval(() => {
+          if (this.isOnline && !document.hidden) {
+            this.measurePing();
+          }
+        }, 2500);
+      }
+
+      async measurePing() {
+        if (!this.isOnline || !this.db || this.pingInFlight) return this.pingMs;
+        this.pingInFlight = true;
+        let measured = null;
+        try {
+          if (typeof this.onPingProbe === 'function') {
+            measured = await this.onPingProbe();
+          }
+          if (measured === null || !Number.isFinite(measured)) {
+            const t0 = performance.now();
+            try {
+              const baseUrl = String(this.config.databaseURL || '').replace(/\/+$/, '');
+              const res = await fetch(`${baseUrl}/rankings/duel.json?shallow=true&_=${Date.now()}`, { cache: 'no-store' });
+              if (res && res.ok) {
+                measured = Math.max(1, Math.min(999, Math.round(performance.now() - t0)));
+              }
+            } catch {}
+            if (measured === null) {
+              const t1 = performance.now();
+              await this.db.ref('rooms/_public').limitToFirst(1).once('value');
+              measured = Math.max(1, Math.min(999, Math.round(performance.now() - t1)));
+            }
+          }
+          if (measured !== null && Number.isFinite(measured)) {
+            this.pingMs = measured;
+            this.updatePingBadge();
+            if (typeof this.onPingMeasured === 'function') {
+              this.onPingMeasured(measured);
+            }
+          }
+        } catch {
+          // 計測エラーは無視して次回再試行
+        } finally {
+          this.pingInFlight = false;
+        }
+        return this.pingMs;
+      }
+
+      updatePingBadge() {
+        const el = document.getElementById('networkPingText');
+        if (!el) return;
+        if (!this.isOnline) {
+          el.style.display = 'none';
+          return;
+        }
+        el.style.display = 'inline';
+        if (this.pingMs === null || !Number.isFinite(this.pingMs)) {
+          el.textContent = '--ms';
+          el.style.color = '#8ba3c7';
+        } else {
+          el.textContent = `${this.pingMs}ms`;
+          el.style.color = getPingColor(this.pingMs);
+        }
+      }
+
       setLocalMode(badge, badgeText) {
         this.isOnline = false;
+        this.pingMs = null;
         badge.className = 'local font-cyber';
         badgeText.textContent = 'LOCAL MODE';
+        this.updatePingBadge();
       }
     }
 
@@ -4719,6 +4894,31 @@
         this.onSpectatorAction = null;
         this.onIntermission = null;
         this.onLobbyChatUpdate = null;
+        this.onPlayersPingUpdate = null;
+
+        if (this.net) {
+          this.net.onPingProbe = () => this.probeRoomPing();
+        }
+      }
+
+      async probeRoomPing() {
+        if (!this.roomId || !this.net || !this.net.db) return null;
+        const roomId = this.roomId;
+        const myRef = this.net.db.ref(`rooms/${roomId}/players/${this.myId}`);
+        const t0 = performance.now();
+        try {
+          await myRef.child('pingTs').set(Date.now());
+          const rtt = Math.max(1, Math.min(999, Math.round(performance.now() - t0)));
+          if (this.roomId === roomId) {
+            myRef.child('ping').set(rtt).catch(() => {});
+            if (this.players && this.players[this.myId]) {
+              this.players[this.myId].ping = rtt;
+            }
+          }
+          return rtt;
+        } catch {
+          return null;
+        }
       }
 
       loadOrCreatePlayerId() {
@@ -4853,6 +5053,7 @@
           fx: myCos.fx,
           ready: false,
           spectatorOnly: false,
+          ping: Number.isFinite(this.net.pingMs) ? this.net.pingMs : null,
           joinedAt: now,
           connected: true
         };
@@ -4925,6 +5126,7 @@
             fx: myCos.fx,
             ready: false,
             spectatorOnly: false,
+            ping: Number.isFinite(this.net.pingMs) ? this.net.pingMs : null,
             joinedAt: Date.now(),
             connected: true
           };
@@ -5031,8 +5233,14 @@
           if (typeof this.onLobbyUpdate === 'function') {
             this.onLobbyUpdate(this.meta, this.players);
           }
+          if (typeof this.onPlayersPingUpdate === 'function') {
+            this.onPlayersPingUpdate(this.players);
+          }
         };
         playersRef.on('value', onPlayers);
+        if (this.net && this.net.isOnline) {
+          setTimeout(() => this.net.measurePing(), 150);
+        }
         this.refs.push({ ref: playersRef, event: 'value', fn: onPlayers });
 
         const inputsRef = roomRef.child('inputs');
@@ -8249,9 +8457,24 @@
           this.mouse.y = (e.clientY - rect.top - this.offsetY) / this.scale;
         });
         this.canvas.addEventListener('contextmenu', (e) => {
-          if (this.state === 'playing' && this.isTeamBattle()) e.preventDefault();
+          e.preventDefault();
         });
         this.canvas.addEventListener('mousedown', (e) => {
+          if (e.button === 2) {
+            e.preventDefault();
+            if (this.state !== 'playing') return;
+            if (this.isTouchDevice && (performance.now() - this.lastTouchTime < 800 || this.joystick.active)) return;
+            if (performance.now() - this.lastTouchTime < 700) return;
+            if (this.isTeamBattle() || this.isBossRaid()) {
+              this.bgm.ensureStarted();
+              if (this.player && this.player.isBoss) {
+                this.triggerPlayerBossSkill();
+              } else {
+                this.triggerPlayerParry(true);
+              }
+            }
+            return;
+          }
           if (this.state !== 'playing') return;
           // スマホのタッチ操作（移動スティックタップ等）由来の互換マウスイベントでは弾かない
           if (this.isTouchDevice && (performance.now() - this.lastTouchTime < 800 || this.joystick.active)) return;
@@ -8259,14 +8482,6 @@
           if (e.button === 0) {
             this.bgm.ensureStarted();
             this.triggerPlayerParry(false);
-          } else if (e.button === 2 && this.isTeamBattle()) {
-            e.preventDefault();
-            this.bgm.ensureStarted();
-            if (this.player && this.player.isBoss) {
-              this.triggerPlayerBossSkill();
-            } else {
-              this.triggerPlayerParry(true);
-            }
           }
         });
 
@@ -8826,6 +9041,8 @@
         document.getElementById('touchControls').classList.remove('active', 'pc-hud-mode');
         document.getElementById('tutorialBar').classList.remove('active');
         document.getElementById('spectateBanner').classList.remove('active');
+        const vpBoard = document.getElementById('versusPingBoard');
+        if (vpBoard) vpBoard.classList.remove('active');
         const tBar = document.getElementById('teamScoreBar');
         if (tBar) tBar.classList.remove('active');
         const qBar = document.getElementById('quickCallBar');
@@ -9119,6 +9336,8 @@
           });
           f.isBot = r.isBot;
           f.isHuman = !r.isBot;
+          const pRaw = (playersMap && playersMap[r.id]) ? playersMap[r.id] : null;
+          f.ping = (!r.isBot && pRaw && Number.isFinite(Number(pRaw.ping))) ? Number(pRaw.ping) : null;
           f.team = r.team;
           f.isBoss = !!r.isBoss;
           f.enraged = false;
@@ -9208,6 +9427,7 @@
         this.updateMutatorHud();
         this.updateTeamScoreBar();
         this.updateBossHpBar();
+        this.updateVersusPingBoard(playersMap);
         if (this.versusMutators.length > 0) {
           const mTxt = this.versusMutators.map(k => MYSTERY_MUTATORS[k] ? MYSTERY_MUTATORS[k].short : k).join(' + ');
           this.triggerCustomCutin('🎰 MUTATOR ACTIVE!!', 'MYSTERY RULE', mTxt, '#e879f9', '🎰', 'ARENA');
@@ -10201,6 +10421,45 @@
         return Math.max(0.12, base);
       }
 
+      updateVersusPingBoard(playersMap = null) {
+        const board = document.getElementById('versusPingBoard');
+        if (!board) return;
+        if (this.mode !== 'versus' || this.state !== 'playing') {
+          board.classList.remove('active');
+          return;
+        }
+        const pMap = playersMap || (this.versusMgr && this.versusMgr.players) || {};
+        // 各ファイターの f.ping も最新値へ同期
+        for (const f of this.fighters) {
+          if (!f || f.isBot) continue;
+          const pInfo = pMap[f.id];
+          if (pInfo && pInfo.ping !== undefined && pInfo.ping !== null && Number.isFinite(Number(pInfo.ping))) {
+            f.ping = Number(pInfo.ping);
+          } else if (f.isPlayer && this.versusMgr && this.versusMgr.net && Number.isFinite(this.versusMgr.net.pingMs)) {
+            f.ping = this.versusMgr.net.pingMs;
+          }
+        }
+        const realList = Object.values(pMap).filter(Boolean).sort((a, b) => Number(a.joinedAt || 0) - Number(b.joinedAt || 0));
+        if (realList.length === 0) {
+          board.classList.remove('active');
+          return;
+        }
+        const myId = this.versusMgr ? this.versusMgr.myId : '';
+        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const rows = realList.map((p) => {
+          const isMe = p.id === myId;
+          let ms = (p.ping !== undefined && p.ping !== null && Number.isFinite(Number(p.ping))) ? Number(p.ping) : null;
+          if (ms === null && isMe && this.versusMgr && this.versusMgr.net && Number.isFinite(this.versusMgr.net.pingMs)) {
+            ms = this.versusMgr.net.pingMs;
+          }
+          const col = getPingColor(ms);
+          const msTxt = ms !== null ? `${ms}ms` : '--ms';
+          return `<div class="vpb-row${isMe ? ' is-me' : ''}"><span class="vpb-name">${esc(p.name || 'PLAYER')}</span><span class="vpb-ms" style="color:${col};">${msTxt}</span></div>`;
+        });
+        board.innerHTML = `<div class="vpb-title">PING (ALL)</div>${rows.join('')}`;
+        board.classList.add('active');
+      }
+
       updateBossHpBar() {
         const bar = document.getElementById('bossHpBar');
         if (!bar || !this.isBossRaid()) return;
@@ -10345,7 +10604,7 @@
         if ((this.player.bossSkillCooldown || 0) > 0) return;
 
         if (this.versusRole === 'client' && this.versusMgr) {
-          this.player.bossSkillCooldown = 11.0;
+          this.player.bossSkillCooldown = this.player.enraged ? 4.5 : 6.0;
           this.sfx.playFakeDrop();
           this.addFloatingText(this.player.x, this.player.y - 44, '⚡ FAKE PULSE!!', '#e879f9', 22);
           this.versusMgr.pushClientInput(
@@ -10361,7 +10620,7 @@
         if (!boss || !boss.alive || !boss.isBoss || (boss.bossSkillCooldown || 0) > 0) return;
         const activeBombs = this.getActiveBombs();
         if (activeBombs.length === 0) return;
-        boss.bossSkillCooldown = 11.0;
+        boss.bossSkillCooldown = boss.enraged ? 4.5 : 6.0;
         for (const b of activeBombs) {
           b.fakeDropTimer = Math.max(b.fakeDropTimer || 0, 0.28);
           this.shockwaves.push({ x: b.x, y: b.y, radius: 14, maxRadius: 190, alpha: 1, color: '#e879f9' });
@@ -12328,6 +12587,8 @@
         document.getElementById('hudLegend').classList.remove('active');
         document.getElementById('touchControls').classList.remove('active', 'pc-hud-mode');
         document.getElementById('spectateBanner').classList.remove('active');
+        const vpBoard = document.getElementById('versusPingBoard');
+        if (vpBoard) vpBoard.classList.remove('active');
         const tBar = document.getElementById('teamScoreBar');
         if (tBar) tBar.classList.remove('active');
         const qBar = document.getElementById('quickCallBar');
@@ -17230,12 +17491,30 @@
                   ? `[${TEAM_DEFS[f.team].short}] `
                   : ''))));
         const displayLabel = tPrefix + (f.isPlayer ? 'YOU' : f.name);
+        const showFighterPing = this.mode === 'versus' && !f.isBot && f.ping !== null && f.ping !== undefined && Number.isFinite(Number(f.ping));
         ctx.font = '700 12px Orbitron, "Noto Sans JP", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = f.isPlayer
+        const labelColor = f.isPlayer
           ? (isTargeted ? '#ff5c8a' : (this.isTeamBattle() ? f.color : '#00f0ff'))
           : (this.isTeamBattle() ? f.color : 'rgba(255, 255, 255, 0.9)');
-        ctx.fillText(displayLabel, f.x, f.y - f.radius - 10);
+        if (showFighterPing) {
+          const pingStr = ` ${Math.round(Number(f.ping))}ms`;
+          const nameW = ctx.measureText(displayLabel).width;
+          ctx.font = '800 10px Orbitron, sans-serif';
+          const pingW = ctx.measureText(pingStr).width;
+          const startX = f.x - (nameW + pingW) / 2;
+          ctx.textAlign = 'left';
+          ctx.font = '700 12px Orbitron, "Noto Sans JP", sans-serif';
+          ctx.fillStyle = labelColor;
+          ctx.fillText(displayLabel, startX, f.y - f.radius - 10);
+          ctx.font = '800 10px Orbitron, sans-serif';
+          ctx.fillStyle = getPingColor(f.ping);
+          ctx.fillText(pingStr, startX + nameW, f.y - f.radius - 10);
+          ctx.textAlign = 'center';
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = labelColor;
+          ctx.fillText(displayLabel, f.x, f.y - f.radius - 10);
+        }
 
         // 連携コール吹き出し
         if (f.callTimer > 0 && f.callText) {
@@ -19026,6 +19305,10 @@
           const isHostP = p.id === meta.hostId;
           const col = VERSUS_COLORS[idx % VERSUS_COLORS.length];
           const tags = [];
+          const pPing = (p.ping !== undefined && p.ping !== null && Number.isFinite(Number(p.ping))) ? Number(p.ping) : (isMe && Number.isFinite(net.pingMs) ? net.pingMs : null);
+          if (pPing !== null) {
+            tags.push(`<span class="vs-ping-tag font-cyber" style="color:${getPingColor(pPing)};">${pPing}ms</span>`);
+          }
           if (p.spectatorOnly) tags.push('<span class="vs-chip-tag spec font-cyber">👁観戦</span>');
           else if (p.ready) tags.push('<span class="vs-chip-tag ready font-cyber">READY</span>');
           if (isHostP) tags.push('<span class="vs-chip-tag host font-cyber">HOST</span>');
@@ -19089,6 +19372,10 @@
             const isMe = p.id === versus.myId;
             const isH = p.id === meta.hostId;
             const tags = [`<span class="vs-chip-tag font-cyber" style="background:${td.bg}; color:${td.color};">${td.name}</span>`];
+            const pPing = (p.ping !== undefined && p.ping !== null && Number.isFinite(Number(p.ping))) ? Number(p.ping) : (isMe && Number.isFinite(net.pingMs) ? net.pingMs : null);
+            if (pPing !== null) {
+              tags.push(`<span class="vs-ping-tag font-cyber" style="color:${getPingColor(pPing)};">${pPing}ms</span>`);
+            }
             if (p.spectatorOnly) tags.push('<span class="vs-chip-tag spec font-cyber">👁観戦</span>');
             else if (p.ready) tags.push('<span class="vs-chip-tag ready font-cyber">READY</span>');
             if (isH) tags.push('<span class="vs-chip-tag host font-cyber">HOST</span>');
@@ -19270,6 +19557,11 @@
       // VersusManager イベント接続
       versus.onLobbyUpdate = (meta, players) => {
         renderLobby(meta, players);
+      };
+      versus.onPlayersPingUpdate = (playersMap) => {
+        if (engine.mode === 'versus' && engine.state === 'playing') {
+          engine.updateVersusPingBoard(playersMap);
+        }
       };
       function showSeriesIntermission(meta) {
         if (!meta || !meta.seriesInfo || !tourneyInterOverlay) return;
