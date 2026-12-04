@@ -3267,7 +3267,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.25</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.26</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -4334,7 +4334,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.25';
+    const APP_VERSION = 'v5.2.26';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -5882,7 +5882,21 @@
 
         const inputsRef = roomRef.child('inputs');
         const onInputs = (snap) => {
-          this.remoteInputs = snap.val() || {};
+          const val = snap.val() || {};
+          const next = {};
+          // P2P開通済みクライアントの最新入力は保持する
+          for (const [cid, data] of Object.entries(this.remoteInputs || {})) {
+            if (this.isHostPeerP2PReady(cid)) {
+              next[cid] = data;
+            }
+          }
+          // RTDB経由のクライアント入力をマージ（P2P開通済みは上書きしない）
+          for (const [cid, data] of Object.entries(val)) {
+            if (!this.isHostPeerP2PReady(cid)) {
+              next[cid] = data;
+            }
+          }
+          this.remoteInputs = next;
         };
         inputsRef.on('value', onInputs);
         this.refs.push({ ref: inputsRef, event: 'value', fn: onInputs });
@@ -6171,7 +6185,7 @@
       shufflePlayerTeams() {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const tc = Math.max(2, Math.min(4, Number((this.meta && this.meta.teamCount) || 2)));
-        const ids = Object.keys(this.players || {});
+        const ids = Object.values(this.players || {}).filter(p => p && !p.spectatorOnly).map(p => p.id);
         for (let i = ids.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
@@ -6250,6 +6264,7 @@
           if (teamMode) {
             patch.bossRaid = false;
             patch.infectionMode = false;
+            if (this.meta && this.meta.matchFormat === 'tournament') patch.matchFormat = 'normal';
           } else {
             patch.vipMode = false;
           }
@@ -6342,8 +6357,18 @@
         }
         let size = 2;
         while (size < shuffled.length) size *= 2;
-        const slots = shuffled.slice();
-        while (slots.length < size) slots.push(null);
+        // BYE（null）を第1ラウンドの各試合に最大1つずつ分散配置（null vs null を防ぐ）
+        const byeCount = size - shuffled.length;
+        const slots = [];
+        let pIdx = 0;
+        for (let m = 0; m < size / 2; m++) {
+          slots.push(shuffled[pIdx++] || null);
+          if (m < byeCount) {
+            slots.push(null);
+          } else {
+            slots.push(shuffled[pIdx++] || null);
+          }
+        }
 
         const rounds = [];
         let curSlots = slots;
@@ -6355,8 +6380,10 @@
             const p1 = curSlots[i];
             const p2 = curSlots[i + 1];
             let winner = null;
-            if (p1 && !p2) winner = p1;
-            else if (!p1 && p2) winner = p2;
+            if (roundIdx === 0) {
+              if (p1 && !p2) winner = p1;
+              else if (!p1 && p2) winner = p2;
+            }
             matches.push({
               id: `r${roundIdx}_m${i / 2}`,
               p1: p1 || null,
@@ -6453,6 +6480,7 @@
         const nextMatchId = (this.meta ? Number(this.meta.matchId || 0) : 0) + 1;
         this.latestResults = null;
         try {
+          this.remoteInputs = {};
           await roomRef.child('inputs').remove();
           await roomRef.child('state').remove();
           await roomRef.child('items').remove();
@@ -6519,7 +6547,7 @@
         try {
           if (this.meta && this.meta.teamMode && this.meta.teamAssign === 'random') {
             const tc = Math.max(2, Math.min(4, Number(this.meta.teamCount || 2)));
-            const ids = Object.keys(this.players || {});
+            const ids = Object.values(this.players || {}).filter(p => p && !p.spectatorOnly).map(p => p.id);
             for (let i = ids.length - 1; i > 0; i--) {
               const j = Math.floor(Math.random() * (i + 1));
               const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
@@ -6534,6 +6562,7 @@
               await roomRef.update(tUpdates);
             }
           }
+          this.remoteInputs = {};
           await roomRef.child('inputs').remove();
           await roomRef.child('results').remove();
           await roomRef.child('state').remove();
@@ -6587,7 +6616,7 @@
           if (this.meta && this.meta.teamMode && this.meta.vipMode && !this.meta.bossRaid) {
             const tc = Math.max(2, Math.min(4, Number(this.meta.teamCount || 2)));
             const maxP = Math.max(2, Math.min(10, Number(this.meta.maxPlayers || 4)));
-            const realP = Object.values(this.players || {}).sort((a, b) => Number(a.joinedAt || 0) - Number(b.joinedAt || 0)).slice(0, maxP);
+            const realP = Object.values(this.players || {}).filter(p => p && !p.spectatorOnly).sort((a, b) => Number(a.joinedAt || 0) - Number(b.joinedAt || 0)).slice(0, maxP);
             const buckets = Array.from({ length: tc }, () => []);
             realP.forEach((p, idx) => {
               const t = Math.max(0, Math.min(tc - 1, Math.floor(Number(p.team != null ? p.team : (idx % tc)))));
@@ -6614,7 +6643,11 @@
 
           if (this.meta && this.meta.bossRaid) {
             const maxP = Math.max(2, Math.min(10, Number(this.meta.maxPlayers || 4)));
-            const realIds = Object.keys(this.players || {}).slice(0, maxP);
+            const realIds = Object.values(this.players || {})
+              .filter(p => p && !p.spectatorOnly)
+              .sort((a, b) => Number(a.joinedAt || 0) - Number(b.joinedAt || 0))
+              .slice(0, maxP)
+              .map(p => p.id);
             const poolIds = realIds.slice();
             if (this.meta.fillBots) {
               let bn = 1;
@@ -6625,7 +6658,7 @@
             }
             const sel = this.meta.bossSelect || 'random';
             let chosenBoss = poolIds[0] || this.myId;
-            if (sel === 'host') {
+            if (sel === 'host' && poolIds.includes(this.meta.hostId || this.myId)) {
               chosenBoss = this.meta.hostId || this.myId;
             } else if (sel === 'prevWinner' && this.lastWinnerId && poolIds.includes(this.lastWinnerId)) {
               chosenBoss = this.lastWinnerId;
@@ -6653,6 +6686,7 @@
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const roomRef = this.net.db.ref(`rooms/${this.roomId}`);
         try {
+          this.remoteInputs = {};
           await roomRef.child('state').remove();
           await roomRef.child('items').remove();
           await roomRef.child('inputs').remove();
@@ -9998,7 +10032,17 @@
         this.items = [];
         this.bombs = [];
         this.dashAfterimages = [];
+        this.versusTeamMode = false;
         this.versusBossRaid = false;
+        this.versusHotPotato = false;
+        this.versusInfectionMode = false;
+        this.versusVipMode = false;
+        this.versusVipIds = [];
+        this.versusStockMode = false;
+        this.versusSharedStock = false;
+        this.versusFriendlyFire = false;
+        this.versusAlwaysHit = false;
+        this.versusMutators = [];
         this.versusArenaStage = 'standard';
         this.initStageGimmicks('standard');
         this.versusShrinkArena = false;
@@ -10243,6 +10287,15 @@
         this.teamInitialSizes = {};
         this.versusTeamMode = false;
         this.versusBossRaid = false;
+        this.versusHotPotato = false;
+        this.versusInfectionMode = false;
+        this.versusVipMode = false;
+        this.versusVipIds = [];
+        this.versusStockMode = false;
+        this.versusSharedStock = false;
+        this.versusFriendlyFire = false;
+        this.versusAlwaysHit = false;
+        this.versusMutators = [];
         this.versusArenaStage = 'standard';
         this.initStageGimmicks('standard');
         this.versusShrinkArena = false;
@@ -10330,7 +10383,7 @@
         this.versusBossRaid = (this.versusMatchFormat === 'tournament' || this.versusInfectionMode) ? false : !!(meta && meta.bossRaid);
         this.versusBossId = (meta && meta.bossId) ? String(meta.bossId) : '';
         this.bossEnraged = false;
-        this.versusTeamMode = (this.versusBossRaid || this.versusInfectionMode) ? false : !!(meta && meta.teamMode);
+        this.versusTeamMode = (this.versusMatchFormat === 'tournament' || this.versusBossRaid || this.versusInfectionMode) ? false : !!(meta && meta.teamMode);
         this.versusVipMode = !!(this.versusTeamMode && meta && meta.vipMode);
         this.versusVipIds = Array.isArray(meta && meta.vipIds) ? meta.vipIds.slice() : (meta && meta.vipIds ? Object.values(meta.vipIds) : []);
         this.versusMutators = Array.isArray(meta && meta.activeMutators) ? meta.activeMutators.slice() : (meta && meta.activeMutators ? Object.values(meta.activeMutators) : []);
@@ -11036,8 +11089,9 @@
             this.replay.recorder = null;
             try { rec.stop(); } catch {}
           }
-          if (this.replay.prevStage && this.replay.prevStage !== this.versusArenaStage) {
+          if (this.replay.prevStage) {
             this.initStageGimmicks(this.replay.prevStage);
+            this.replay.prevStage = null;
           }
           this.replay.active = false;
           this.replay.onEnd = null;
@@ -12834,9 +12888,9 @@
               this.spawnParticles(downed.x, downed.y, 34, tCol, 420);
               this.addFloatingText(downed.x, downed.y - 36, `✨ ${downed.name} REVIVED!!`, '#00ff88', 22);
 
-              // 復活したのが自分なら観戦バナーを消す
+              // 復活したのが自分なら観戦バナー・観戦バーを消す
               if (downed.isPlayer) {
-                document.getElementById('spectateBanner').classList.remove('active');
+                this.updateSpectatorUI();
               }
 
               this.emitVersusEvent({
@@ -13121,6 +13175,7 @@
           f.isVip = !!sf.vp;
           f.isInfected = !!sf.inf;
           if (this.versusInfectionMode) f.color = f.isInfected ? '#c026d3' : '#00f0ff';
+          if (this.versusBossRaid) f.color = f.isBoss ? '#d946ef' : '#00d2ff';
           f.isBounty = !!sf.bn;
           if (f.isBoss) f.radius = 29;
           if (!f.isPlayer) {
@@ -13260,6 +13315,7 @@
               hitCount: sbHit,
               fakeDropArmed: !!sb.fdArmed,
               fakeDropTimer: Math.max(0, Number(sb.fdTimer || 0) - leadSec),
+              lostTargetTimer: Math.max(0, Number(sb.lt || 0) - leadSec),
               stealthActive: !!sb.st,
               overdriveActive: !!sb.od,
               blinkTimer: sb.bl ? 0.08 : 0,
@@ -13330,7 +13386,7 @@
           if (cb) prevById.set(cb.id || (idx + 1), cb);
         });
         this.bombs = rawBombs.filter(Boolean).map((sb, idx) => {
-          const match = prevById.get(sb.id || (idx + 1)) || this.bombs[idx] || null;
+          const match = sb.id != null ? (prevById.get(sb.id) || null) : (this.bombs[idx] || null);
           return syncOneBomb(match, sb);
         }).filter(Boolean);
 
@@ -14522,12 +14578,12 @@
             const rawD = Math.hypot(b.x - this.player.x, b.y - this.player.y);
             const effD = Math.min(d, rawD);
             if (effD <= pRad + b.radius + 14 && effD < bestDist) {
-              bestDist = d;
+              bestDist = effD;
               hitBomb = b;
             }
           }
-          const parryHit = !!hitBomb;
           const parryJust = !!(hitBomb && bestDist <= jRad + hitBomb.radius + 8);
+          const parryHit = !!(hitBomb && (!this.hasMutator('just_only') || parryJust));
           const curHitCount = hitBomb ? Number(hitBomb.hitCount || 0) : (this.bomb ? Number(this.bomb.hitCount || 0) : -1);
 
           this.localPredictedParryAt = performance.now();
@@ -14719,10 +14775,10 @@
       }
 
       executeParry(fighter, isJust, targetBomb = null, isPassRequest = false) {
-        this.versusPendingKo = null;
-        this.localPendingKo = null;
         const b = targetBomb || this.bomb;
         if (!b) return;
+        if (this.versusPendingKo && this.versusPendingKo.bomb === b) this.versusPendingKo = null;
+        if (this.localPendingKo && this.localPendingKo.bomb === b) this.localPendingKo = null;
 
         const prevTarget = b.targetId ? this.fighters.find(f => f.id === b.targetId && f.alive) : null;
         const isComboSpike = !!(this.isTeamBattle() && b.isPass && b.passTeam === fighter.team && b.passFromId !== fighter.id);
@@ -15225,15 +15281,15 @@
           const curTeamStock = Number(this.teamStocks[victim.team] || 0);
           const killerBomb = hitBomb || this.bombs.find(bm => bm.targetId === victim.id) || this.bomb;
           if (this.bombs.length > 1) this.bombs = [this.bombs[0]];
-          if (killerBomb && killerBomb.lastHitterId && killerBomb.lastHitterId !== victim.id) {
-            const killer = this.fighters.find(f => f.id === killerBomb.lastHitterId);
-            if (killer && !this.isSameTeam(killer, victim)) killer.kills = (killer.kills || 0) + 1;
-          }
           const nextStock = Math.max(0, curTeamStock - 1);
           this.teamStocks[victim.team] = nextStock;
           this.updateTeamScoreBar();
 
           if (nextStock > 0) {
+            if (killerBomb && killerBomb.lastHitterId && killerBomb.lastHitterId !== victim.id) {
+              const killer = this.fighters.find(f => f.id === killerBomb.lastHitterId);
+              if (killer && !this.isSameTeam(killer, victim)) killer.kills = (killer.kills || 0) + 1;
+            }
             victim.cooldown = 0;
             victim.invulnTimer = 1.6;
             this.sfx.playExplosion();
@@ -15515,7 +15571,9 @@
           // ゲームオーバー時はBGMを少し絞る（ダッキング演出）
           this.bgm.setDucking(true);
           setTimeout(() => {
-            if (this.state === 'playing') this.triggerGameOver();
+            if (this.state === 'playing' && this.player && !this.player.alive && this.mode !== 'versus' && this.mode !== 'tutorial') {
+              this.triggerGameOver();
+            }
           }, 750);
           return;
         }
@@ -15767,7 +15825,7 @@
         if (this.flashAlpha > 0) this.flashAlpha = Math.max(0, this.flashAlpha - rawDt * 2.2);
 
         // 開始時3カウントダウン進行（カウント中はボム未発射・GO!!で発射）
-        if (this.countdownRemaining > 0) {
+        if (this.countdownRemaining > 0 && !(this.mode === 'versus' && this.versusRole === 'client')) {
           const curInt = Math.min(3, Math.max(1, Math.ceil(this.countdownRemaining / this.countdownStepDur)));
           if (curInt !== this.countdownLastInt) {
             this.countdownLastInt = curInt;
@@ -16194,6 +16252,7 @@
                 f.outOfZoneTimer = 0;
                 this.addFloatingText(f.x, f.y - 34, '⚠ ZONE DAMAGE!', '#ff2a55', 20);
                 this.killFighter(f, null);
+                if (this.versusMatchEnded) break;
               }
             } else {
               f.outOfZoneTimer = Math.max(0, (f.outOfZoneTimer || 0) - dt * 2);
@@ -16956,7 +17015,7 @@
           this.spawnParticles(fighter.x, fighter.y, 26, '#4ade80', 360);
           this.triggerItemCutin('zero_cd', fighter.name, fighter.color);
         } else if (def.id === 'target_swap') {
-          const others = this.fighters.filter(o => o.alive && o.id !== fighter.id);
+          const others = this.fighters.filter(o => o.alive && o.id !== fighter.id && (!this.isTeamBattle() || !this.isSameTeam(o, fighter)));
           if (others.length > 0) {
             let swapped = false;
             let toFighter = null;
@@ -19752,14 +19811,19 @@
         });
       }
       if (btnCloseGfx && gfxOverlay) {
-        btnCloseGfx.addEventListener('click', () => {
+        const closeGfxModal = () => {
           stopCalibration();
+          if (capturingAction) {
+            capturingAction = null;
+            keybinds.isCapturing = false;
+            renderKeybindGrid();
+          }
           gfxOverlay.classList.remove('active');
-        });
+        };
+        btnCloseGfx.addEventListener('click', closeGfxModal);
         gfxOverlay.addEventListener('click', (e) => {
           if (e.target === gfxOverlay) {
-            stopCalibration();
-            gfxOverlay.classList.remove('active');
+            closeGfxModal();
           }
         });
       }
@@ -20249,6 +20313,12 @@
 
       window.addEventListener('keydown', (e) => {
         if (!capturingAction) return;
+        if (!gfxOverlay || !gfxOverlay.classList.contains('active')) {
+          capturingAction = null;
+          keybinds.isCapturing = false;
+          renderKeybindGrid();
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         if (e.code === 'Escape') {
@@ -20541,7 +20611,8 @@
 
       document.getElementById('btnOpenRanking').addEventListener('click', () => openRanking('duel'));
       document.getElementById('btnResultRanking').addEventListener('click', () => {
-        openRanking(lastResult ? lastResult.mode : 'duel');
+        const rankMode = (lastResult && lastResult.mode === 'survival') ? 'survival' : 'duel';
+        openRanking(rankMode);
       });
       document.getElementById('btnCloseRanking').addEventListener('click', () => {
         rankingOverlay.classList.remove('active');
@@ -21254,16 +21325,23 @@
         if (intermissionTimer) { clearInterval(intermissionTimer); intermissionTimer = null; }
         if (tourneyInterOverlay) tourneyInterOverlay.classList.remove('active');
         versusResultOverlay.classList.remove('active');
+        game.stopKillcamReplay(false);
         if (game.state === 'playing') game.stopToTitle();
         bgm.setDucking(false);
         renderLobby(meta, players);
         versusLobbyOverlay.classList.add('active');
       };
       versus.onRoomClosed = (reason) => {
+        if (intermissionTimer) { clearInterval(intermissionTimer); intermissionTimer = null; }
+        if (readyAutoTimer) { clearInterval(readyAutoTimer); readyAutoTimer = null; }
+        if (lobbyReadyCountdown) lobbyReadyCountdown.classList.remove('active');
+        if (tourneyInterOverlay) tourneyInterOverlay.classList.remove('active');
+        if (roomStatsOverlay) roomStatsOverlay.classList.remove('active');
         orientation.setRequireLandscape(false);
         versusLobbyOverlay.classList.remove('active');
         if (versusRulesOverlay) versusRulesOverlay.classList.remove('active');
         versusResultOverlay.classList.remove('active');
+        game.stopKillcamReplay(false);
         if (game.mode === 'versus' && game.state === 'playing') {
           game.stopToTitle();
         }
@@ -22032,6 +22110,11 @@
 
       // ルーム退出
       document.getElementById('btnLeaveRoom').addEventListener('click', async () => {
+        if (readyAutoTimer) { clearInterval(readyAutoTimer); readyAutoTimer = null; }
+        if (lobbyReadyCountdown) lobbyReadyCountdown.classList.remove('active');
+        if (intermissionTimer) { clearInterval(intermissionTimer); intermissionTimer = null; }
+        if (tourneyInterOverlay) tourneyInterOverlay.classList.remove('active');
+        if (roomStatsOverlay) roomStatsOverlay.classList.remove('active');
         orientation.setRequireLandscape(false);
         await versus.leaveRoom(false);
         versusLobbyOverlay.classList.remove('active');
@@ -22073,11 +22156,17 @@
       const rotateBackTitleBtn = document.getElementById('btnRotateBackTitle');
       if (rotateBackTitleBtn) {
         rotateBackTitleBtn.addEventListener('click', async () => {
+          if (intermissionTimer) { clearInterval(intermissionTimer); intermissionTimer = null; }
+          if (readyAutoTimer) { clearInterval(readyAutoTimer); readyAutoTimer = null; }
+          if (lobbyReadyCountdown) lobbyReadyCountdown.classList.remove('active');
+          if (tourneyInterOverlay) tourneyInterOverlay.classList.remove('active');
+          if (roomStatsOverlay) roomStatsOverlay.classList.remove('active');
           orientation.setRequireLandscape(false);
           versusMenuOverlay.classList.remove('active');
           versusLobbyOverlay.classList.remove('active');
           if (versusRulesOverlay) versusRulesOverlay.classList.remove('active');
           versusResultOverlay.classList.remove('active');
+          game.stopKillcamReplay(false);
           if (game.state === 'playing') {
             game.stopToTitle();
           }
@@ -22163,12 +22252,18 @@
         if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
         const tag = document.activeElement ? document.activeElement.tagName : '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        // 設定・ランキング・アイテム図鑑・iOS案内が開いている時は誤爆防止
+        // 設定・ランキング・アイテム図鑑・iOS案内・サブモーダルが開いている時は誤爆防止
         if (
           (gfxOverlay && gfxOverlay.classList.contains('active')) ||
           (rankingOverlay && rankingOverlay.classList.contains('active')) ||
           (itemGuideOverlay && itemGuideOverlay.classList.contains('active')) ||
-          (iosInstallOverlay && iosInstallOverlay.classList.contains('active'))
+          (iosInstallOverlay && iosInstallOverlay.classList.contains('active')) ||
+          (tutorialMenuOverlay && tutorialMenuOverlay.classList.contains('active')) ||
+          (savedReplaysOverlay && savedReplaysOverlay.classList.contains('active')) ||
+          (roomStatsOverlay && roomStatsOverlay.classList.contains('active')) ||
+          (publicRoomsOverlay && publicRoomsOverlay.classList.contains('active')) ||
+          (tourneyInterOverlay && tourneyInterOverlay.classList.contains('active')) ||
+          (document.getElementById('firstTimingOverlay')?.classList.contains('active'))
         ) return;
 
         if (keybinds.isCapturing) return;
