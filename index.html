@@ -1282,14 +1282,24 @@
       .tut-desc { font-size: 11px; }
     }
 
+    /* VS MY GHOST（ミラーマッチ）モードカード */
+    .mode-card.mirror {
+      border-color: rgba(232, 121, 249, 0.42);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.14), rgba(232, 121, 249, 0.08));
+    }
+    .mode-card.mirror:hover {
+      border-color: #e879f9;
+      box-shadow: 0 8px 26px rgba(232, 121, 249, 0.32);
+    }
+    .mode-card.mirror .mode-badge {
+      background: rgba(232, 121, 249, 0.22);
+      color: #f0abfc;
+    }
+
     /* ONLINE VERSUS モードカード・ロビー・対戦リザルト */
     .mode-card.versus {
-      grid-column: span 2;
       border-color: rgba(0, 255, 136, 0.35);
       background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 180, 255, 0.1));
-    }
-    @media (max-width: 480px) {
-      .mode-card.versus { grid-column: span 1; }
     }
     .mode-card.versus:hover {
       border-color: var(--green);
@@ -2960,7 +2970,7 @@
         margin-bottom: 8px !important;
       }
       .mode-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         gap: 8px;
         margin-bottom: 8px;
       }
@@ -3257,7 +3267,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.24</div>
+  <div id="appVersionBadge" class="font-cyber">v5.2.25</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -3333,8 +3343,13 @@
           <div class="mode-name font-cyber">ARENA SURVIVAL</div>
           <div class="mode-desc">プレイヤー＋CPU3人の4人乱闘！最後の1人まで生き残りラウンド制覇を目指せ。</div>
         </div>
+        <div class="mode-card mirror" id="btnStartMirror">
+          <span class="mode-badge font-cyber" id="mirrorModeBadge">MIRROR 1v1</span>
+          <div class="mode-name font-cyber">👻 VS MY GHOST</div>
+          <div class="mode-desc" id="mirrorModeDesc">あなたのクセを学習した自分の分身AIと1対1で直接対決！</div>
+        </div>
         <div class="mode-card versus" id="btnOpenVersus">
-          <span class="mode-badge font-cyber">2–10 PLAYERS // ONLINE ROOM &amp; BOT</span>
+          <span class="mode-badge font-cyber">2–10 PLAYERS // ONLINE</span>
           <div class="mode-name font-cyber">ONLINE VERSUS</div>
           <div class="mode-desc">最大10人のリアルタイムオンライン対戦！ルーム作成・招待リンク共有・残り枠BOT埋め対応。</div>
         </div>
@@ -4319,7 +4334,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.24';
+    const APP_VERSION = 'v5.2.25';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -8138,7 +8153,7 @@
       }
 
       buildSoloShareText(data) {
-        const modeLabel = data.mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL';
+        const modeLabel = data.mode === 'mirror' ? 'VS MY GHOST' : (data.mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL');
         const scoreStr = Number(data.score || 0).toLocaleString();
         const line1 = data.isNewBest
           ? `🏆 HYPER PARRY BOMB（${modeLabel}）で ${scoreStr}点【自己ベスト】！`
@@ -8258,8 +8273,8 @@
 
         const badgeText = type === 'versus'
           ? 'ONLINE VERSUS // LAST STANDING'
-          : (data.mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL');
-        const badgeColor = type === 'versus' ? '#00ff88' : (data.mode === 'duel' ? '#00f0ff' : '#ff5ca8');
+          : (data.mode === 'mirror' ? '👻 VS MY GHOST' : (data.mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL'));
+        const badgeColor = type === 'versus' ? '#00ff88' : (data.mode === 'mirror' ? '#e879f9' : (data.mode === 'duel' ? '#00f0ff' : '#ff5ca8'));
         ctx.font = '800 18px Orbitron, "Noto Sans JP", sans-serif';
         const bw = ctx.measureText(badgeText).width + 36;
         const bx = W - 88 - bw;
@@ -9180,6 +9195,14 @@
         return picked;
       }
 
+      getOwnMirrorProfile() {
+        const savedName = (this.ranking && this.ranking.getSavedPlayerName()) || this.localProfile.name || 'MY GHOST';
+        const prof = this.sanitizeProfile(this.localProfile, savedName);
+        prof.id = 'own_mirror';
+        prof.name = savedName ? savedName.slice(0, 10) : 'MY GHOST';
+        return prof;
+      }
+
       describeStyle(profile = null) {
         const p = profile || this.localProfile;
         if (!p || Number(p.samples || 0) <= 0) {
@@ -9994,7 +10017,7 @@
         document.getElementById('hud').classList.add('active');
         document.getElementById('hudLegend').classList.add('active');
         document.getElementById('quitBtn').style.display = 'inline-flex';
-        document.getElementById('hudWaveLabel').textContent = mode === 'duel' ? 'STAGE' : 'ROUND';
+        document.getElementById('hudWaveLabel').textContent = (mode === 'duel' || mode === 'mirror') ? 'STAGE' : 'ROUND';
 
         this.replayFrames = [];
         this.replaySampleAccum = 0;
@@ -10850,7 +10873,7 @@
         const stage = meta.stage || (this.replay && this.replay.meta && this.replay.meta.stage) || (mode === 'versus' ? (this.versusArenaStage || 'standard') : 'standard');
         const arenaW = Math.round(meta.arenaW || (this.replay && this.replay.meta && this.replay.meta.arenaW) || this.arenaW || 1280);
         const arenaH = Math.round(meta.arenaH || (this.replay && this.replay.meta && this.replay.meta.arenaH) || this.arenaH || 720);
-        const modeLabel = mode === 'versus' ? 'ONLINE VERSUS' : (mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL');
+        const modeLabel = mode === 'versus' ? 'ONLINE VERSUS' : (mode === 'mirror' ? 'VS MY GHOST' : (mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL'));
         const title = meta.title || (meta.winnerName ? `${modeLabel} // ${meta.winnerName}` : modeLabel);
         return {
           title,
@@ -11585,7 +11608,7 @@
       }
 
       isDashEnabled() {
-        return (this.mode === 'duel' || this.mode === 'survival') || ((this.mode === 'versus' || this.mode === 'tutorial') && !!this.versusDashEnabled);
+        return (this.mode === 'duel' || this.mode === 'survival' || this.mode === 'mirror') || ((this.mode === 'versus' || this.mode === 'tutorial') && !!this.versusDashEnabled);
       }
 
       isSameTeam(a, b) {
@@ -14244,11 +14267,12 @@
         const dySurv = Math.min(260, this.arenaH * 0.23);
 
         // プレイヤー生成（縦画面の1v1は下側、横画面は左側）
+        const isOneVsOne = (this.mode === 'duel' || this.mode === 'mirror');
         this.player = this.createFighter({
           id: 'player',
           name: 'YOU',
-          x: this.mode === 'duel' ? (isPortraitArena ? cx : cx - dxDuel) : cx - dxSurv,
-          y: this.mode === 'duel' ? (isPortraitArena ? cy + dyDuel : cy) : cy + dySurv,
+          x: isOneVsOne ? (isPortraitArena ? cx : cx - dxDuel) : cx - dxSurv,
+          y: isOneVsOne ? (isPortraitArena ? cy + dyDuel : cy) : cy + dySurv,
           color: '#00f0ff',
           isPlayer: true
         });
@@ -14259,7 +14283,27 @@
         const overdrive = Math.max(0, this.stage - 5);
 
         const useSoloGhost = !!(this.ghostAI && this.ghostAI.soloGhostEnabled);
-        if (this.mode === 'duel') {
+        if (this.mode === 'mirror') {
+          const cpuSkill = Math.min(0.97, 0.62 + earlySteps * 0.03 + overdrive * 0.055);
+          const gProf = this.ghostAI ? this.ghostAI.getOwnMirrorProfile() : null;
+          const mirrorName = gProf ? `👻${gProf.name}`.slice(0, 12) : '👻MY GHOST';
+          const cpuF = this.createFighter({
+            id: 'cpu_mirror',
+            name: mirrorName,
+            x: isPortraitArena ? cx : cx + dxDuel,
+            y: isPortraitArena ? cy - dyDuel : cy,
+            color: '#e879f9',
+            isPlayer: false,
+            skill: cpuSkill
+          });
+          cpuF.skin = this.player.skin;
+          cpuF.parryFx = this.player.parryFx;
+          cpuF.ghostProfile = gProf;
+          this.fighters.push(cpuF);
+          this.showBanner(overdrive > 0
+            ? `MIRROR STAGE ${this.stage} // OVERDRIVE!`
+            : `MIRROR STAGE ${this.stage} // vs ${mirrorName}`);
+        } else if (this.mode === 'duel') {
           const cpuSkill = Math.min(0.97, 0.56 + earlySteps * 0.03 + overdrive * 0.055);
           const gProf = useSoloGhost ? this.ghostAI.pickGhosts(1)[0] : null;
           const cpuF = this.createFighter({
@@ -20102,6 +20146,16 @@
           const cnt = ghostAI.globalGhosts.length;
           ghostPoolCount.textContent = cnt > 0 ? `共有ゴースト ${cnt}体` : 'プリセット待機中';
         }
+        const mirrorBadge = document.getElementById('mirrorModeBadge');
+        const mirrorDesc = document.getElementById('mirrorModeDesc');
+        if (mirrorBadge) {
+          mirrorBadge.textContent = info.samples > 0 ? `MIRROR 1v1 // ${info.samples}試合学習` : 'MIRROR 1v1';
+        }
+        if (mirrorDesc) {
+          mirrorDesc.textContent = info.samples > 0
+            ? `自分の分身（${info.title.replace(/^\S+\s*/, '')}）と1対1で直接対決！`
+            : 'あなたのクセを学習した自分の分身AIと1対1で直接対決！';
+        }
       }
       ghostAI.onUpdate = syncGhostAIUI;
       syncGhostAIUI();
@@ -20131,6 +20185,15 @@
         orientation.setRequireLandscape(false);
         titleOverlay.classList.remove('active');
         game.startGame('survival');
+      });
+      document.getElementById('btnStartMirror').addEventListener('click', () => {
+        fullscreen.handleAutoTrigger();
+        orientation.setRequireLandscape(false);
+        titleOverlay.classList.remove('active');
+        if (ghostAI && ghostAI.localProfile && Number(ghostAI.localProfile.samples || 0) === 0) {
+          showToast('👻 初期ゴーストと対戦開始！（遊ぶほど自分に似ていきます）', 3200);
+        }
+        game.startGame('mirror');
       });
       // キー設定UIレンダリング＆タイトル操作説明の動的更新
       const keybindGrid = document.getElementById('keybindGrid');
@@ -20321,7 +20384,7 @@
       // リザルト表示（自己ベスト判定＆ランキング確認UI）
       function showResult(res) {
         document.getElementById('resultModeBadge').textContent =
-          res.mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL';
+          res.mode === 'mirror' ? '👻 VS MY GHOST' : (res.mode === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL');
         document.getElementById('resScore').textContent = res.score.toLocaleString();
         document.getElementById('resSpeed').textContent = `${res.maxSpeed} km/h`;
         document.getElementById('resCombo').textContent = res.maxCombo;
@@ -20347,7 +20410,8 @@
           btnSaveReplaySolo.disabled = false;
           btnSaveReplaySolo.textContent = '💾 リプレイを記録';
         }
-        askBox.style.display = 'block';
+        const isMirrorMode = res.mode === 'mirror';
+        askBox.style.display = isMirrorMode ? 'none' : 'block';
 
         if (pb.isNewBest) {
           newRecBanner.classList.add('active');
@@ -20370,7 +20434,10 @@
         const submitBtn = document.getElementById('btnSubmitScore');
         submitBtn.disabled = false;
         submitBtn.textContent = pb.isNewBest ? 'ランキングに載せる' : '登録する';
-        document.getElementById('submitStatus').textContent = '';
+        const statusEl = document.getElementById('submitStatus');
+        statusEl.className = 'status-msg';
+        statusEl.style.color = isMirrorMode ? '#f0abfc' : '';
+        statusEl.textContent = isMirrorMode ? '👻 ミラー対戦は自己ベスト＆ゴースト学習専用モードです' : '';
 
         resultOverlay.classList.add('active');
       }
@@ -21676,7 +21743,7 @@
           const sc = (lastResult && lastResult.score) ? `${lastResult.score.toLocaleString()}pts` : '';
           saveCurrentReplayWithFeedback({
             mode: m,
-            title: `${m === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL'} ${sc}`.trim(),
+            title: `${m === 'mirror' ? 'VS MY GHOST' : (m === 'duel' ? '1v1 DUEL' : 'ARENA SURVIVAL')} ${sc}`.trim(),
             maxSpeed: (lastResult && lastResult.maxSpeed) || game.maxSpeedKmh
           }, btnSaveReplaySolo);
         });
@@ -22108,7 +22175,7 @@
         if (e.code === 'KeyE') {
           if (titleOverlay && titleOverlay.classList.contains('active')) {
             e.preventDefault();
-            const startMode = (lastResult && lastResult.mode === 'survival') ? 'survival' : 'duel';
+            const startMode = (lastResult && (lastResult.mode === 'survival' || lastResult.mode === 'mirror')) ? lastResult.mode : 'duel';
             fullscreen.handleAutoTrigger();
             orientation.setRequireLandscape(false);
             titleOverlay.classList.remove('active');
@@ -22121,7 +22188,7 @@
           if (resultOverlay && resultOverlay.classList.contains('active')) {
             e.preventDefault();
             document.getElementById('btnRetry').click();
-          } else if (game.state === 'playing' && (game.mode === 'duel' || game.mode === 'survival')) {
+          } else if (game.state === 'playing' && (game.mode === 'duel' || game.mode === 'survival' || game.mode === 'mirror')) {
             e.preventDefault();
             game.startGame(game.mode);
             showToast('リトライ！');
