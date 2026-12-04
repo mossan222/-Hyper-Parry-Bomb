@@ -314,7 +314,7 @@
       gap: 8px;
       align-items: center;
       flex-wrap: wrap;
-      max-width: 55vw;
+      max-width: min(55vw, calc(100vw - 425px));
     }
 
     .hud-box {
@@ -390,7 +390,7 @@
       }
       .hud-group {
         gap: 5px;
-        max-width: 52vw;
+        max-width: min(52vw, calc(100vw - 350px));
       }
       .hud-box {
         padding: 3px 7px;
@@ -465,9 +465,12 @@
     /* スマホ縦画面（ポートレート）プレイ最適化（ソロ・チュートリアル用） */
     @media (max-width: 600px) and (orientation: portrait) {
       #hud {
-        top: calc(74px + env(safe-area-inset-top, 0px));
+        top: calc(76px + env(safe-area-inset-top, 0px));
         left: calc(10px + env(safe-area-inset-left, 0px));
         right: calc(10px + env(safe-area-inset-right, 0px));
+      }
+      #versusPingBoard {
+        top: calc(126px + env(safe-area-inset-top, 0px));
       }
       .hud-group {
         max-width: 100%;
@@ -2946,6 +2949,18 @@
         border-radius: 7px;
       }
 
+      /* 横画面1行バーの下に左上HUDとPing一覧を配置して重なりを完全に防止 */
+      #hud {
+        top: calc(38px + env(safe-area-inset-top, 0px));
+        left: calc(10px + env(safe-area-inset-left, 0px));
+      }
+      .hud-group {
+        max-width: calc(100vw - 20px);
+      }
+      #versusPingBoard {
+        top: calc(78px + env(safe-area-inset-top, 0px));
+      }
+
       /* オーバーレイとパネル：横幅を活かして高さを徹底圧縮 */
       .overlay {
         padding: calc(36px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
@@ -3212,7 +3227,7 @@
       display: none;
       flex-direction: column;
       gap: 6px;
-      max-width: min(460px, 62vw);
+      max-width: min(460px, calc(100vw - 425px));
       padding: 8px 11px;
       border-radius: 12px;
       background: rgba(6, 10, 24, 0.9);
@@ -3226,8 +3241,9 @@
     .prac-hud-top {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 6px 10px;
       font-size: 11px;
       font-weight: 900;
       color: #00ff88;
@@ -3263,6 +3279,7 @@
       border-radius: 6px;
       font-size: 12px;
       font-weight: 900;
+      white-space: nowrap;
       background: rgba(148, 163, 184, 0.18);
       color: #e2e8f0;
     }
@@ -3344,11 +3361,11 @@
     @media (max-width: 960px), (max-height: 540px) {
       #parryGaugeHud {
         width: min(210px, 46vw);
-        bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(36px + env(safe-area-inset-bottom, 0px));
         padding: 4px 9px 5px;
       }
       #parryGaugeHud.with-quickcall {
-        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px));
       }
       .pg-head { font-size: 9px; }
       .pg-track { height: 6px; }
@@ -3356,28 +3373,62 @@
         top: calc(8px + env(safe-area-inset-top, 0px));
         left: calc(10px + env(safe-area-inset-left, 0px));
         padding: 5px 8px;
-        max-width: 54vw;
+        max-width: min(420px, calc(100vw - 350px));
       }
+      .prac-hud-top { gap: 4px 8px; }
       .prac-stat-pill { padding: 2px 6px; min-width: 52px; }
       .prac-stat-val { font-size: 11.5px; }
       #practicePanel {
-        top: calc(74px + env(safe-area-inset-top, 0px));
+        top: calc(76px + env(safe-area-inset-top, 0px));
         right: calc(10px + env(safe-area-inset-right, 0px));
         width: 215px;
-        max-height: calc(100dvh - 155px);
+        max-height: calc(100dvh - 165px);
+      }
+    }
+    @media (max-height: 540px), (max-width: 960px) and (orientation: landscape) {
+      #practiceHud {
+        top: calc(38px + env(safe-area-inset-top, 0px));
+        left: calc(10px + env(safe-area-inset-left, 0px));
+        max-width: min(440px, calc(100vw - 240px));
+      }
+      #practicePanel {
+        top: calc(38px + env(safe-area-inset-top, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
+        width: 215px;
+        max-height: calc(100dvh - 224px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       }
     }
     @media (max-width: 600px) and (orientation: portrait) {
       #parryGaugeHud {
         left: calc(10px + env(safe-area-inset-left, 0px));
-        top: calc(56px + env(safe-area-inset-top, 0px));
+        top: calc(126px + env(safe-area-inset-top, 0px));
         bottom: auto;
         transform: none;
         width: min(210px, 56vw);
       }
       #parryGaugeHud.with-quickcall {
         bottom: auto;
-        top: calc(56px + env(safe-area-inset-top, 0px));
+        top: calc(126px + env(safe-area-inset-top, 0px));
+      }
+      #practiceHud {
+        top: calc(76px + env(safe-area-inset-top, 0px));
+        left: calc(10px + env(safe-area-inset-left, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
+        max-width: none;
+        width: auto;
+      }
+      #practicePanel {
+        top: calc(192px + env(safe-area-inset-top, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
+        width: min(215px, calc(100vw - 20px));
+        max-height: calc(100dvh - 392px);
+      }
+      body:has(#practiceHud.active) #parryGaugeHud,
+      body:has(#practiceHud.active) #parryGaugeHud.with-quickcall {
+        top: auto;
+        bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+        left: calc(10px + env(safe-area-inset-left, 0px));
+        width: min(176px, calc(100vw - 140px));
       }
     }
   </style>
