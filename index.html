@@ -3094,6 +3094,292 @@
       .btn-share-x, .btn-save-img { min-height: 48px; padding: 8px 10px; font-size: 12px; }
       #btnBackTitle { margin-top: 6px !important; }
     }
+
+    /* =========================================================================
+       v5.3.0: パリィゲージ HUD・スキルボタン発光・プラクティス道場 UI
+       ========================================================================= */
+    #parryGaugeHud {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 26;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      width: min(280px, 56vw);
+      padding: 6px 12px 7px;
+      border-radius: 12px;
+      background: rgba(6, 10, 24, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.36);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.16);
+      pointer-events: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, bottom 0.2s ease;
+    }
+    #parryGaugeHud.active {
+      display: flex;
+    }
+    #parryGaugeHud.with-quickcall {
+      bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+    }
+    #parryGaugeHud.is-full {
+      border-color: rgba(255, 234, 0, 0.95);
+      box-shadow: 0 0 22px rgba(255, 234, 0, 0.45), inset 0 0 12px rgba(255, 234, 0, 0.18);
+      animation: pgPulse 1s ease-in-out infinite alternate;
+    }
+    #parryGaugeHud.is-armed {
+      border-color: rgba(255, 110, 0, 0.95);
+      box-shadow: 0 0 24px rgba(255, 110, 0, 0.55);
+    }
+    #parryGaugeHud.is-slow {
+      border-color: rgba(0, 240, 255, 0.98);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.6);
+    }
+    @keyframes pgPulse {
+      from { box-shadow: 0 0 14px rgba(255, 234, 0, 0.32); }
+      to { box-shadow: 0 0 26px rgba(255, 234, 0, 0.68); }
+    }
+    .pg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+    #parryGaugeLabel {
+      color: #bae6fd;
+    }
+    #parryGaugeHud.is-full #parryGaugeLabel,
+    #parryGaugeHud.is-armed #parryGaugeLabel {
+      color: #ffea00;
+    }
+    #parryGaugeStatus {
+      color: #ffffff;
+    }
+    #parryGaugeHud.is-full #parryGaugeStatus {
+      color: #ffea00;
+    }
+    .pg-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .pg-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00f0ff 0%, #38bdf8 55%, #00ff88 100%);
+      transition: width 0.12s ease-out;
+    }
+    #parryGaugeHud.is-full .pg-fill {
+      background: linear-gradient(90deg, #ffea00 0%, #ff8800 50%, #ffffff 100%);
+    }
+    #parryGaugeHud.is-armed .pg-fill {
+      background: linear-gradient(90deg, #ff5500 0%, #ffea00 100%);
+    }
+    #parryGaugeHud.is-slow .pg-fill {
+      background: linear-gradient(90deg, #00f0ff 0%, #a855f7 100%);
+    }
+
+    #passTouchBtn.gauge-ready {
+      background: radial-gradient(circle at 30% 30%, rgba(255, 234, 0, 0.72), rgba(255, 130, 0, 0.45));
+      border-color: #ffea00;
+      box-shadow: 0 0 24px rgba(255, 234, 0, 0.8);
+      animation: pgPulse 0.85s ease-in-out infinite alternate;
+    }
+    #passTouchBtn.gauge-armed {
+      background: radial-gradient(circle at 30% 30%, rgba(255, 95, 0, 0.72), rgba(255, 200, 0, 0.45));
+      border-color: #ff7b00;
+      box-shadow: 0 0 24px rgba(255, 110, 0, 0.85);
+    }
+    #passTouchBtn.gauge-slow {
+      background: radial-gradient(circle at 30% 30%, rgba(0, 240, 255, 0.65), rgba(56, 189, 248, 0.38));
+      border-color: #00f0ff;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.85);
+    }
+
+    /* プラクティス道場：専用計測HUD（左上）＆折りたたみ練習パネル（右側） */
+    #practiceHud {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      max-width: min(460px, 62vw);
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(6, 10, 24, 0.9);
+      border: 1px solid rgba(0, 255, 136, 0.42);
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.16);
+      pointer-events: auto;
+    }
+    #practiceHud.active {
+      display: flex;
+    }
+    .prac-hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #00ff88;
+      letter-spacing: 0.06em;
+    }
+    .prac-stat-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+    .prac-stat-pill {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 4px 8px;
+      min-width: 72px;
+    }
+    .prac-stat-lbl {
+      font-size: 8.5px;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+    .prac-stat-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .prac-timing-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+    }
+    .prac-timing-badge.just { background: rgba(255, 234, 0, 0.25); color: #ffea00; }
+    .prac-timing-badge.early { background: rgba(56, 189, 248, 0.24); color: #38bdf8; }
+    .prac-timing-badge.late { background: rgba(255, 42, 85, 0.25); color: #ff6b8b; }
+
+    #practicePanel {
+      position: fixed;
+      top: 96px;
+      right: 12px;
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      width: 248px;
+      max-height: calc(100dvh - 180px);
+      border-radius: 12px;
+      background: rgba(8, 13, 28, 0.92);
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      pointer-events: auto;
+    }
+    #practicePanel.active {
+      display: flex;
+    }
+    .prac-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      background: rgba(0, 240, 255, 0.12);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.22);
+      font-size: 11px;
+      font-weight: 900;
+      color: #00f0ff;
+    }
+    #practicePanel.collapsed .prac-panel-body {
+      display: none;
+    }
+    .prac-panel-body {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      font-size: 11px;
+    }
+    .prac-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .prac-checks {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 5px 7px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .prac-check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .prac-check-item input {
+      accent-color: #00f0ff;
+      cursor: pointer;
+    }
+
+    @media (max-width: 960px), (max-height: 540px) {
+      #parryGaugeHud {
+        width: min(210px, 46vw);
+        bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+        padding: 4px 9px 5px;
+      }
+      #parryGaugeHud.with-quickcall {
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      }
+      .pg-head { font-size: 9px; }
+      .pg-track { height: 6px; }
+      #practiceHud {
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        left: calc(10px + env(safe-area-inset-left, 0px));
+        padding: 5px 8px;
+        max-width: 54vw;
+      }
+      .prac-stat-pill { padding: 2px 6px; min-width: 52px; }
+      .prac-stat-val { font-size: 11.5px; }
+      #practicePanel {
+        top: calc(74px + env(safe-area-inset-top, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
+        width: 215px;
+        max-height: calc(100dvh - 155px);
+      }
+    }
+    @media (max-width: 600px) and (orientation: portrait) {
+      #parryGaugeHud {
+        left: calc(10px + env(safe-area-inset-left, 0px));
+        top: calc(56px + env(safe-area-inset-top, 0px));
+        bottom: auto;
+        transform: none;
+        width: min(210px, 56vw);
+      }
+      #parryGaugeHud.with-quickcall {
+        bottom: auto;
+        top: calc(56px + env(safe-area-inset-top, 0px));
+      }
+    }
   </style>
 </head>
 <body>
@@ -3147,6 +3433,96 @@
         <div class="hud-label font-cyber">COMBO</div>
         <div class="hud-val font-cyber" id="hudCombo">0</div>
       </div>
+    </div>
+  </div>
+
+  <!-- パリィゲージ HUD（下部中央） -->
+  <div id="parryGaugeHud" aria-live="polite">
+    <div class="pg-head font-cyber">
+      <span id="parryGaugeLabel">⚡ HYPER CURVE</span>
+      <span id="parryGaugeStatus">0%</span>
+    </div>
+    <div class="pg-track">
+      <div class="pg-fill" id="parryGaugeFill"></div>
+    </div>
+  </div>
+
+  <!-- プラクティス道場：計測 HUD（左上） -->
+  <div id="practiceHud">
+    <div class="prac-hud-top font-cyber">
+      <span>🥋 PRACTICE DOJO</span>
+      <button type="button" class="vs-mini-btn font-cyber" id="btnPracticeResetStats" style="padding:2px 7px; font-size:10px;">統計リセット</button>
+    </div>
+    <div class="prac-stat-row">
+      <div class="prac-stat-pill">
+        <div class="prac-stat-lbl font-cyber">JUST STREAK</div>
+        <div class="prac-stat-val font-cyber" style="color:#ffea00;" id="pracJustStreak">0</div>
+      </div>
+      <div class="prac-stat-pill">
+        <div class="prac-stat-lbl font-cyber">JUST RATE</div>
+        <div class="prac-stat-val font-cyber" style="color:#00f0ff;" id="pracJustRate">0%</div>
+      </div>
+      <div class="prac-stat-pill">
+        <div class="prac-stat-lbl font-cyber">DODGE STREAK</div>
+        <div class="prac-stat-val font-cyber" style="color:#00ff88;" id="pracDodgeStreak">0</div>
+      </div>
+      <div class="prac-stat-pill">
+        <div class="prac-stat-lbl font-cyber">HITS</div>
+        <div class="prac-stat-val font-cyber" style="color:#ff6b8b;" id="pracHitCount">0</div>
+      </div>
+      <div class="prac-stat-pill">
+        <div class="prac-stat-lbl font-cyber">TIMING</div>
+        <div class="prac-stat-val"><span class="prac-timing-badge" id="pracTimingBadge">--</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- プラクティス道場：折りたたみ式練習設定パネル（右側） -->
+  <div id="practicePanel">
+    <div class="prac-panel-head font-cyber">
+      <span>⚙ 練習メニュー</span>
+      <button type="button" class="vs-mini-btn font-cyber" id="btnPracticeToggle" style="padding:2px 7px; font-size:10px;">▲ 畳む</button>
+    </div>
+    <div class="prac-panel-body">
+      <div class="prac-row">
+        <span>ボム速度</span>
+        <select id="pracSpeedSelect" class="vs-select font-cyber" style="padding:4px 6px; font-size:11px;">
+          <option value="0" selected>通常加速</option>
+          <option value="200">200 km/h</option>
+          <option value="300">300 km/h</option>
+          <option value="450">450 km/h</option>
+          <option value="600">600 km/h</option>
+          <option value="800">800 km/h</option>
+        </select>
+      </div>
+      <div class="prac-checks">
+        <div style="font-size:10px; color:#8ba3c7; font-weight:800;">ギミック連発練習（複数ON可）</div>
+        <label class="prac-check-item"><span>⚡ FAKE DROP 連発</span><input type="checkbox" id="pracGimFakeDrop" /></label>
+        <label class="prac-check-item"><span>👻 STEALTH 連発</span><input type="checkbox" id="pracGimStealth" /></label>
+        <label class="prac-check-item"><span>✨ BLINK SHOT 連発</span><input type="checkbox" id="pracGimBlink" /></label>
+      </div>
+      <div class="prac-row">
+        <span>同時ボム数</span>
+        <select id="pracBombCountSelect" class="vs-select font-cyber" style="padding:4px 6px; font-size:11px;">
+          <option value="1" selected>1個</option>
+          <option value="2">2個同時</option>
+        </select>
+      </div>
+      <div class="prac-row">
+        <span>🛡 無敵モード</span>
+        <label class="vs-toggle" style="font-size:10.5px;">
+          <input type="checkbox" id="pracInvincibleToggle" checked />
+          <span id="pracInvincibleLabel" class="font-cyber">ON</span>
+        </label>
+      </div>
+      <div class="prac-row">
+        <span>⚡ ゲージ常にMAX</span>
+        <label class="vs-toggle" style="font-size:10.5px;">
+          <input type="checkbox" id="pracInfGaugeToggle" />
+          <span id="pracInfGaugeLabel" class="font-cyber">OFF</span>
+        </label>
+      </div>
+      <button type="button" class="btn btn-secondary font-cyber" id="btnPracticeResetPos" style="padding:6px 10px; font-size:11px; border-color:rgba(0,240,255,0.5); color:#00f0ff;">↺ ボム・位置リセット</button>
     </div>
   </div>
 
@@ -3206,8 +3582,8 @@
       <span id="dashTouchSub" style="font-size:9px; opacity:0.85;">回避</span>
     </button>
     <button id="passTouchBtn" type="button">
-      <span id="passTouchMain">PASS</span>
-      <span id="passTouchSub" style="font-size:9px; opacity:0.85;">味方へ</span>
+      <span id="passTouchMain">SKILL</span>
+      <span id="passTouchSub" style="font-size:9px; opacity:0.85;">発動</span>
     </button>
     <button id="parryTouchBtn" type="button">
       <span>PARRY</span>
@@ -3267,7 +3643,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.2.26</div>
+  <div id="appVersionBadge" class="font-cyber">v5.3.0</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -3362,6 +3738,13 @@
           <span id="titleSoloGhostLabel" class="font-cyber">通常CPU</span>
         </label>
       </div>
+      <div class="solo-ai-bar" style="margin-top:-2px;">
+        <span>⚡ パリィゲージ発動タイプ</span>
+        <select id="titleGaugeTypeSelect" class="vs-select font-cyber" style="padding:5px 8px; font-size:11.5px;">
+          <option value="hyper_curve">⚡ HYPER CURVE (2.5x超カーブ)</option>
+          <option value="focus_slow">⏱ FOCUS SLOW (2.2秒集中スロー)</option>
+        </select>
+      </div>
 
       <div class="btn-row" style="margin-bottom: 0;">
         <button class="btn btn-gold font-cyber" id="btnOpenRanking">
@@ -3371,9 +3754,14 @@
           📖 TUTORIAL
         </button>
       </div>
-      <button type="button" class="btn btn-secondary font-cyber" id="btnOpenSavedReplays" style="margin-top: 8px; border-color: rgba(255, 42, 85, 0.55); color: #ff8aa4;">
-        🎬 SAVED REPLAYS（記録済みリプレイ）
-      </button>
+      <div class="btn-row" style="margin-top: 8px; margin-bottom: 0;">
+        <button type="button" class="btn btn-secondary font-cyber" id="btnStartPractice" style="border-color: rgba(0, 255, 136, 0.6); color: #00ff88;">
+          🥋 PRACTICE DOJO（反復練習）
+        </button>
+        <button type="button" class="btn btn-secondary font-cyber" id="btnOpenSavedReplays" style="border-color: rgba(255, 42, 85, 0.55); color: #ff8aa4;">
+          🎬 SAVED REPLAYS
+        </button>
+      </div>
 
       <button class="btn btn-secondary font-cyber" id="btnInstallApp" style="margin-top: 10px; display: none; border-color: rgba(0, 255, 136, 0.5); color: #00ff88;">
         ⬇ APP INSTALL
@@ -3395,7 +3783,7 @@
 
       <div class="controls-info" id="titleControlsInfo">
         <div><strong>[移動]</strong> WASD / 矢印キー（スマホ: 画面左側ドラッグ）</div>
-        <div><strong>[パリィ / スキル / ダッシュ]</strong> 左クリック・Space: パリィ ／ 右クリック・Shift: パス・ボススキル ／ E・C: 緊急ダッシュ ／ 1〜3・Q: コール</div>
+        <div><strong>[パリィ / スキル / ダッシュ]</strong> 左クリック・Space: パリィ ／ E: ゲージスキル・パス・ボススキル ／ 右クリック・Shift: 緊急ダッシュ ／ 1〜3・Q: コール</div>
         <div><strong>[ショートカット]</strong> <strong>Eキー</strong>: スタート ／ <strong>Rキー</strong>: リトライ ／ <strong>Fキー</strong>: 全画面切替</div>
         <div><strong>[ジャストパリィ]</strong> 当たる直前ギリギリで弾くと超加速＆カーブ弾道＆バイブ演出！</div>
         <div style="color:#ff7b9c;">※範囲外で空振りすると0.6秒のクールダウンが発生します</div>
@@ -3597,6 +3985,13 @@
               <option value="ring">DOUBLE RING</option>
               <option value="slash">SLASH</option>
               <option value="rainbow">RAINBOW</option>
+            </select>
+          </div>
+          <div class="vs-cosmetic-item">
+            <span>⚡ ゲージ技</span>
+            <select id="lobbyGaugeTypeSelect" class="vs-select font-cyber">
+              <option value="hyper_curve">⚡ HYPER CURVE</option>
+              <option value="focus_slow">⏱ FOCUS SLOW</option>
             </select>
           </div>
         </div>
@@ -3894,7 +4289,7 @@
             </select>
           </div>
           <div style="font-size:10.5px; color:#f5d0fe; line-height:1.45; padding-bottom:4px;">
-            ※ボスは右クリック/Shiftで「FAKE PULSE(任意減速)」、挑戦者はパス→COMBO SPIKEで2ダメージ！
+            ※ボスはスキルキー(E)で「FAKE PULSE(任意減速)」、挑戦者はパス→COMBO SPIKEで2ダメージ！
           </div>
         </div>
         <div class="vs-setting-row">
@@ -3964,6 +4359,13 @@
           <label class="vs-toggle">
             <input type="checkbox" id="lobbyMysteryMutator" />
             <span id="lobbyMysteryMutatorLabel">OFF</span>
+          </label>
+        </div>
+        <div class="vs-setting-row">
+          <span>⚡ パリィゲージ (PARRY GAUGE)</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="lobbyParryGauge" checked />
+            <span id="lobbyParryGaugeLabel">ON（必殺技・スロー有効）</span>
           </label>
         </div>
         <div class="vs-setting-row">
@@ -4045,7 +4447,7 @@
           <span>緊急ダッシュ (回避ステップ)</span>
           <label class="vs-toggle">
             <input type="checkbox" id="lobbyDashEnabled" checked />
-            <span id="lobbyDashEnabledLabel">ON（E / Cキー・CD 3秒）</span>
+            <span id="lobbyDashEnabledLabel">ON（右クリック / SHIFT・CD 3秒）</span>
           </label>
         </div>
       </div>
@@ -4257,6 +4659,20 @@
       <!-- キー設定（PCキーボードカスタム） -->
       <div class="vs-section" style="margin-bottom: 12px; border-color: rgba(0, 240, 255, 0.35);">
         <div class="vs-section-label font-cyber">
+          <span>⚡ パリィゲージ発動タイプ (PARRY GAUGE)</span>
+        </div>
+        <div class="vs-setting-row" style="padding: 4px 0 6px;">
+          <span>満タン時のスキル発動 [E]</span>
+          <select id="gfxGaugeTypeSelect" class="vs-select font-cyber">
+            <option value="hyper_curve">⚡ HYPER CURVE（2.5x超カーブ）</option>
+            <option value="focus_slow">⏱ FOCUS SLOW（2.2秒集中スロー）</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- キー設定（PCキーボードカスタム） -->
+      <div class="vs-section" style="margin-bottom: 12px; border-color: rgba(0, 240, 255, 0.35);">
+        <div class="vs-section-label font-cyber">
           <span>⌨ キー設定 (KEY BINDINGS)</span>
           <button type="button" class="vs-mini-btn font-cyber" id="btnResetKeybinds">↺ 初期設定に戻す</button>
         </div>
@@ -4334,7 +4750,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.2.26';
+    const APP_VERSION = 'v5.3.0';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -4919,6 +5335,24 @@
       } catch {}
     }
 
+    const GAUGE_TYPES = {
+      hyper_curve: { id: 'hyper_curve', label: 'HYPER CURVE', short: '⚡CURVE', desc: '必殺カーブショット（2.5倍加速＆超カーブ弾道）' },
+      focus_slow:  { id: 'focus_slow',  label: 'FOCUS SLOW',  short: '⏱SLOW',  desc: '集中スロー（2.2秒間ボム速度0.38倍）' }
+    };
+    function getSavedGaugeType() {
+      try {
+        const g = localStorage.getItem('hyper_parry_bomb_gauge_type_v1') || 'hyper_curve';
+        return GAUGE_TYPES[g] ? g : 'hyper_curve';
+      } catch {
+        return 'hyper_curve';
+      }
+    }
+    function saveGaugeType(type) {
+      try {
+        if (GAUGE_TYPES[type]) localStorage.setItem('hyper_parry_bomb_gauge_type_v1', type);
+      } catch {}
+    }
+
     const BOT_DIFFICULTY_CFG = {
       easy:    { id: 'easy',    label: 'EASY',    skill: 0.36, reactRate: 11, justChance: 0.08, itemChase: 0.15 },
       normal:  { id: 'normal',  label: 'NORMAL',  skill: 0.56, reactRate: 19, justChance: 0.24, itemChase: 0.45 },
@@ -5044,6 +5478,8 @@
         this.lastCallId = '';
         this.localDashSeq = 0;
         this.localBossSkillSeq = 0;
+        this.localGaugeSkillSeq = 0;
+        this.lastGaugeType = getSavedGaugeType();
         this.lastWinnerId = '';
 
         // UI / Engine へのコールバック
@@ -5660,6 +6096,7 @@
           shrinkArena: false,
           overloadMode: false,
           dashEnabled: true,
+          parryGaugeEnabled: true,
           physInitSpeed: 1,
           physAccel: 1,
           physParryRange: 1,
@@ -5678,6 +6115,7 @@
           team: 0,
           skin: myCos.skin,
           fx: myCos.fx,
+          gaugeType: getSavedGaugeType(),
           ready: false,
           spectatorOnly: false,
           ping: Number.isFinite(this.net.pingMs) ? this.net.pingMs : null,
@@ -5751,6 +6189,7 @@
             team: bestTeam,
             skin: myCos.skin,
             fx: myCos.fx,
+            gaugeType: getSavedGaugeType(),
             ready: false,
             spectatorOnly: false,
             ping: Number.isFinite(this.net.pingMs) ? this.net.pingMs : null,
@@ -6014,6 +6453,15 @@
         }
       }
 
+      setMyGaugeType(type) {
+        const nextType = GAUGE_TYPES[type] ? type : 'hyper_curve';
+        saveGaugeType(nextType);
+        this.lastGaugeType = nextType;
+        if (this.roomId && this.net.db) {
+          this.net.db.ref(`rooms/${this.roomId}/players/${this.myId}/gaugeType`).set(nextType).catch(() => {});
+        }
+      }
+
       setMyReady(isReady) {
         if (!this.roomId || !this.net.db) return;
         this.net.db.ref(`rooms/${this.roomId}/players/${this.myId}/ready`).set(!!isReady).catch(() => {});
@@ -6199,7 +6647,7 @@
         }
       }
 
-      updateHostSettings({ isPublic, botDifficulty, maxPlayers, fillBots, matchFormat, gpRounds, specDropEnabled, bossRaid, bossSelect, hotPotato, vipMode, infectionMode, mysteryMutator, teamMode, teamCount, teamAssign, sharedStock, friendlyFire, reviveEnabled, stockMode, stockCount, alwaysHit, arenaStage, shrinkArena, overloadMode, dashEnabled, physInitSpeed, physAccel, physParryRange, physCooldown, itemsEnabled, itemSpawnRate, enabledItems }) {
+      updateHostSettings({ isPublic, botDifficulty, maxPlayers, fillBots, matchFormat, gpRounds, specDropEnabled, bossRaid, bossSelect, hotPotato, vipMode, infectionMode, mysteryMutator, teamMode, teamCount, teamAssign, sharedStock, friendlyFire, reviveEnabled, stockMode, stockCount, alwaysHit, arenaStage, shrinkArena, overloadMode, dashEnabled, parryGaugeEnabled, physInitSpeed, physAccel, physParryRange, physCooldown, itemsEnabled, itemSpawnRate, enabledItems }) {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const patch = {};
         if (typeof isPublic === 'boolean') {
@@ -6280,6 +6728,9 @@
         }
         if (typeof dashEnabled === 'boolean') {
           patch.dashEnabled = dashEnabled;
+        }
+        if (typeof parryGaugeEnabled === 'boolean') {
+          patch.parryGaugeEnabled = parryGaugeEnabled;
         }
         const clampPhys = (v) => Math.max(0.5, Math.min(2.0, Math.round(Number(v) * 100) / 100));
         if (typeof physInitSpeed === 'number' && Number.isFinite(physInitSpeed)) patch.physInitSpeed = clampPhys(physInitSpeed);
@@ -6723,6 +7174,7 @@
         const hasCall = !!(extra && extra.callId);
         const hasDash = !!(extra && extra.dash);
         const hasBossSkill = !!(extra && extra.bossSkill);
+        const hasGaugeSkill = !!(extra && extra.gaugeSkill);
         if (hasDash && typeof extra.dashAngle === 'number' && Number.isFinite(extra.dashAngle)) {
           this.lastDashAngle = Math.round(extra.dashAngle * 1000) / 1000;
         }
@@ -6736,6 +7188,9 @@
           this.localDashSeq++;
         } else if (hasBossSkill) {
           this.localBossSkillSeq++;
+        } else if (hasGaugeSkill) {
+          this.localGaugeSkillSeq++;
+          this.lastGaugeType = GAUGE_TYPES[extra.gaugeType] ? extra.gaugeType : getSavedGaugeType();
         } else if (hasCall) {
           this.localCallSeq++;
           this.lastCallId = String(extra.callId);
@@ -6770,6 +7225,8 @@
           dashSeq: this.localDashSeq,
           dashAngle: typeof this.lastDashAngle === 'number' ? this.lastDashAngle : null,
           bossSkillSeq: this.localBossSkillSeq,
+          gaugeSkillSeq: this.localGaugeSkillSeq,
+          gaugeType: this.lastGaugeType || getSavedGaugeType(),
           ts: this.net.getServerTime()
         };
         if (rX !== null) {
@@ -6778,7 +7235,7 @@
         }
 
         // WebRTC P2P開通時はDBを通さずホストへ直接UDP/Reliable送信
-        const isImportant = !!(forceParry || hasCall || hasDash || hasBossSkill);
+        const isImportant = !!(forceParry || hasCall || hasDash || hasBossSkill || hasGaugeSkill);
         if (this.isClientP2PReady()) {
           const hp = this.rtcHostPeer;
           const dc = (isImportant && hp.reliable && hp.reliable.readyState === 'open') ? hp.reliable : hp.fast;
@@ -7558,6 +8015,57 @@
         tGain.connect(this.ctx.destination);
         thump.start(now);
         thump.stop(now + 0.12);
+      }
+
+      playGaugeFull() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const freqs = [587.33, 880, 1174.66];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + idx * 0.045);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.045);
+          gain.gain.linearRampToValueAtTime(0.16, now + idx * 0.045 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.24);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.045);
+          osc.stop(now + idx * 0.045 + 0.25);
+        });
+      }
+
+      playFocusSlow() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.34);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.37);
+      }
+
+      playHyperCurve() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(1280, now + 0.18);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
       }
     }
 
@@ -8786,8 +9294,8 @@
       moveLeft:   'KeyA',
       moveRight:  'KeyD',
       parry:      'Space',
-      passSkill:  'ShiftLeft',
-      dash:       'KeyE',
+      passSkill:  'KeyE',
+      dash:       'ShiftLeft',
       call1:      'Digit1',
       call2:      'Digit2',
       call3:      'Digit3',
@@ -8802,8 +9310,8 @@
       { id: 'moveLeft',   label: '移動（左）' },
       { id: 'moveRight',  label: '移動（右）' },
       { id: 'parry',      label: 'パリィ' },
-      { id: 'passSkill',  label: 'パス / ボススキル' },
-      { id: 'dash',       label: '緊急ダッシュ' },
+      { id: 'passSkill',  label: 'スキル / パス / ボス' },
+      { id: 'dash',       label: '緊急ダッシュ (副キー)' },
       { id: 'smartCall',  label: 'スマートコール' },
       { id: 'call1',      label: 'コール1 / 観戦🔥' },
       { id: 'call2',      label: 'コール2 / 観戦👏' },
@@ -8831,7 +9339,8 @@
 
     class KeyBindingsManager {
       constructor() {
-        this.storageKey = 'hyper_parry_bomb_keys_v1';
+        this.storageKey = 'hyper_parry_bomb_keys_v2';
+        this.legacyStorageKey = 'hyper_parry_bomb_keys_v1';
         this.map = Object.assign({}, DEFAULT_KEYBINDS);
         this.listeners = [];
         this.isCapturing = false;
@@ -8840,14 +9349,33 @@
 
       load() {
         try {
-          const raw = localStorage.getItem(this.storageKey);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            for (const k of Object.keys(DEFAULT_KEYBINDS)) {
-              if (typeof parsed[k] === 'string' && parsed[k].length > 0) {
-                this.map[k] = parsed[k];
+          const rawV2 = localStorage.getItem(this.storageKey);
+          if (rawV2) {
+            const parsed = JSON.parse(rawV2);
+            if (parsed && typeof parsed === 'object') {
+              for (const k of Object.keys(DEFAULT_KEYBINDS)) {
+                if (typeof parsed[k] === 'string' && parsed[k].length > 0) {
+                  this.map[k] = parsed[k];
+                }
               }
+            }
+            return;
+          }
+          // 旧v1からの自動移行：旧デフォルト(dash:KeyE, passSkill:ShiftLeft)のままなら新デフォルトへ更新
+          const rawV1 = localStorage.getItem(this.legacyStorageKey);
+          if (rawV1) {
+            const parsed = JSON.parse(rawV1);
+            if (parsed && typeof parsed === 'object') {
+              for (const k of Object.keys(DEFAULT_KEYBINDS)) {
+                if (typeof parsed[k] === 'string' && parsed[k].length > 0) {
+                  this.map[k] = parsed[k];
+                }
+              }
+              if (parsed.dash === 'KeyE' && parsed.passSkill === 'ShiftLeft') {
+                this.map.dash = DEFAULT_KEYBINDS.dash;
+                this.map.passSkill = DEFAULT_KEYBINDS.passSkill;
+              }
+              this.save();
             }
           }
         } catch {}
@@ -9563,6 +10091,31 @@
         this.versusClientCallHandled = {};
         this.versusClientDashHandled = {};
         this.versusClientBossSkillHandled = {};
+        this.versusClientGaugeSkillHandled = {};
+        this.versusParryGaugeEnabled = true;
+        this.practiceConfig = {
+          fixedSpeedKmh: 0,
+          fakeDrop: false,
+          stealth: false,
+          blink: false,
+          bombCount: 1,
+          invincible: true,
+          infiniteGauge: false
+        };
+        this.practiceStats = {
+          totalParries: 0,
+          justParries: 0,
+          justStreak: 0,
+          bestJustStreak: 0,
+          dodgeStreak: 0,
+          bestDodgeStreak: 0,
+          hits: 0,
+          lastTiming: '--',
+          lastTimingType: 'neutral'
+        };
+        this.practiceRespawnTimer = 0;
+        this.lastGaugeHudKey = '';
+        this.lastPracticeHudKey = '';
         this.versusHotPotato = false;
         this.versusVipMode = false;
         this.versusVipIds = [];
@@ -9674,14 +10227,10 @@
               e.preventDefault();
               this.bgm.ensureStarted();
               this.triggerPlayerDash();
-            } else if (keybinds.matches('passSkill', e.code) && (this.isTeamBattle() || this.isBossRaid())) {
+            } else if (keybinds.matches('passSkill', e.code) && !e.repeat) {
               e.preventDefault();
               this.bgm.ensureStarted();
-              if (this.player && this.player.isBoss) {
-                this.triggerPlayerBossSkill();
-              } else {
-                this.triggerPlayerParry(true);
-              }
+              this.triggerPlayerSkillAction();
             } else if (!e.repeat && this.isSpectatingVersus()) {
               if (keybinds.matches('call1', e.code)) this.sendSpectatorReaction('🔥');
               else if (keybinds.matches('call2', e.code)) this.sendSpectatorReaction('👏');
@@ -9716,13 +10265,9 @@
             if (this.state !== 'playing') return;
             if (this.isTouchDevice && (performance.now() - this.lastTouchTime < 800 || this.joystick.active)) return;
             if (performance.now() - this.lastTouchTime < 700) return;
-            if (this.isTeamBattle() || this.isBossRaid()) {
+            if (this.isDashEnabled()) {
               this.bgm.ensureStarted();
-              if (this.player && this.player.isBoss) {
-                this.triggerPlayerBossSkill();
-              } else {
-                this.triggerPlayerParry(true);
-              }
+              this.triggerPlayerDash();
             }
             return;
           }
@@ -9814,8 +10359,7 @@
         if (passBtn) {
           const onPassOrSkill = () => {
             if (this.state !== 'playing') return;
-            if (this.player && this.player.isBoss) this.triggerPlayerBossSkill();
-            else this.triggerPlayerParry(true);
+            this.triggerPlayerSkillAction();
           };
           passBtn.addEventListener('touchstart', (e) => {
             e.preventDefault();
@@ -9948,25 +10492,106 @@
           if (dSub) {
             const nextTxt = isDashCd
               ? `${dashCd.toFixed(1)}s`
-              : (isTouch ? '回避' : `[${keybinds.label('dash')}]`);
+              : (isTouch ? '回避' : `右クリック/${keybinds.label('dash')}`);
             if (dSub.textContent !== nextTxt) dSub.textContent = nextTxt;
           }
         }
         const pBtn = document.getElementById('passTouchBtn');
+        const pMain = document.getElementById('passTouchMain');
         const pSub = document.getElementById('passTouchSub');
         if (pBtn) {
-          const isBoss = !!this.player.isBoss;
-          const pCdVal = isBoss
-            ? Math.max(0, this.player.bossSkillCooldown || 0)
-            : Math.max(0, this.player.cooldown || 0);
-          const isPCd = pCdVal > 0;
-          pBtn.classList.toggle('cooldown', isPCd);
-          if (pSub) {
-            const nextTxt = isPCd
-              ? `${pCdVal.toFixed(1)}s`
-              : (isTouch ? (isBoss ? '減速' : '味方へ') : `[${keybinds.label('passSkill')}]`);
-            if (pSub.textContent !== nextTxt) pSub.textContent = nextTxt;
+          const gaugeOn = this.isParryGaugeEnabled();
+          const gVal = Math.round(this.player.parryGauge || 0);
+          const gType = getSavedGaugeType();
+          const gReady = gaugeOn && gVal >= 100 && !this.player.hyperCurveArmed;
+          const gArmed = gaugeOn && !!this.player.hyperCurveArmed;
+          const gSlow = gaugeOn && (this.player.focusSlowTimer || 0) > 0;
+          const isTeamOrBoss = this.isTeamBattle() || !!(this.tutorial && this.tutorial.active && (this.tutorial.course === 'team' || this.tutorial.course === 'boss'));
+          const showSkillBtn = isTeamOrBoss || gaugeOn;
+          pBtn.classList.toggle('active', showSkillBtn);
+          pBtn.classList.toggle('gauge-ready', gReady);
+          pBtn.classList.toggle('gauge-armed', gArmed);
+          pBtn.classList.toggle('gauge-slow', gSlow);
+
+          if (gArmed) {
+            pBtn.classList.remove('cooldown', 'boss-skill');
+            if (pMain && pMain.textContent !== 'ARMED!') pMain.textContent = 'ARMED!';
+            if (pSub && pSub.textContent !== '次打2.5x') pSub.textContent = '次打2.5x';
+          } else if (gSlow) {
+            pBtn.classList.remove('cooldown', 'boss-skill');
+            if (pMain && pMain.textContent !== 'SLOW') pMain.textContent = 'SLOW';
+            const sTxt = `${this.player.focusSlowTimer.toFixed(1)}s`;
+            if (pSub && pSub.textContent !== sTxt) pSub.textContent = sTxt;
+          } else if (gReady) {
+            pBtn.classList.remove('cooldown', 'boss-skill');
+            const mTxt = gType === 'focus_slow' ? 'SLOW!' : 'HYPER!';
+            const sTxt = isTouch ? 'TAP発動' : `[${keybinds.label('passSkill')}]`;
+            if (pMain && pMain.textContent !== mTxt) pMain.textContent = mTxt;
+            if (pSub && pSub.textContent !== sTxt) pSub.textContent = sTxt;
+          } else if (isTeamOrBoss) {
+            const isBoss = !!this.player.isBoss;
+            pBtn.classList.toggle('boss-skill', isBoss);
+            const pCdVal = isBoss
+              ? Math.max(0, this.player.bossSkillCooldown || 0)
+              : Math.max(0, this.player.cooldown || 0);
+            const isPCd = pCdVal > 0;
+            pBtn.classList.toggle('cooldown', isPCd);
+            const mTxt = isBoss ? 'SKILL' : 'PASS';
+            if (pMain && pMain.textContent !== mTxt) pMain.textContent = mTxt;
+            if (pSub) {
+              const nextTxt = isPCd
+                ? `${pCdVal.toFixed(1)}s`
+                : (isTouch ? (isBoss ? '減速' : '味方へ') : `[${keybinds.label('passSkill')}]`);
+              if (pSub.textContent !== nextTxt) pSub.textContent = nextTxt;
+            }
+          } else {
+            pBtn.classList.remove('cooldown', 'boss-skill');
+            if (pMain && pMain.textContent !== 'SKILL') pMain.textContent = 'SKILL';
+            const sTxt = isTouch ? `${gVal}%` : `${gVal}% [${keybinds.label('passSkill')}]`;
+            if (pSub && pSub.textContent !== sTxt) pSub.textContent = sTxt;
           }
+        }
+        this.updateParryGaugeUI();
+      }
+
+      updateParryGaugeUI() {
+        const hud = document.getElementById('parryGaugeHud');
+        if (!hud) return;
+        const show = this.state === 'playing' && this.isParryGaugeEnabled() && !this.isSpectatingVersus();
+        hud.classList.toggle('active', show);
+        if (!show || !this.player) return;
+
+        const qBar = document.getElementById('quickCallBar');
+        const hasQuickCall = !!(qBar && qBar.classList.contains('active'));
+        const gType = getSavedGaugeType();
+        const val = Math.max(0, Math.min(100, Math.round(this.player.parryGauge || 0)));
+        const isArmed = !!this.player.hyperCurveArmed;
+        const slowLeft = Math.max(0, Number(this.player.focusSlowTimer || 0));
+        const isSlow = slowLeft > 0;
+        const isFull = !isArmed && !isSlow && val >= 100;
+
+        const key = `${hasQuickCall}|${gType}|${val}|${isArmed}|${isSlow ? slowLeft.toFixed(1) : 0}`;
+        if (key === this.lastGaugeHudKey) return;
+        this.lastGaugeHudKey = key;
+
+        hud.classList.toggle('with-quickcall', hasQuickCall);
+        hud.classList.toggle('is-full', isFull);
+        hud.classList.toggle('is-armed', isArmed);
+        hud.classList.toggle('is-slow', isSlow);
+
+        const lbl = document.getElementById('parryGaugeLabel');
+        const st = document.getElementById('parryGaugeStatus');
+        const fill = document.getElementById('parryGaugeFill');
+        if (lbl) lbl.textContent = gType === 'focus_slow' ? '⏱ FOCUS SLOW' : '⚡ HYPER CURVE';
+        if (st) {
+          if (isArmed) st.textContent = 'ARMED!! 次パリィ2.5x';
+          else if (isSlow) st.textContent = `SLOW ${slowLeft.toFixed(1)}s`;
+          else if (isFull) st.textContent = `MAX! [${keybinds.label('passSkill')}]`;
+          else st.textContent = `${val}%`;
+        }
+        if (fill) {
+          const pct = isArmed ? 100 : (isSlow ? Math.round((slowLeft / 2.2) * 100) : val);
+          fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
         }
       }
 
@@ -10058,10 +10683,18 @@
         this.shakePower = 0;
         this.nextRoundTimer = 0;
 
-        document.getElementById('hud').classList.add('active');
+        document.getElementById('hud').classList.toggle('active', mode !== 'practice');
         document.getElementById('hudLegend').classList.add('active');
         document.getElementById('quitBtn').style.display = 'inline-flex';
         document.getElementById('hudWaveLabel').textContent = (mode === 'duel' || mode === 'mirror') ? 'STAGE' : 'ROUND';
+
+        const pracHud = document.getElementById('practiceHud');
+        const pracPanel = document.getElementById('practicePanel');
+        if (pracHud) pracHud.classList.toggle('active', mode === 'practice');
+        if (pracPanel) pracPanel.classList.toggle('active', mode === 'practice');
+        this.practiceRespawnTimer = 0;
+        this.lastGaugeHudKey = '';
+        this.lastPracticeHudKey = '';
 
         this.replayFrames = [];
         this.replaySampleAccum = 0;
@@ -10079,9 +10712,10 @@
         const dBtnSolo = document.getElementById('dashTouchBtn');
         if (dBtnSolo) dBtnSolo.classList.add('active');
 
-        if (this.ghostAI) this.ghostAI.startSession();
+        if (this.ghostAI && mode !== 'practice') this.ghostAI.startSession();
         this.setupRound();
         this.updateActionButtonsUI();
+        if (mode === 'practice') this.updatePracticeHud();
         this.updateHUD();
       }
 
@@ -10328,6 +10962,14 @@
         if (iBar) iBar.classList.remove('active');
         const mBar = document.getElementById('mutatorHudBar');
         if (mBar) mBar.classList.remove('active');
+        const pgHud = document.getElementById('parryGaugeHud');
+        if (pgHud) pgHud.classList.remove('active', 'is-full', 'is-armed', 'is-slow', 'with-quickcall');
+        const pracHud = document.getElementById('practiceHud');
+        if (pracHud) pracHud.classList.remove('active');
+        const pracPanel = document.getElementById('practicePanel');
+        if (pracPanel) pracPanel.classList.remove('active');
+        if (pBtn) pBtn.classList.remove('gauge-ready', 'gauge-armed', 'gauge-slow');
+        this.practiceRespawnTimer = 0;
         this.stopKillcamReplay(false);
         const sBar = document.getElementById('spectatorBar');
         if (sBar) sBar.classList.remove('active');
@@ -10354,6 +10996,8 @@
         this.versusClientCallHandled = {};
         this.versusClientDashHandled = {};
         this.versusClientBossSkillHandled = {};
+        this.versusClientGaugeSkillHandled = {};
+        this.versusParryGaugeEnabled = meta ? (meta.parryGaugeEnabled !== false) : true;
         this.replayFrames = [];
         this.replaySampleAccum = 0;
         this.replayKoEffects = [];
@@ -10369,6 +11013,7 @@
           this.versusMgr.lastCallId = '';
           this.versusMgr.localDashSeq = 0;
           this.versusMgr.localBossSkillSeq = 0;
+          this.versusMgr.localGaugeSkillSeq = 0;
         }
         this.versusElimOrder = [];
         this.versusMatchEnded = false;
@@ -10665,6 +11310,11 @@
           f.barrierTimer = 0;
           f.zeroCdTimer = 0;
           f.zeroCdUses = 0;
+          f.parryGauge = 0;
+          f.gaugeType = r.isMe ? getSavedGaugeType() : ((pRaw && GAUGE_TYPES[pRaw.gaugeType]) ? pRaw.gaugeType : 'hyper_curve');
+          f.hyperCurveArmed = false;
+          f.focusSlowTimer = 0;
+          f.gaugeFullNotified = false;
           f.targetX = f.x;
           f.targetY = f.y;
           this.fighters.push(f);
@@ -10684,21 +11334,26 @@
         }
         if (qBar) qBar.classList.toggle('active', this.isTeamBattle() && !(this.player && this.player.isBoss));
         if (pBtn) {
-          pBtn.classList.toggle('active', this.isTeamBattle());
-          pBtn.classList.remove('cooldown');
+          pBtn.classList.toggle('active', this.isTeamBattle() || this.isParryGaugeEnabled());
+          pBtn.classList.remove('cooldown', 'gauge-ready', 'gauge-armed', 'gauge-slow');
           const pMain = document.getElementById('passTouchMain');
           const pSub = document.getElementById('passTouchSub');
           if (this.player && this.player.isBoss) {
             pBtn.classList.add('boss-skill');
             if (pMain) pMain.textContent = 'SKILL';
             if (pSub) pSub.textContent = '減速';
-          } else {
+          } else if (this.isTeamBattle()) {
             pBtn.classList.remove('boss-skill');
             if (pMain) pMain.textContent = 'PASS';
             if (pSub) pSub.textContent = '味方へ';
+          } else {
+            pBtn.classList.remove('boss-skill');
+            if (pMain) pMain.textContent = 'SKILL';
+            if (pSub) pSub.textContent = '0%';
           }
         }
         if (dBtn) dBtn.classList.toggle('active', this.isDashEnabled());
+        this.updateActionButtonsUI();
         const iBar = document.getElementById('infectionHudBar');
         if (iBar) iBar.classList.toggle('active', this.versusInfectionMode);
         this.updateInfectionHud();
@@ -11662,7 +12317,266 @@
       }
 
       isDashEnabled() {
-        return (this.mode === 'duel' || this.mode === 'survival' || this.mode === 'mirror') || ((this.mode === 'versus' || this.mode === 'tutorial') && !!this.versusDashEnabled);
+        return (this.mode === 'duel' || this.mode === 'survival' || this.mode === 'mirror' || this.mode === 'practice') || ((this.mode === 'versus' || this.mode === 'tutorial') && !!this.versusDashEnabled);
+      }
+
+      isParryGaugeEnabled() {
+        if (this.mode === 'tutorial' || (this.tutorial && this.tutorial.active)) return false;
+        if (this.mode === 'versus') return this.versusParryGaugeEnabled !== false;
+        return true;
+      }
+
+      triggerPlayerSkillAction() {
+        if (this.orientationPaused || this.countdownRemaining > 0 || this.wipeout.active) return;
+        if (!this.player || !this.player.alive || this.nextRoundTimer > 0) return;
+
+        // 優先順位1: パリィゲージ有効かつ満タン(100%)なら必殺/スロー発動を最優先
+        if (this.isParryGaugeEnabled() && (this.player.parryGauge || 0) >= 100 && !this.player.hyperCurveArmed) {
+          this.triggerPlayerGaugeSkill();
+          return;
+        }
+        // 優先順位2: ボス戦のボスなら FAKE PULSE、チーム戦または対応チュートリアルなら PASS
+        if (this.isBossRaid() && this.player.isBoss) {
+          this.triggerPlayerBossSkill();
+          return;
+        }
+        if (this.isTeamBattle() || (this.tutorial && this.tutorial.active && (this.tutorial.course === 'team' || this.tutorial.course === 'boss'))) {
+          this.triggerPlayerParry(true);
+        }
+      }
+
+      addParryGauge(fighter, amount) {
+        if (!fighter || !fighter.alive || fighter.isPracticeDummy || !this.isParryGaugeEnabled()) return;
+        const prev = Number(fighter.parryGauge || 0);
+        const next = Math.max(0, Math.min(100, prev + Number(amount || 0)));
+        fighter.parryGauge = next;
+        if (prev < 100 && next >= 100 && !fighter.gaugeFullNotified) {
+          fighter.gaugeFullNotified = true;
+          if (fighter.isPlayer) {
+            this.sfx.playGaugeFull();
+            this.shockwaves.push({ x: fighter.x, y: fighter.y, radius: 14, maxRadius: 150, alpha: 1, color: '#ffea00' });
+            this.addFloatingText(fighter.x, fighter.y - 52, '⚡ GAUGE MAX!!', '#ffea00', 22);
+            triggerVibrate([20, 20, 40]);
+          } else if (this.mode === 'versus' && this.versusRole === 'host' && fighter.isHuman) {
+            this.emitVersusEvent({ type: 'gauge_full', actorId: fighter.id, x: fighter.x, y: fighter.y });
+          }
+        }
+      }
+
+      triggerPlayerGaugeSkill() {
+        if (!this.player || !this.player.alive || !this.isParryGaugeEnabled()) return;
+        if ((this.player.parryGauge || 0) < 100 || this.player.hyperCurveArmed) return;
+        const gType = getSavedGaugeType();
+        this.player.gaugeType = gType;
+
+        if (this.mode === 'versus' && this.versusRole === 'client') {
+          this.player.parryGauge = 0;
+          this.player.gaugeFullNotified = false;
+          if (gType === 'focus_slow') {
+            this.player.focusSlowTimer = 2.2;
+            this.sfx.playFocusSlow();
+            this.flashAlpha = 0.22;
+            this.flashColor = '#00f0ff';
+            this.shockwaves.push({ x: this.player.x, y: this.player.y, radius: 16, maxRadius: 230, alpha: 1, color: '#00f0ff' });
+            this.addFloatingText(this.player.x, this.player.y - 50, '⏱ FOCUS SLOW!!', '#00f0ff', 23);
+          } else {
+            this.player.hyperCurveArmed = true;
+            this.sfx.playHyperCurve();
+            this.shockwaves.push({ x: this.player.x, y: this.player.y, radius: 14, maxRadius: 165, alpha: 1, color: '#ffea00' });
+            this.addFloatingText(this.player.x, this.player.y - 50, '⚡ HYPER CURVE READY!!', '#ffea00', 21);
+          }
+          if (this.versusMgr) {
+            this.versusMgr.pushClientInput(
+              this.player._lastMx || 0, this.player._lastMy || 0, this.getPlayerAimDir(), false,
+              { x: this.player.x, y: this.player.y, vx: this.player.vx, vy: this.player.vy, gaugeSkill: true, gaugeType: gType }
+            );
+          }
+          if (gType === 'hyper_curve') {
+            const pRad = this.getFighterParryRadius(this.player);
+            const hasNearBomb = this.getActiveBombs().some(b =>
+              this.canBombThreatenFighter(b, this.player) &&
+              Math.hypot(b.x - this.player.x, b.y - this.player.y) <= pRad + b.radius + 14
+            );
+            if (hasNearBomb) {
+              this.player.cooldown = 0;
+              this.triggerPlayerParry(false);
+            }
+          }
+          this.updateActionButtonsUI();
+          return;
+        }
+
+        this.executeFighterGaugeSkill(this.player, gType);
+        this.updateActionButtonsUI();
+      }
+
+      executeFighterGaugeSkill(fighter, gaugeTypeOverride = null) {
+        if (!fighter || !fighter.alive || !this.isParryGaugeEnabled()) return;
+        if ((fighter.parryGauge || 0) < 100) return;
+        const gType = GAUGE_TYPES[gaugeTypeOverride] ? gaugeTypeOverride : (GAUGE_TYPES[fighter.gaugeType] ? fighter.gaugeType : 'hyper_curve');
+        fighter.gaugeType = gType;
+        fighter.parryGauge = 0;
+        fighter.gaugeFullNotified = false;
+
+        if (gType === 'focus_slow') {
+          fighter.focusSlowTimer = 2.2;
+          this.sfx.playFocusSlow();
+          this.flashAlpha = 0.22;
+          this.flashColor = '#00f0ff';
+          this.shockwaves.push({ x: fighter.x, y: fighter.y, radius: 16, maxRadius: 230, alpha: 1, color: '#00f0ff' });
+          this.spawnParticles(fighter.x, fighter.y, 28, '#00f0ff', 380);
+          this.addFloatingText(fighter.x, fighter.y - 50, '⏱ FOCUS SLOW!!', '#00f0ff', 23);
+          if (this.mode === 'versus' && this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'focus_slow', actorId: fighter.id, actorName: fighter.name, x: fighter.x, y: fighter.y });
+            this.broadcastVersusState(true);
+          }
+        } else {
+          fighter.hyperCurveArmed = true;
+          this.sfx.playHyperCurve();
+          this.shockwaves.push({ x: fighter.x, y: fighter.y, radius: 14, maxRadius: 165, alpha: 1, color: '#ffea00' });
+          this.spawnParticles(fighter.x, fighter.y, 24, '#ffea00', 340);
+          this.addFloatingText(fighter.x, fighter.y - 50, '⚡ HYPER CURVE READY!!', '#ffea00', 21);
+
+          // 発動時にパリィ圏内のボムがあれば即座に必殺パリィを発動
+          const pRad = this.getFighterParryRadius(fighter);
+          const nearBomb = this.getActiveBombs().find(b =>
+            this.canBombThreatenFighter(b, fighter) &&
+            Math.hypot(b.x - fighter.x, b.y - fighter.y) <= pRad + b.radius + 14
+          );
+          if (nearBomb) {
+            fighter.cooldown = 0;
+            const jRad = this.getFighterJustRadius(fighter);
+            const dist = Math.hypot(nearBomb.x - fighter.x, nearBomb.y - fighter.y);
+            this.executeParry(fighter, dist <= jRad + nearBomb.radius, nearBomb, false);
+          } else if (this.mode === 'versus' && this.versusRole === 'host') {
+            this.broadcastVersusState(true);
+          }
+        }
+      }
+
+      getFocusSlowSpeedMult(b) {
+        const slowFighters = this.fighters.filter(f => f && f.alive && (f.focusSlowTimer || 0) > 0);
+        if (slowFighters.length === 0) return 1.0;
+        if (this.mode !== 'versus') return 0.38;
+        if (b && b.targetId && slowFighters.some(f => f.id === b.targetId)) return 0.38;
+        // 発動者を狙っているボムが無い場合でも全ボムへ短時間スローを適用
+        const anyTargeted = this.bombs.some(bm => bm && slowFighters.some(f => f.id === bm.targetId));
+        return anyTargeted ? 1.0 : 0.38;
+      }
+
+      spawnPracticeBombs() {
+        const cnt = Math.max(1, Math.min(2, Number((this.practiceConfig && this.practiceConfig.bombCount) || 1)));
+        const fixedKmh = Number((this.practiceConfig && this.practiceConfig.fixedSpeedKmh) || 0);
+        const initSpeed = fixedKmh > 0 ? Math.round(fixedKmh / 0.36) : 340;
+        const dummy = this.fighters.find(f => f.isPracticeDummy && f.alive);
+        const target = this.player && this.player.alive ? this.player : (dummy || this.fighters[0]);
+        this.bombs = [];
+        for (let i = 0; i < cnt; i++) {
+          const sx = dummy ? dummy.x - 36 : this.arenaW * 0.5;
+          const sy = dummy ? dummy.y + (cnt === 2 ? (i === 0 ? -55 : 55) : 0) : this.arenaH * 0.5;
+          const ang = target ? Math.atan2(target.y - sy, target.x - sx) : Math.PI;
+          this.bombSeq++;
+          const nb = {
+            id: this.bombSeq,
+            x: sx,
+            y: sy,
+            vx: Math.cos(ang) * initSpeed,
+            vy: Math.sin(ang) * initSpeed,
+            speed: initSpeed,
+            radius: 15,
+            potatoTimer: 0,
+            potatoWarnSec: 4,
+            targetId: target ? target.id : null,
+            lastHitterId: dummy ? dummy.id : null,
+            hitGraceTimer: 0.15,
+            hitCount: 0,
+            isComboSpike: false,
+            hyperCurveActive: false,
+            fakeDropArmed: false,
+            fakeDropTimer: 0,
+            fakeDropOwnerId: null,
+            stealthActive: false,
+            overdriveActive: false,
+            blinkTimer: 0,
+            blinkOwnerId: null,
+            chaseTime: 0,
+            chaseWarned: false,
+            trail: [],
+            turnRate: 5.5,
+            curveBoostTimer: 0
+          };
+          this.applyPracticeGimmicksToBomb(nb, dummy || null);
+          this.bombs.push(nb);
+        }
+        this.sfx.playTargetSwitch();
+      }
+
+      applyPracticeGimmicksToBomb(b, owner = null) {
+        if (!b || this.mode !== 'practice') return;
+        const cfg = this.practiceConfig || {};
+        if ((cfg.fixedSpeedKmh || 0) > 0) {
+          b.speed = Math.round(cfg.fixedSpeedKmh / 0.36);
+          const ang = Math.atan2(b.vy || 0, b.vx || 1);
+          b.vx = Math.cos(ang) * b.speed;
+          b.vy = Math.sin(ang) * b.speed;
+        }
+        const oId = owner ? owner.id : 'dojo_dummy';
+        const oName = owner ? owner.name : 'DOJO DUMMY';
+        const oCol = owner ? owner.color : '#ff006e';
+        if (cfg.fakeDrop) {
+          b.fakeDropArmed = true;
+          b.fakeDropOwnerId = oId;
+          b.fakeDropOwnerName = oName;
+          b.fakeDropOwnerColor = oCol;
+        }
+        if (cfg.stealth) {
+          b.stealthActive = true;
+        }
+        if (cfg.blink) {
+          b.blinkTimer = 0.09;
+          b.blinkOwnerId = oId;
+          b.blinkOwnerName = oName;
+          b.blinkOwnerColor = oCol;
+        }
+      }
+
+      resetPracticeStats() {
+        this.practiceStats = {
+          totalParries: 0,
+          justParries: 0,
+          justStreak: 0,
+          bestJustStreak: 0,
+          dodgeStreak: 0,
+          bestDodgeStreak: 0,
+          hits: 0,
+          lastTiming: '--',
+          lastTimingType: 'neutral'
+        };
+        this.lastPracticeHudKey = '';
+        this.updatePracticeHud();
+      }
+
+      updatePracticeHud() {
+        if (this.mode !== 'practice') return;
+        const st = this.practiceStats;
+        const rate = st.totalParries > 0 ? Math.round((st.justParries / st.totalParries) * 100) : 0;
+        const key = `${st.justStreak}|${rate}|${st.dodgeStreak}|${st.hits}|${st.lastTiming}|${st.lastTimingType}`;
+        if (key === this.lastPracticeHudKey) return;
+        this.lastPracticeHudKey = key;
+
+        const elJs = document.getElementById('pracJustStreak');
+        const elJr = document.getElementById('pracJustRate');
+        const elDs = document.getElementById('pracDodgeStreak');
+        const elHt = document.getElementById('pracHitCount');
+        const elTm = document.getElementById('pracTimingBadge');
+        if (elJs) elJs.textContent = String(st.justStreak);
+        if (elJr) elJr.textContent = `${rate}%`;
+        if (elDs) elDs.textContent = String(st.dodgeStreak);
+        if (elHt) elHt.textContent = String(st.hits);
+        if (elTm) {
+          elTm.textContent = st.lastTiming || '--';
+          elTm.className = `prac-timing-badge ${st.lastTimingType || ''}`;
+        }
       }
 
       isSameTeam(a, b) {
@@ -11843,11 +12757,21 @@
         f.dashVx = Math.cos(dirAngle) * dashSpeed;
         f.dashVy = Math.sin(dirAngle) * dashSpeed;
 
-        if (f.isPlayer && this.ghostAI) {
+        if (f.isPlayer && this.ghostAI && this.mode !== 'practice') {
           const isEmerg = (f.cooldown > 0) || (this.getActiveBombs().filter(b => this.canBombThreatenFighter(b, f)).length >= 2);
           this.ghostAI.recordDash(isJustDodge, isEmerg);
         }
+        if (this.mode === 'practice' && f.isPlayer) {
+          if (isJustDodge) {
+            this.practiceStats.dodgeStreak++;
+            this.practiceStats.bestDodgeStreak = Math.max(this.practiceStats.bestDodgeStreak || 0, this.practiceStats.dodgeStreak);
+          } else {
+            this.practiceStats.dodgeStreak = 0;
+          }
+          this.updatePracticeHud();
+        }
         if (isJustDodge) {
+          this.addParryGauge(f, 30);
           f.dodgeInvulnTimer = 0.38; // 無敵時間（少し長めの猶予・この間ボムが自分を貫通する）
           this.sfx.playBlinkWarp();
           this.sfx.playParry(240, true);
@@ -13004,6 +13928,7 @@
           pf: b.isPass ? (b.passFromId || '') : '',
           id: b.id || 1,
           cs: !!b.isComboSpike,
+          hc: !!b.hyperCurveActive,
           ptm: b.potatoTimer ? Math.round(b.potatoTimer * 10) / 10 : 0,
           lht: typeof b.lastHitterTeam === 'number' ? b.lastHitterTeam : -1
         };
@@ -13076,7 +14001,10 @@
             wp: Math.round((f.wideParryTimer || 0) * 10) / 10,
             br: Math.round((f.barrierTimer || 0) * 10) / 10,
             zc: Math.round((f.zeroCdTimer || 0) * 10) / 10,
-            zcu: f.zeroCdUses || 0
+            zcu: f.zeroCdUses || 0,
+            pg: Math.round(f.parryGauge || 0),
+            hca: !!f.hyperCurveArmed,
+            fst: Math.round((f.focusSlowTimer || 0) * 100) / 100
           })),
           eventSeq: this.versusEventSeq,
           events: this.versusEventQueue.length ? this.versusEventQueue : null
@@ -13202,6 +14130,22 @@
           f.barrierTimer = Number(sf.br || 0);
           f.zeroCdTimer = Number(sf.zc || 0);
           f.zeroCdUses = f.zeroCdTimer > 0 ? Number(sf.zcu || 0) : 0;
+          const prevPg = Number(f.parryGauge || 0);
+          f.parryGauge = Number(sf.pg || 0);
+          f.hyperCurveArmed = !!sf.hca;
+          const hostFst = Number(sf.fst || 0);
+          if (!f.isPlayer || hostFst > (f.focusSlowTimer || 0) + 0.25 || hostFst === 0) {
+            f.focusSlowTimer = hostFst;
+          }
+          if (f.isPlayer && prevPg < 100 && f.parryGauge >= 100 && !f.gaugeFullNotified) {
+            f.gaugeFullNotified = true;
+            this.sfx.playGaugeFull();
+            this.addFloatingText(f.x, f.y - 52, '⚡ GAUGE MAX!!', '#ffea00', 22);
+            this.shockwaves.push({ x: f.x, y: f.y, radius: 14, maxRadius: 150, alpha: 1, color: '#ffea00' });
+            triggerVibrate([20, 20, 40]);
+          } else if (f.parryGauge < 100) {
+            f.gaugeFullNotified = false;
+          }
         });
 
         // チーム共有残機＆蘇生ゾーン同期
@@ -13321,6 +14265,7 @@
               blinkTimer: sb.bl ? 0.08 : 0,
               isPass: !!sb.ps,
               isComboSpike: !!sb.cs,
+              hyperCurveActive: !!sb.hc,
               passTeam: typeof sb.pt === 'number' ? sb.pt : -1,
               passFromId: sb.pf || null,
               lastHitterTeam: typeof sb.lht === 'number' ? sb.lht : -1,
@@ -13362,6 +14307,7 @@
           cur.blinkTimer = sb.bl ? 0.08 : 0;
           cur.isPass = !!sb.ps;
           cur.isComboSpike = !!sb.cs;
+          cur.hyperCurveActive = !!sb.hc;
           cur.potatoTimer = Number(sb.ptm || 0);
           cur.radius = this.hasMutator('giant_bomb') ? 24 : 15;
           cur.passTeam = typeof sb.pt === 'number' ? sb.pt : -1;
@@ -13752,6 +14698,30 @@
             this.spawnParticles(ev.x, ev.y, 12, ev.color || '#00ff88', 220);
             this.shockwaves.push({ x: ev.x, y: ev.y, radius: 10, maxRadius: 68, alpha: 0.8, color: ev.color || '#00ff88' });
           }
+        } else if (ev.type === 'gauge_full') {
+          if (ev.actorId === myId) {
+            this.sfx.playGaugeFull();
+            this.shockwaves.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 150, alpha: 1, color: '#ffea00' });
+            this.addFloatingText(ev.x, ev.y - 52, '⚡ GAUGE MAX!!', '#ffea00', 22);
+            triggerVibrate([20, 20, 40]);
+          }
+        } else if (ev.type === 'focus_slow') {
+          this.sfx.playFocusSlow();
+          this.flashAlpha = 0.22;
+          this.flashColor = '#00f0ff';
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 16, maxRadius: 230, alpha: 1, color: '#00f0ff' });
+          this.spawnParticles(ev.x, ev.y, 28, '#00f0ff', 380);
+          this.addFloatingText(ev.x, ev.y - 50, '⏱ FOCUS SLOW!!', '#00f0ff', 23);
+        } else if (ev.type === 'hyper_curve') {
+          this.sfx.playHyperCurve();
+          this.shakePower = 26;
+          this.flashAlpha = 0.36;
+          this.flashColor = '#ffea00';
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 18, maxRadius: 260, alpha: 1, color: '#ffea00' });
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 12, maxRadius: 180, alpha: 0.95, color: '#ff5500' });
+          this.spawnParticles(ev.x, ev.y, 40, '#ffea00', 540);
+          this.addFloatingText(ev.x, ev.y - 52, '⚡ HYPER CURVE!!', '#ffea00', 25);
+          this.triggerCustomCutin('HYPER CURVE!!', 'OVERLIMIT SHOT', '加速2.5倍＆超カーブ弾道!!', '#ffea00', '⚡', ev.actorName || 'PLAYER');
         } else if (ev.type === 'quick_call') {
           const def = QUICK_CALLS[ev.callId];
           const actor = this.fighters.find(f => f.id === ev.actorId);
@@ -13890,6 +14860,14 @@
         if (iBar) iBar.classList.remove('active');
         const mBar = document.getElementById('mutatorHudBar');
         if (mBar) mBar.classList.remove('active');
+        const pgHud = document.getElementById('parryGaugeHud');
+        if (pgHud) pgHud.classList.remove('active', 'is-full', 'is-armed', 'is-slow', 'with-quickcall');
+        const pracHud = document.getElementById('practiceHud');
+        if (pracHud) pracHud.classList.remove('active');
+        const pracPanel = document.getElementById('practicePanel');
+        if (pracPanel) pracPanel.classList.remove('active');
+        if (pBtn) pBtn.classList.remove('gauge-ready', 'gauge-armed', 'gauge-slow');
+        this.practiceRespawnTimer = 0;
         const sBar = document.getElementById('spectatorBar');
         if (sBar) sBar.classList.remove('active');
         this.spectatorReactions = [];
@@ -13970,9 +14948,9 @@
           ? '画面左側ドラッグ'
           : `[${keybinds.label('moveUp')}/${keybinds.label('moveLeft')}/${keybinds.label('moveDown')}/${keybinds.label('moveRight')}] / 矢印キー`;
         const pr = isTouch ? '右下PARRYボタン' : `[${keybinds.label('parry')}] / 左クリック`;
-        const ps = isTouch ? 'PASSボタン' : `[${keybinds.label('passSkill')}] / 右クリック`;
-        const sk = isTouch ? 'SKILLボタン' : `[${keybinds.label('passSkill')}] / 右クリック`;
-        const ds = isTouch ? 'DASHボタン' : `[${keybinds.label('dash')}] キー`;
+        const ps = isTouch ? 'PASSボタン' : `[${keybinds.label('passSkill')}] キー`;
+        const sk = isTouch ? 'SKILLボタン' : `[${keybinds.label('passSkill')}] キー`;
+        const ds = isTouch ? 'DASHボタン' : `右クリック / [${keybinds.label('dash')}]`;
         const cl = isTouch
           ? '画面下のコールボタン'
           : `[${keybinds.label('call1')}][${keybinds.label('call2')}][${keybinds.label('call3')}] / [${keybinds.label('smartCall')}]`;
@@ -14323,7 +15301,7 @@
         const dySurv = Math.min(260, this.arenaH * 0.23);
 
         // プレイヤー生成（縦画面の1v1は下側、横画面は左側）
-        const isOneVsOne = (this.mode === 'duel' || this.mode === 'mirror');
+        const isOneVsOne = (this.mode === 'duel' || this.mode === 'mirror' || this.mode === 'practice');
         this.player = this.createFighter({
           id: 'player',
           name: 'YOU',
@@ -14333,6 +15311,29 @@
           isPlayer: true
         });
         this.fighters.push(this.player);
+
+        if (this.mode === 'practice') {
+          const dummyF = this.createFighter({
+            id: 'dojo_dummy',
+            name: 'DOJO DUMMY',
+            x: isPortraitArena ? cx : cx + dxDuel,
+            y: isPortraitArena ? cy - dyDuel : cy,
+            color: '#ff006e',
+            isPlayer: false,
+            skill: 1.0
+          });
+          dummyF.isPracticeDummy = true;
+          this.fighters.push(dummyF);
+          this.bombs = [];
+          this.playerIdleTime = 0;
+          this.rallyCount = 0;
+          this.countdownRemaining = 0;
+          this.countdownLastInt = 0;
+          this.goBannerTimer = 0;
+          this.showBanner('🥋 PRACTICE DOJO // 反復練習');
+          this.spawnPracticeBombs();
+          return;
+        }
 
         // CPU生成（ラウンド1〜5は程よい強さ、ラウンド6から段階的に強化）
         const earlySteps = Math.min(this.stage, 5) - 1;
@@ -14441,6 +15442,12 @@
           barrierTimer: 0,
           zeroCdTimer: 0,
           zeroCdUses: 0,
+          parryGauge: 0,
+          gaugeType: isPlayer ? getSavedGaugeType() : 'hyper_curve',
+          hyperCurveArmed: false,
+          focusSlowTimer: 0,
+          gaugeFullNotified: false,
+          isPracticeDummy: false,
           skill,
           aiStrafeAngle: Math.random() * Math.PI * 2,
           aiStrafeTimer: 0.5 + Math.random(),
@@ -14589,22 +15596,29 @@
           this.localPredictedParryAt = performance.now();
           if (parryHit && hitBomb) {
             const kmh = this.getSpeedKmh(hitBomb);
-            if (this.ghostAI) this.ghostAI.recordParry(parryJust, !!isPass, kmh, this.isTeamBattle());
+            if (this.ghostAI && this.mode !== 'practice') this.ghostAI.recordParry(parryJust, !!isPass, kmh, this.isTeamBattle());
             this.player.parryFlash = 0.25;
-            this.sfx.playParry(kmh, parryJust);
+            const predHyper = !!(this.player.hyperCurveArmed && !isPass);
+            if (predHyper) {
+              this.player.hyperCurveArmed = false;
+              hitBomb.hyperCurveActive = true;
+              this.sfx.playHyperCurve();
+            } else {
+              this.sfx.playParry(kmh, parryJust);
+            }
             if (parryJust) triggerVibrate([35, 25, 65]);
-            this.shakePower = parryJust ? 18 : 7;
-            this.flashAlpha = parryJust ? 0.30 : 0.1;
-            this.flashColor = parryJust ? '#ffea00' : this.getBombColor(kmh);
+            this.shakePower = (parryJust || predHyper) ? 18 : 7;
+            this.flashAlpha = (parryJust || predHyper) ? 0.30 : 0.1;
+            this.flashColor = (parryJust || predHyper) ? '#ffea00' : this.getBombColor(kmh);
             this.shockwaves.push({
-              x: hitBomb.x, y: hitBomb.y, radius: 18, maxRadius: parryJust ? 170 : 95,
-              alpha: 1, color: parryJust ? '#ffea00' : this.player.color
+              x: hitBomb.x, y: hitBomb.y, radius: 18, maxRadius: (parryJust || predHyper) ? 170 : 95,
+              alpha: 1, color: (parryJust || predHyper) ? '#ffea00' : this.player.color
             });
-            this.spawnParticles(hitBomb.x, hitBomb.y, parryJust ? 28 : 14, parryJust ? '#ffea00' : this.getBombColor(kmh), parryJust ? 440 : 280);
-            this.addFloatingText(this.player.x, this.player.y - 38, parryJust ? 'JUST PARRY!!' : 'PARRY!', parryJust ? '#ffea00' : this.player.color, parryJust ? 21 : 15);
+            this.spawnParticles(hitBomb.x, hitBomb.y, (parryJust || predHyper) ? 28 : 14, (parryJust || predHyper) ? '#ffea00' : this.getBombColor(kmh), (parryJust || predHyper) ? 440 : 280);
+            this.addFloatingText(this.player.x, this.player.y - 38, predHyper ? '⚡ HYPER CURVE!!' : (parryJust ? 'JUST PARRY!!' : 'PARRY!'), (parryJust || predHyper) ? '#ffea00' : this.player.color, (parryJust || predHyper) ? 21 : 15);
             // ホスト確定までの間、手元でもボムが跳ね返ったように先行予測＋280ms保護ウィンドウで引き戻し防止
-            const boost = parryJust ? 115 : 68;
-            hitBomb.speed = Math.min(1650, hitBomb.speed + boost);
+            const boost = (parryJust ? 115 : 68) * (predHyper ? 2.5 : 1);
+            hitBomb.speed = Math.min(predHyper ? 1780 : 1650, hitBomb.speed + boost);
             hitBomb.vx = Math.cos(aim) * hitBomb.speed;
             hitBomb.vy = Math.sin(aim) * hitBomb.speed;
             hitBomb.targetId = '';
@@ -14621,7 +15635,7 @@
               this.addFloatingText(this.player.x, this.player.y - 36, 'ZERO CD!', '#4ade80', 14);
             } else {
               this.player.cooldown = this.getFighterMaxCooldown(this.player);
-              if (this.ghostAI) this.ghostAI.recordWhiff();
+              if (this.ghostAI && this.mode !== 'practice') this.ghostAI.recordWhiff();
               this.sfx.playWhiff();
               this.addFloatingText(this.player.x, this.player.y - 36, 'MISS...', '#ff4d6d', 15);
             }
@@ -14707,6 +15721,29 @@
         if (chosenBomb && !justOnlyBlocked) {
           const rescuedLocal = !!(fighter.isPlayer && this.localPendingKo && this.localPendingKo.bomb === chosenBomb);
           const isJust = rescuedLocal || chosenDist <= jRad + chosenBomb.radius || !!(isRemoteHuman && remoteInp.parryJust);
+          if (this.mode === 'practice' && fighter.isPlayer) {
+            const st = this.practiceStats;
+            st.totalParries++;
+            if (isJust) {
+              st.justParries++;
+              st.justStreak++;
+              st.bestJustStreak = Math.max(st.bestJustStreak || 0, st.justStreak);
+            } else {
+              st.justStreak = 0;
+            }
+            const rawD = Math.hypot(chosenBomb.x - fighter.x, chosenBomb.y - fighter.y);
+            if (rescuedLocal || (!isJust && rawD < jRad)) {
+              st.lastTiming = '遅め';
+              st.lastTimingType = 'late';
+            } else if (isJust) {
+              st.lastTiming = 'JUST!';
+              st.lastTimingType = 'just';
+            } else {
+              st.lastTiming = '早め';
+              st.lastTimingType = 'early';
+            }
+            this.updatePracticeHud();
+          }
           if (this.versusPendingKo && this.versusPendingKo.fighterId === fighter.id) {
             this.versusPendingKo = null;
           }
@@ -14731,7 +15768,13 @@
           // 空振りペナルティ（覚醒時は短縮、蘇生中はペナルティ増）
           fighter.cooldown = this.getFighterMaxCooldown(fighter);
           if (fighter.isPlayer) {
-            if (this.ghostAI) this.ghostAI.recordWhiff();
+            if (this.ghostAI && this.mode !== 'practice') this.ghostAI.recordWhiff();
+            if (this.mode === 'practice') {
+              this.practiceStats.justStreak = 0;
+              this.practiceStats.lastTiming = '空振り (早め)';
+              this.practiceStats.lastTimingType = 'early';
+              this.updatePracticeHud();
+            }
             this.sfx.playWhiff();
             this.addFloatingText(fighter.x, fighter.y - 36, 'MISS...', '#ff4d6d', 15);
           }
@@ -14790,8 +15833,15 @@
           ? this.fighters.filter(f => f.alive && f.id !== fighter.id && this.isSameTeam(f, fighter))
           : [];
         const doTeamPass = !!(isPassRequest && this.isTeamBattle() && allies.length > 0 && !isComboSpike);
-        if (fighter.isPlayer && this.ghostAI) {
+        if (fighter.isPlayer && this.ghostAI && this.mode !== 'practice') {
           this.ghostAI.recordParry(!!isJust, doTeamPass, this.getSpeedKmh(b), this.isTeamBattle());
+        }
+
+        const isHyperCurve = !!(fighter.hyperCurveArmed && !doTeamPass);
+        if (isHyperCurve) {
+          fighter.hyperCurveArmed = false;
+        } else if (!fighter.isPracticeDummy) {
+          this.addParryGauge(fighter, isJust ? 25 : 10);
         }
 
         if ((this.mode === 'versus' || this.mode === 'tutorial') && fighter.heldItem && !doTeamPass) {
@@ -14806,11 +15856,17 @@
         }
         if (fighter.isBoss) baseBoost *= (fighter.enraged ? 1.65 : 1.35);
         const isOverdrive = usedShotItem === 'overdrive';
-        const speedBoost = isOverdrive ? baseBoost * 3 : baseBoost;
-        let maxSpdCap = (isOverdrive || isComboSpike) ? 1680 : 1450;
+        let speedBoost = isOverdrive ? baseBoost * 3 : baseBoost;
+        if (isHyperCurve) speedBoost *= 2.5;
+        let maxSpdCap = isHyperCurve ? 1780 : ((isOverdrive || isComboSpike) ? 1680 : 1450);
         if (fighter.isBoss) maxSpdCap = Math.max(maxSpdCap, fighter.enraged ? 1680 : 1520);
-        b.speed = Math.min(maxSpdCap, b.speed + speedBoost);
+        if (this.mode === 'practice' && (this.practiceConfig.fixedSpeedKmh || 0) > 0 && !isHyperCurve) {
+          b.speed = Math.round(this.practiceConfig.fixedSpeedKmh / 0.36);
+        } else {
+          b.speed = Math.min(maxSpdCap, b.speed + speedBoost);
+        }
         b.isComboSpike = !!isComboSpike;
+        b.hyperCurveActive = !!isHyperCurve;
         if (isNiceCover) fighter.coverCount = (fighter.coverCount || 0) + 1;
 
         const fighterAim = fighter.isPlayer ? this.getPlayerAimDir() : (typeof fighter.aim === 'number' ? fighter.aim : 0);
@@ -14940,7 +15996,14 @@
         const kmh = this.getSpeedKmh(b);
 
         let launchAngle;
-        if ((fighter.isPlayer || fighter.isHuman) && isJust) {
+        if (isHyperCurve && nextTarget) {
+          const baseAng = Math.atan2(nextTarget.y - b.y, nextTarget.x - b.x);
+          const side = ((fighter.isPlayer || fighter.isHuman) && Math.sin(fighterAim - baseAng) !== 0)
+            ? Math.sign(Math.sin(fighterAim - baseAng))
+            : (Math.random() < 0.5 ? 1 : -1);
+          launchAngle = baseAng + side * 0.72;
+          b.curveBoostTimer = 0.50;
+        } else if ((fighter.isPlayer || fighter.isHuman) && isJust) {
           launchAngle = fighterAim;
           b.curveBoostTimer = 0.25;
         } else if (nextTarget) {
@@ -14952,18 +16015,38 @@
         b.vx = Math.cos(launchAngle) * b.speed;
         b.vy = Math.sin(launchAngle) * b.speed;
         fighter.parryFlash = 0.25;
+        if (this.mode === 'practice' && fighter.isPracticeDummy) {
+          this.applyPracticeGimmicksToBomb(b, fighter);
+        }
 
         this.rallyCount++;
 
         // 演出（ジャストパリィ時はバイブレーション＋強化ヒットストップ＆二重衝撃波）
-        this.sfx.playParry(kmh, isJust);
+        if (isHyperCurve) {
+          this.sfx.playHyperCurve();
+          this.shakePower = 26;
+          this.flashAlpha = 0.36;
+          this.flashColor = '#ffea00';
+          this.shockwaves.push({ x: b.x, y: b.y, radius: 18, maxRadius: 260, alpha: 1, color: '#ffea00' });
+          this.shockwaves.push({ x: b.x, y: b.y, radius: 12, maxRadius: 180, alpha: 0.95, color: '#ff5500' });
+          this.spawnParticles(b.x, b.y, 40, '#ffea00', 540);
+          this.addFloatingText(fighter.x, fighter.y - 54, '⚡ HYPER CURVE!!', '#ffea00', 25);
+          this.triggerCustomCutin('HYPER CURVE!!', 'OVERLIMIT SHOT', '加速2.5倍＆超カーブ弾道!!', '#ffea00', '⚡', fighter.name);
+          if (this.mode === 'versus' && this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'hyper_curve', x: b.x, y: b.y, actorName: fighter.name, actorColor: fighter.color });
+          }
+        } else {
+          this.sfx.playParry(kmh, isJust);
+        }
         if (fighter.isPlayer && isJust) {
           triggerVibrate([35, 25, 65]);
         }
-        this.hitstop = isJust ? 0.105 : 0.042;
-        this.shakePower = isJust ? 21 : 8;
-        this.flashAlpha = isJust ? 0.38 : 0.12;
-        this.flashColor = isJust ? '#ffea00' : this.getBombColor(kmh);
+        this.hitstop = isHyperCurve ? 0.12 : (isJust ? 0.105 : 0.042);
+        if (!isHyperCurve) {
+          this.shakePower = isJust ? 21 : 8;
+          this.flashAlpha = isJust ? 0.38 : 0.12;
+          this.flashColor = isJust ? '#ffea00' : this.getBombColor(kmh);
+        }
 
         this.shockwaves.push({
           x: b.x, y: b.y,
@@ -15085,6 +16168,73 @@
 
       killFighter(victim, hitBomb = null) {
         if (!victim || !victim.alive) return;
+
+        // プラクティス道場モード：ゲームオーバーにせず計測・再発射（無敵OFF時のみK.O.演出後に即リセット）
+        if (this.mode === 'practice') {
+          if (victim.isPracticeDummy) {
+            if (hitBomb) {
+              this.executeParry(victim, false, hitBomb, false);
+            }
+            return;
+          }
+          if (victim.isPlayer) {
+            this.practiceStats.hits++;
+            this.practiceStats.justStreak = 0;
+            this.practiceStats.dodgeStreak = 0;
+            this.practiceStats.lastTiming = 'HIT (遅め)';
+            this.practiceStats.lastTimingType = 'late';
+            this.updatePracticeHud();
+            if (this.practiceConfig && this.practiceConfig.invincible) {
+              this.sfx.playWhiff();
+              this.shakePower = 10;
+              this.flashAlpha = 0.28;
+              this.flashColor = '#ff2a55';
+              this.spawnParticles(victim.x, victim.y, 18, '#ff2a55', 260);
+              this.addFloatingText(victim.x, victim.y - 38, 'HIT!', '#ff2a55', 24);
+              victim.invulnTimer = 0.7;
+              victim.cooldown = 0;
+              if (hitBomb) {
+                this.bombs = this.bombs.filter(bm => bm !== hitBomb);
+              }
+              const wantCnt = Math.max(1, Math.min(2, Number(this.practiceConfig.bombCount || 1)));
+              const dummy = this.fighters.find(f => f.isPracticeDummy && f.alive);
+              const fixedKmh = Number(this.practiceConfig.fixedSpeedKmh || 0);
+              const initSpd = fixedKmh > 0 ? Math.round(fixedKmh / 0.36) : 340;
+              while (this.bombs.length < wantCnt) {
+                const sx = dummy ? dummy.x - 36 : this.arenaW * 0.5;
+                const sy = dummy ? dummy.y + (wantCnt === 2 && this.bombs.length === 1 ? 55 : 0) : this.arenaH * 0.5;
+                const ang = Math.atan2(victim.y - sy, victim.x - sx);
+                this.bombSeq++;
+                const nb = {
+                  id: this.bombSeq, x: sx, y: sy,
+                  vx: Math.cos(ang) * initSpd, vy: Math.sin(ang) * initSpd, speed: initSpd,
+                  radius: 15, potatoTimer: 0, potatoWarnSec: 4,
+                  targetId: victim.id, lastHitterId: dummy ? dummy.id : null,
+                  hitGraceTimer: 0.2, hitCount: 0, isComboSpike: false, hyperCurveActive: false,
+                  fakeDropArmed: false, fakeDropTimer: 0, fakeDropOwnerId: null,
+                  stealthActive: false, overdriveActive: false, blinkTimer: 0, blinkOwnerId: null,
+                  chaseTime: 0, chaseWarned: false, trail: [], turnRate: 5.5, curveBoostTimer: 0
+                };
+                this.applyPracticeGimmicksToBomb(nb, dummy || null);
+                this.bombs.push(nb);
+              }
+              return;
+            } else {
+              victim.alive = false;
+              this.bombs = [];
+              this.sfx.playExplosion();
+              this.slowmoTimer = 0.45;
+              this.shakePower = 22;
+              this.flashAlpha = 0.42;
+              this.flashColor = '#ff2a55';
+              this.shockwaves.push({ x: victim.x, y: victim.y, radius: 10, maxRadius: 200, alpha: 1, color: '#ff2a55' });
+              this.spawnParticles(victim.x, victim.y, 44, victim.color, 480);
+              this.addFloatingText(victim.x, victim.y - 26, 'K.O.! RESET...', '#ff2a55', 26);
+              this.practiceRespawnTimer = 0.9;
+              return;
+            }
+          }
+        }
 
         // チュートリアル中は被弾してもゲームオーバーにせず優しく再挑戦（ダミー被弾時は派手に撃破演出！）
         if (this.tutorial && this.tutorial.active) {
@@ -15610,11 +16760,14 @@
       }
 
       triggerGameOver() {
+        if (this.mode === 'practice') return;
         if (this.ghostAI) this.ghostAI.finalizeSession(null, false);
         this.state = 'gameover';
         document.getElementById('hud').classList.remove('active');
         document.getElementById('hudLegend').classList.remove('active');
         document.getElementById('touchControls').classList.remove('active', 'pc-hud-mode');
+        const pgHud = document.getElementById('parryGaugeHud');
+        if (pgHud) pgHud.classList.remove('active', 'is-full', 'is-armed', 'is-slow', 'with-quickcall');
         document.getElementById('quitBtn').style.display = 'none';
         this.onGameOver({
           mode: this.mode,
@@ -15912,7 +17065,7 @@
             }
             // 自機は完全にローカル制御（引き戻し無しでソロと同じ0ms操作感）
             this.moveFighter(this.player, dt);
-            if (this.ghostAI) this.ghostAI.sampleTick(this, dt);
+            if (this.ghostAI && this.mode !== 'practice') this.ghostAI.sampleTick(this, dt);
             this.updateActionButtonsUI();
 
             this.player._lastMx = mx;
@@ -15962,6 +17115,7 @@
             if (f.wideParryTimer > 0) f.wideParryTimer = Math.max(0, f.wideParryTimer - dt);
             if (f.barrierTimer > 0) f.barrierTimer = Math.max(0, f.barrierTimer - dt);
             if (f.zeroCdTimer > 0) { f.zeroCdTimer = Math.max(0, f.zeroCdTimer - dt); if (f.zeroCdTimer <= 0) f.zeroCdUses = 0; }
+            if (f.focusSlowTimer > 0) f.focusSlowTimer = Math.max(0, f.focusSlowTimer - dt);
             if (f.invulnTimer > 0) f.invulnTimer = Math.max(0, f.invulnTimer - dt);
           if (f.dodgeInvulnTimer > 0) f.dodgeInvulnTimer = Math.max(0, f.dodgeInvulnTimer - dt);
             if (f.callTimer > 0) f.callTimer = Math.max(0, f.callTimer - dt);
@@ -15980,7 +17134,7 @@
               b.vx = Math.cos(newAngle) * b.speed;
               b.vy = Math.sin(newAngle) * b.speed;
             }
-            const cSpeedMult = ((b.fakeDropTimer > 0) ? 0.1 : 1.0) * this.getTimeZoneSpeedMult(b);
+            const cSpeedMult = ((b.fakeDropTimer > 0) ? 0.1 : 1.0) * this.getTimeZoneSpeedMult(b) * this.getFocusSlowSpeedMult(b);
             if (b.fakeDropTimer > 0) b.fakeDropTimer = Math.max(0, b.fakeDropTimer - dt);
             if (b.hitGraceTimer > 0) b.hitGraceTimer = Math.max(0, b.hitGraceTimer - dt);
             b.x += (b.vx || 0) * cSpeedMult * dt;
@@ -16094,10 +17248,11 @@
           }
           this.updateActionButtonsUI();
 
+          // 自機は移動処理済み
           const prevPx = this.player.x;
           const prevPy = this.player.y;
           this.moveFighter(this.player, dt);
-          if (this.ghostAI) this.ghostAI.sampleTick(this, dt);
+          if (this.ghostAI && this.mode !== 'practice') this.ghostAI.sampleTick(this, dt);
 
           // 放置（棒立ち）検知：ボム稼働中のプレイヤー移動量をトラッキング
           if (this.bomb && this.countdownRemaining <= 0) {
@@ -16128,6 +17283,7 @@
           if (f.wideParryTimer > 0) f.wideParryTimer = Math.max(0, f.wideParryTimer - dt);
           if (f.barrierTimer > 0) f.barrierTimer = Math.max(0, f.barrierTimer - dt);
           if (f.zeroCdTimer > 0) { f.zeroCdTimer = Math.max(0, f.zeroCdTimer - dt); if (f.zeroCdTimer <= 0) f.zeroCdUses = 0; }
+          if (f.focusSlowTimer > 0) f.focusSlowTimer = Math.max(0, f.focusSlowTimer - dt);
           if (f.invulnTimer > 0) f.invulnTimer = Math.max(0, f.invulnTimer - dt);
           if (f.dodgeInvulnTimer > 0) f.dodgeInvulnTimer = Math.max(0, f.dodgeInvulnTimer - dt);
           if (f.callTimer > 0) f.callTimer = Math.max(0, f.callTimer - dt);
@@ -16221,6 +17377,12 @@
                 if (bsSeq > bsHandled && f.isBoss && this.isBossRaid()) {
                   this.versusClientBossSkillHandled[f.id] = bsSeq;
                   this.executeBossFakePulse(f);
+                }
+                const gsSeq = Number(inp.gaugeSkillSeq || 0);
+                const gsHandled = this.versusClientGaugeSkillHandled[f.id] || 0;
+                if (gsSeq > gsHandled && this.isParryGaugeEnabled() && this.countdownRemaining <= 0 && !this.wipeout.active) {
+                  this.versusClientGaugeSkillHandled[f.id] = gsSeq;
+                  this.executeFighterGaugeSkill(f, inp.gaugeType || f.gaugeType);
                 }
               } else {
                 f.vx *= Math.pow(0.001, dt);
@@ -16452,6 +17614,21 @@
           }
         }
 
+        // プラクティス道場：自動復帰＆ゲージ常時MAX維持
+        if (this.mode === 'practice') {
+          if (this.practiceRespawnTimer > 0) {
+            this.practiceRespawnTimer -= rawDt;
+            if (this.practiceRespawnTimer <= 0) {
+              this.practiceRespawnTimer = 0;
+              this.setupRound();
+            }
+          }
+          if (this.practiceConfig && this.practiceConfig.infiniteGauge && this.player && this.player.alive && !this.player.hyperCurveArmed && (this.player.parryGauge || 0) < 100) {
+            this.player.parryGauge = 100;
+          }
+          this.updatePracticeHud();
+        }
+
         // パーティクル・衝撃波・テキスト更新（インプレース処理でGC負荷ゼロ）
         const pDrag = Math.pow(0.15, dt);
         for (let i = this.particles.length - 1; i >= 0; i--) {
@@ -16502,6 +17679,24 @@
       }
 
       updateCPU(cpu, dt) {
+        // プラクティス道場ダミー：絶対にミスせず設定条件で確実に返球
+        if (cpu.isPracticeDummy) {
+          cpu.vx = 0;
+          cpu.vy = 0;
+          cpu.cooldown = 0;
+          const pRad = this.getFighterParryRadius(cpu);
+          for (const b of this.getActiveBombs()) {
+            if (!this.canBombThreatenFighter(b, cpu)) continue;
+            const d = Math.hypot(b.x - cpu.x, b.y - cpu.y);
+            if (d <= pRad * 0.94 + b.radius) {
+              const aimTarget = (this.player && this.player.alive) ? this.player : this.fighters.find(f => f.alive && f.id !== cpu.id);
+              if (aimTarget) cpu.aim = Math.atan2(aimTarget.y - cpu.y, aimTarget.x - cpu.x);
+              this.executeParry(cpu, false, b, false);
+            }
+          }
+          return;
+        }
+
         // チュートリアルの練習ダミー：その場で待機しつつ、tutAutoParry有効時は玉を弾き返す！
         if (this.tutorial && this.tutorial.active) {
           cpu.vx = 0;
@@ -16973,7 +18168,7 @@
       }
 
       applyItemEffect(fighter, def, ix, iy) {
-        if (fighter && fighter.isPlayer && this.ghostAI) {
+        if (fighter && fighter.isPlayer && this.ghostAI && this.mode !== 'practice') {
           this.ghostAI.recordItemPickup();
         }
         this.sfx.playItemPickup();
@@ -17177,7 +18372,8 @@
         if (target && !isTargetLost) {
           // 無限逃げ対策：一定時間(3秒)パリィされずに追いかけ続けると徐々にスピード＆旋回力が上昇
           const isTutorial = !!(this.tutorial && this.tutorial.active);
-          if (!isTutorial && this.countdownRemaining <= 0 && !(b.fakeDropTimer > 0)) {
+          const isPracFixedSpeed = (this.mode === 'practice' && (this.practiceConfig.fixedSpeedKmh || 0) > 0);
+          if (!isTutorial && !isPracFixedSpeed && this.countdownRemaining <= 0 && !(b.fakeDropTimer > 0)) {
             b.chaseTime = (b.chaseTime || 0) + dt;
             if (b.chaseTime >= 3.0) {
               if (!b.chaseWarned) {
@@ -17282,7 +18478,8 @@
         }
 
         const tzMult = this.getTimeZoneSpeedMult(b);
-        const speedMult = ((b.fakeDropTimer > 0) ? 0.1 : (b.isPass ? 0.72 : 1.0)) * tzMult;
+        const slowMult = this.getFocusSlowSpeedMult(b);
+        const speedMult = ((b.fakeDropTimer > 0) ? 0.1 : (b.isPass ? 0.72 : 1.0)) * tzMult * slowMult;
         if (b.fakeDropTimer > 0) {
           b.fakeDropTimer = Math.max(0, b.fakeDropTimer - dt);
         }
@@ -17774,6 +18971,11 @@
           if (kmh >= 150) {
             this.drawSpeedLines(ctx, w, h, kmh);
           }
+        }
+
+        // 集中スロー（FOCUS SLOW）発動中のビネット＆タイム演出
+        if (this.state === 'playing' && this.fighters.some(f => f && f.alive && (f.focusSlowTimer || 0) > 0)) {
+          this.drawFocusSlowOverlay(ctx, w, h);
         }
 
         // ペルソナ風アイテム発動カットイン演出
@@ -19041,6 +20243,32 @@
           ctx.stroke();
           ctx.restore();
         }
+        // パリィゲージ満タン／装填／集中スロー専用オーラ
+        if (this.isParryGaugeEnabled() && ((f.parryGauge || 0) >= 100 || f.hyperCurveArmed || (f.focusSlowTimer || 0) > 0)) {
+          ctx.save();
+          if (f.hyperCurveArmed) {
+            ctx.strokeStyle = '#ff8800';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.radius + 14 + Math.sin(this.bgTime * 22) * 3, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if ((f.focusSlowTimer || 0) > 0) {
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 4]);
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.radius + 14, this.bgTime * 6, this.bgTime * 6 + Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else if ((f.parryGauge || 0) >= 100) {
+            ctx.strokeStyle = 'rgba(255, 234, 0, 0.88)';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.radius + 12 + Math.sin(this.bgTime * 10) * 2.5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
 
         // 名前ラベル（ボス・VIP・バウンティ・感染・チーム略称バッジ付き）
         const tPrefix = f.isBoss
@@ -19183,7 +20411,7 @@
         if (f.isPlayer && f.isBoss) {
           const bcd = Number(f.bossSkillCooldown || 0);
           statusTags.push({
-            text: bcd > 0 ? `PULSE ${bcd.toFixed(1)}s` : '⚡ PULSE READY [右/Shift]',
+            text: bcd > 0 ? `PULSE ${bcd.toFixed(1)}s` : `⚡ PULSE READY [${keybinds.label('passSkill')}]`,
             color: bcd > 0 ? '#94a3b8' : '#e879f9'
           });
         }
@@ -19371,7 +20599,8 @@
         const isBraking = b.fakeDropTimer > 0;
         const isStealth = !!b.stealthActive;
         const isOverdrive = !!b.overdriveActive;
-        const col = isBraking ? '#c084fc' : (isOverdrive ? '#ff5500' : (isStealth ? '#38bdf8' : this.getBombColor(kmh)));
+        const isHyperCurve = !!b.hyperCurveActive;
+        const col = isBraking ? '#c084fc' : (isHyperCurve ? '#ffea00' : (isOverdrive ? '#ff5500' : (isStealth ? '#38bdf8' : this.getBombColor(kmh))));
 
         const gfxCfg = (this.gfx && this.gfx.cfg) ? this.gfx.cfg : GFX_PRESETS.medium;
         ctx.save();
@@ -19380,15 +20609,15 @@
           ctx.globalAlpha = 0.09;
         }
 
-        // OVERDRIVE 発動中：燃え盛る炎の回転スパイクオーラ
-        if (isOverdrive) {
+        // OVERDRIVE / HYPER CURVE 発動中：炎＆電撃スパイクオーラ
+        if (isOverdrive || isHyperCurve) {
           ctx.save();
           ctx.translate(b.x, b.y);
-          ctx.rotate(this.bgTime * 14);
+          ctx.rotate(this.bgTime * (isHyperCurve ? 18 : 14));
           ctx.strokeStyle = '#ffea00';
           ctx.lineWidth = 3;
           ctx.beginPath();
-          const spikes = 8;
+          const spikes = isHyperCurve ? 10 : 8;
           for (let i = 0; i < spikes; i++) {
             const a = (i / spikes) * Math.PI * 2;
             const r1 = b.radius + 4;
@@ -19399,7 +20628,7 @@
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(0, 0, b.radius + 11, 0, Math.PI * 2);
-          ctx.strokeStyle = '#ff5500';
+          ctx.strokeStyle = isHyperCurve ? '#ff8800' : '#ff5500';
           ctx.lineWidth = 3;
           ctx.stroke();
           ctx.restore();
@@ -19582,6 +20811,22 @@
           ctx.lineTo(cx + cos * maxR, cy + sin * maxR);
         }
         ctx.stroke();
+        ctx.restore();
+      }
+
+      drawFocusSlowOverlay(ctx, w, h) {
+        const mySlow = this.player && (this.player.focusSlowTimer || 0) > 0;
+        const alphaBase = mySlow ? 0.24 : 0.12;
+        ctx.save();
+        const grad = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.24, w / 2, h / 2, Math.max(w, h) * 0.72);
+        grad.addColorStop(0, 'rgba(0, 240, 255, 0)');
+        grad.addColorStop(1, `rgba(0, 200, 255, ${alphaBase})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(2, 2, w - 4, h - 4);
         ctx.restore();
       }
     }
@@ -20259,6 +21504,124 @@
         }
         game.startGame('mirror');
       });
+
+      const btnStartPractice = document.getElementById('btnStartPractice');
+      if (btnStartPractice) {
+        btnStartPractice.addEventListener('click', () => {
+          fullscreen.handleAutoTrigger();
+          orientation.setRequireLandscape(false);
+          titleOverlay.classList.remove('active');
+          game.startGame('practice');
+        });
+      }
+
+      // パリィゲージ発動タイプ（タイトル / 設定 / ロビー）双方向同期
+      const titleGaugeTypeSelect = document.getElementById('titleGaugeTypeSelect');
+      const gfxGaugeTypeSelect = document.getElementById('gfxGaugeTypeSelect');
+      const lobbyGaugeTypeSelect = document.getElementById('lobbyGaugeTypeSelect');
+      function syncGaugeTypeUI(val = null) {
+        const gType = GAUGE_TYPES[val] ? val : getSavedGaugeType();
+        if (val) saveGaugeType(gType);
+        if (titleGaugeTypeSelect) titleGaugeTypeSelect.value = gType;
+        if (gfxGaugeTypeSelect) gfxGaugeTypeSelect.value = gType;
+        if (lobbyGaugeTypeSelect) lobbyGaugeTypeSelect.value = gType;
+        if (game && game.player) {
+          game.player.gaugeType = gType;
+          game.updateActionButtonsUI();
+        }
+      }
+      syncGaugeTypeUI();
+      [titleGaugeTypeSelect, gfxGaugeTypeSelect, lobbyGaugeTypeSelect].forEach((sel) => {
+        if (!sel) return;
+        sel.addEventListener('change', () => {
+          const nextVal = sel.value;
+          syncGaugeTypeUI(nextVal);
+          versus.setMyGaugeType(nextVal);
+          const def = GAUGE_TYPES[nextVal];
+          if (def) showToast(`⚡ パリィゲージ技を「${def.label}」に変更しました`);
+        });
+      });
+
+      // プラクティス道場：練習設定パネル＆統計リセット結線
+      const practicePanel = document.getElementById('practicePanel');
+      const btnPracticeToggle = document.getElementById('btnPracticeToggle');
+      const pracSpeedSelect = document.getElementById('pracSpeedSelect');
+      const pracGimFakeDrop = document.getElementById('pracGimFakeDrop');
+      const pracGimStealth = document.getElementById('pracGimStealth');
+      const pracGimBlink = document.getElementById('pracGimBlink');
+      const pracBombCountSelect = document.getElementById('pracBombCountSelect');
+      const pracInvincibleToggle = document.getElementById('pracInvincibleToggle');
+      const pracInvincibleLabel = document.getElementById('pracInvincibleLabel');
+      const pracInfGaugeToggle = document.getElementById('pracInfGaugeToggle');
+      const pracInfGaugeLabel = document.getElementById('pracInfGaugeLabel');
+      const btnPracticeResetPos = document.getElementById('btnPracticeResetPos');
+      const btnPracticeResetStats = document.getElementById('btnPracticeResetStats');
+
+      if (btnPracticeToggle && practicePanel) {
+        btnPracticeToggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const collapsed = practicePanel.classList.toggle('collapsed');
+          btnPracticeToggle.textContent = collapsed ? '▼ 展開' : '▲ 畳む';
+        });
+      }
+      if (pracSpeedSelect) {
+        pracSpeedSelect.addEventListener('change', () => {
+          const kmh = Number(pracSpeedSelect.value || 0);
+          game.practiceConfig.fixedSpeedKmh = kmh;
+          if (game.mode === 'practice' && game.state === 'playing' && kmh > 0) {
+            const spd = Math.round(kmh / 0.36);
+            for (const b of game.getActiveBombs()) {
+              b.speed = spd;
+              const ang = Math.atan2(b.vy || 0, b.vx || 1);
+              b.vx = Math.cos(ang) * spd;
+              b.vy = Math.sin(ang) * spd;
+            }
+          }
+        });
+      }
+      if (pracGimFakeDrop) pracGimFakeDrop.addEventListener('change', () => { game.practiceConfig.fakeDrop = pracGimFakeDrop.checked; });
+      if (pracGimStealth) pracGimStealth.addEventListener('change', () => { game.practiceConfig.stealth = pracGimStealth.checked; });
+      if (pracGimBlink) pracGimBlink.addEventListener('change', () => { game.practiceConfig.blink = pracGimBlink.checked; });
+      if (pracBombCountSelect) {
+        pracBombCountSelect.addEventListener('change', () => {
+          game.practiceConfig.bombCount = Math.max(1, Math.min(2, Number(pracBombCountSelect.value || 1)));
+          if (game.mode === 'practice' && game.state === 'playing') {
+            game.spawnPracticeBombs();
+          }
+        });
+      }
+      if (pracInvincibleToggle) {
+        pracInvincibleToggle.addEventListener('change', () => {
+          game.practiceConfig.invincible = pracInvincibleToggle.checked;
+          if (pracInvincibleLabel) pracInvincibleLabel.textContent = pracInvincibleToggle.checked ? 'ON' : 'OFF';
+        });
+      }
+      if (pracInfGaugeToggle) {
+        pracInfGaugeToggle.addEventListener('change', () => {
+          game.practiceConfig.infiniteGauge = pracInfGaugeToggle.checked;
+          if (pracInfGaugeLabel) pracInfGaugeLabel.textContent = pracInfGaugeToggle.checked ? 'ON' : 'OFF';
+          if (pracInfGaugeToggle.checked && game.mode === 'practice' && game.player && !game.player.hyperCurveArmed) {
+            game.player.parryGauge = 100;
+            game.updateActionButtonsUI();
+          }
+        });
+      }
+      if (btnPracticeResetPos) {
+        btnPracticeResetPos.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (game.mode === 'practice' && game.state === 'playing') {
+            game.setupRound();
+            showToast('🥋 ポジションとボムをリセットしました');
+          }
+        });
+      }
+      if (btnPracticeResetStats) {
+        btnPracticeResetStats.addEventListener('click', (e) => {
+          e.stopPropagation();
+          game.resetPracticeStats();
+          showToast('📊 練習統計をリセットしました');
+        });
+      }
       // キー設定UIレンダリング＆タイトル操作説明の動的更新
       const keybindGrid = document.getElementById('keybindGrid');
       const btnResetKeybinds = document.getElementById('btnResetKeybinds');
@@ -20273,7 +21636,7 @@
           const mv = `${keybinds.label('moveUp')}/${keybinds.label('moveLeft')}/${keybinds.label('moveDown')}/${keybinds.label('moveRight')} / 矢印キー`;
           titleControlsInfo.innerHTML = `
             <div><strong>[移動]</strong> ${mv}（スマホ: 画面左側ドラッグ）</div>
-            <div><strong>[パリィ / スキル / ダッシュ]</strong> 左クリック・${keybinds.label('parry')}: パリィ ／ 右クリック・${keybinds.label('passSkill')}: パス・ボススキル ／ ${keybinds.label('dash')}: 緊急ダッシュ ／ ${keybinds.label('call1')}〜${keybinds.label('call3')}・${keybinds.label('smartCall')}: コール</div>
+            <div><strong>[パリィ / スキル / ダッシュ]</strong> 左クリック・${keybinds.label('parry')}: パリィ ／ ${keybinds.label('passSkill')}: ゲージ技・パス・ボス ／ 右クリック・${keybinds.label('dash')}: 緊急ダッシュ ／ ${keybinds.label('call1')}〜${keybinds.label('call3')}・${keybinds.label('smartCall')}: コール</div>
             <div><strong>[ショートカット]</strong> <strong>E</strong>: スタート ／ <strong>${keybinds.label('retry')}</strong>: リトライ ／ <strong>${keybinds.label('fullscreen')}</strong>: 全画面切替</div>
             <div><strong>[ジャストパリィ]</strong> 当たる直前ギリギリで弾くと超加速＆カーブ弾道＆バイブ演出！</div>
             <div style="color:#ff7b9c;">※範囲外で空振りすると0.6秒のクールダウンが発生します</div>
@@ -20364,7 +21727,7 @@
             id: 'dash',
             title: '💨 緊急ダッシュ＆無敵貫通 (3 STEP)',
             desc: '高速回避ステップと、弾のギリギリ近くで回避して無敵貫通するジャスト回避を練習。',
-            keys: `使用キー: [${keybinds.label('dash')}] [${keybinds.label('parry')}]`
+            keys: `使用キー: [右クリック / ${keybinds.label('dash')}] [${keybinds.label('parry')}]`
           },
           {
             id: 'items',
@@ -20376,13 +21739,13 @@
             id: 'team',
             title: '🛡 チーム戦＆連携 (3 STEP)',
             desc: '味方への安全パス・ワンボタン連携コール・ハイリスク味方蘇生を練習。',
-            keys: `使用キー: [${keybinds.label('passSkill')}] / 右クリック・[${keybinds.label('call1')}〜${keybinds.label('call3')}][${keybinds.label('smartCall')}]`
+            keys: `使用キー: [${keybinds.label('passSkill')}]・[${keybinds.label('call1')}〜${keybinds.label('call3')}][${keybinds.label('smartCall')}]`
           },
           {
             id: 'boss',
             title: '👑 ボス戦 (2 STEP)',
             desc: 'ボス専用の任意減速スキル「FAKE PULSE」と挑戦者の2ダメージ「COMBO SPIKE」を練習。',
-            keys: `使用キー: [${keybinds.label('passSkill')}] / 右クリック・[${keybinds.label('parry')}]`
+            keys: `使用キー: [${keybinds.label('passSkill')}]・[${keybinds.label('parry')}]`
           }
         ];
         tutCourseGrid.innerHTML = courses.map(c => `
@@ -20701,6 +22064,8 @@
       const lobbyOverloadModeLabel = document.getElementById('lobbyOverloadModeLabel');
       const lobbyDashEnabled = document.getElementById('lobbyDashEnabled');
       const lobbyDashEnabledLabel = document.getElementById('lobbyDashEnabledLabel');
+      const lobbyParryGauge = document.getElementById('lobbyParryGauge');
+      const lobbyParryGaugeLabel = document.getElementById('lobbyParryGaugeLabel');
       // 物理設定は専用モーダルの「物理カスタム」タブ内に常時展開
       const lobbyPhysInitSpeed = document.getElementById('lobbyPhysInitSpeed');
       const lobbyPhysAccel = document.getElementById('lobbyPhysAccel');
@@ -20814,6 +22179,7 @@
         const shrinkOn = !!meta.shrinkArena;
         const overloadOn = !!meta.overloadMode;
         const dashOn = meta.dashEnabled !== false;
+        const parryGaugeOn = meta.parryGaugeEnabled !== false;
         const pInit = Number(meta.physInitSpeed || 1);
         const pAccel = Number(meta.physAccel || 1);
         const pRange = Number(meta.physParryRange || 1);
@@ -20855,6 +22221,7 @@
           if (shrinkOn) pills.push(`<span class="vs-rule-pill accent-pink">📐 縮小</span>`);
           if (overloadOn) pills.push(`<span class="vs-rule-pill accent-pink">💣 増殖</span>`);
           if (dashOn) pills.push(`<span class="vs-rule-pill accent-green">💨 ダッシュ</span>`);
+          pills.push(`<span class="vs-rule-pill${parryGaugeOn ? ' accent-gold' : ''}">⚡ ゲージ:${parryGaugeOn ? 'ON' : 'OFF'}</span>`);
           if (activeItemCount > 0) pills.push(`<span class="vs-rule-pill accent-purple">🎁 アイテム:${itemRateLabel}(${activeItemCount})</span>`);
           else pills.push(`<span class="vs-rule-pill">🎁 アイテムOFF</span>`);
           if (pInit !== 1 || pAccel !== 1 || pRange !== 1 || pCd !== 1) {
@@ -20903,7 +22270,9 @@
           if (lobbyOverloadMode) lobbyOverloadMode.checked = overloadOn;
           if (lobbyOverloadModeLabel) lobbyOverloadModeLabel.textContent = overloadOn ? 'ON（25秒ごとにボム+1）' : 'OFF（通常）';
           if (lobbyDashEnabled) lobbyDashEnabled.checked = dashOn;
-          if (lobbyDashEnabledLabel) lobbyDashEnabledLabel.textContent = dashOn ? 'ON（E / Cキー・CD 3秒）' : 'OFF';
+          if (lobbyDashEnabledLabel) lobbyDashEnabledLabel.textContent = dashOn ? 'ON（右クリック / SHIFT・CD 3秒）' : 'OFF';
+          if (lobbyParryGauge) lobbyParryGauge.checked = parryGaugeOn;
+          if (lobbyParryGaugeLabel) lobbyParryGaugeLabel.textContent = parryGaugeOn ? 'ON（必殺技・スロー有効）' : 'OFF';
           if (lobbyPhysInitSpeed) lobbyPhysInitSpeed.value = String(pInit);
           if (lobbyPhysAccel) lobbyPhysAccel.value = String(pAccel);
           if (lobbyPhysParryRange) lobbyPhysParryRange.value = String(pRange);
@@ -21583,6 +22952,7 @@
             mysteryMutator: !!m.mysteryMutator, stockMode: !!m.stockMode, stockCount: Number(m.stockCount || 3),
             alwaysHit: !!m.alwaysHit, arenaStage: m.arenaStage || 'standard', shrinkArena: !!m.shrinkArena,
             overloadMode: !!m.overloadMode, dashEnabled: m.dashEnabled !== false,
+            parryGaugeEnabled: m.parryGaugeEnabled !== false,
             itemsEnabled: m.itemsEnabled !== false, itemSpawnRate: m.itemSpawnRate || 'normal',
             specDropEnabled: m.specDropEnabled !== false, enabledItems: m.enabledItems || buildDefaultEnabledItems(true),
             physInitSpeed: Number(m.physInitSpeed || 1), physAccel: Number(m.physAccel || 1),
@@ -21941,6 +23311,11 @@
           versus.updateHostSettings({ dashEnabled: lobbyDashEnabled.checked });
         });
       }
+      if (lobbyParryGauge) {
+        lobbyParryGauge.addEventListener('change', () => {
+          versus.updateHostSettings({ parryGaugeEnabled: lobbyParryGauge.checked });
+        });
+      }
       // ルール設定モーダル開閉・タブ切替・ワンタッチプリセット
       if (btnOpenRulesModal && versusRulesOverlay) {
         btnOpenRulesModal.addEventListener('click', () => {
@@ -21971,7 +23346,7 @@
           patch: {
             matchFormat: 'normal', bossRaid: false, teamMode: false, vipMode: false, infectionMode: false, hotPotato: false, mysteryMutator: false, stockMode: false,
             alwaysHit: false, arenaStage: 'standard', shrinkArena: false, overloadMode: false,
-            dashEnabled: true, itemsEnabled: true, itemSpawnRate: 'normal', specDropEnabled: true,
+            dashEnabled: true, parryGaugeEnabled: true, itemsEnabled: true, itemSpawnRate: 'normal', specDropEnabled: true,
             physInitSpeed: 1, physAccel: 1, physParryRange: 1, physCooldown: 1
           }
         },
@@ -21980,7 +23355,7 @@
           patch: {
             matchFormat: 'normal', bossRaid: false, teamMode: false, vipMode: false, infectionMode: false, hotPotato: true, mysteryMutator: true, stockMode: false,
             alwaysHit: true, arenaStage: 'random', shrinkArena: true, overloadMode: true,
-            dashEnabled: true, itemsEnabled: true, itemSpawnRate: 'high', specDropEnabled: true,
+            dashEnabled: true, parryGaugeEnabled: true, itemsEnabled: true, itemSpawnRate: 'high', specDropEnabled: true,
             physInitSpeed: 1, physAccel: 1.25, physParryRange: 1, physCooldown: 1
           }
         },
@@ -21989,7 +23364,7 @@
           patch: {
             matchFormat: 'normal', bossRaid: true, bossSelect: 'random', teamMode: false, vipMode: false, infectionMode: false, hotPotato: false, mysteryMutator: false, stockMode: false,
             alwaysHit: false, arenaStage: 'standard', shrinkArena: false, overloadMode: false,
-            dashEnabled: true, itemsEnabled: true, itemSpawnRate: 'normal', specDropEnabled: true,
+            dashEnabled: true, parryGaugeEnabled: true, itemsEnabled: true, itemSpawnRate: 'normal', specDropEnabled: true,
             physInitSpeed: 1, physAccel: 1, physParryRange: 1, physCooldown: 1
           }
         },
@@ -21998,7 +23373,7 @@
           patch: {
             matchFormat: 'normal', bossRaid: false, teamMode: false, vipMode: false, infectionMode: false, hotPotato: false, mysteryMutator: false, stockMode: false,
             alwaysHit: false, arenaStage: 'standard', shrinkArena: false, overloadMode: false,
-            dashEnabled: true, itemsEnabled: false, itemSpawnRate: 'normal', specDropEnabled: false,
+            dashEnabled: true, parryGaugeEnabled: true, itemsEnabled: false, itemSpawnRate: 'normal', specDropEnabled: false,
             physInitSpeed: 1.5, physAccel: 1.5, physParryRange: 1, physCooldown: 0.75
           }
         }
@@ -22267,7 +23642,7 @@
         ) return;
 
         if (keybinds.isCapturing) return;
-        if (e.code === 'KeyE') {
+        if (e.code === 'KeyE' && game.state !== 'playing') {
           if (titleOverlay && titleOverlay.classList.contains('active')) {
             e.preventDefault();
             const startMode = (lastResult && (lastResult.mode === 'survival' || lastResult.mode === 'mirror')) ? lastResult.mode : 'duel';
