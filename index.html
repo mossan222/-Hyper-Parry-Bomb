@@ -3361,11 +3361,11 @@
     @media (max-width: 960px), (max-height: 540px) {
       #parryGaugeHud {
         width: min(210px, 46vw);
-        bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(46px + env(safe-area-inset-bottom, 0px));
         padding: 4px 9px 5px;
       }
       #parryGaugeHud.with-quickcall {
-        bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(78px + env(safe-area-inset-bottom, 0px));
       }
       .pg-head { font-size: 9px; }
       .pg-track { height: 6px; }
@@ -3430,6 +3430,171 @@
         left: calc(10px + env(safe-area-inset-left, 0px));
         width: min(176px, calc(100vw - 140px));
       }
+      #hudLegend {
+        font-size: 9px;
+        padding: 3px 8px;
+        gap: 4px;
+        bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+      }
+      #touchHint {
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    /* =========================================================================
+     * テーマパック UI アクセント (v5.4.0)
+     * ========================================================================= */
+    body[data-theme="wafuu"] .panel {
+      background: rgba(16, 12, 16, 0.94);
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: 0 0 36px rgba(220, 38, 38, 0.22), inset 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+    body[data-theme="wafuu"] .hud-box,
+    body[data-theme="wafuu"] .vs-section {
+      border-color: rgba(245, 158, 11, 0.42);
+    }
+    body[data-theme="retro"] .panel,
+    body[data-theme="retro"] .hud-box,
+    body[data-theme="retro"] .btn {
+      border-radius: 3px;
+    }
+    body[data-theme="retro"] .panel {
+      background: rgba(6, 6, 22, 0.96);
+      border: 2px solid #00ff41;
+      box-shadow: 0 0 0 2px #000, 0 0 24px rgba(0, 255, 65, 0.25);
+    }
+    body[data-theme="retro"] .hud-box {
+      border: 2px solid #ffea00;
+      background: rgba(4, 4, 20, 0.94);
+    }
+    body[data-theme="competitive"] .panel {
+      background: rgba(12, 14, 18, 0.95);
+      border-color: rgba(226, 232, 240, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    body[data-theme="competitive"] .hud-box {
+      background: rgba(10, 12, 16, 0.92);
+      border-color: rgba(226, 232, 240, 0.32);
+    }
+
+    /* =========================================================================
+     * カスタムステージエディタ UI (v5.4.0)
+     * ========================================================================= */
+    #stageEditorOverlay .panel {
+      max-width: 860px;
+      width: min(96vw, 860px);
+      padding: 14px 16px;
+    }
+    .se-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .se-count-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      color: #00f0ff;
+    }
+    .se-count-badge.full {
+      background: rgba(255, 42, 85, 0.2);
+      border-color: rgba(255, 42, 85, 0.65);
+      color: #ff6b8b;
+    }
+    .se-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      justify-content: center;
+    }
+    .se-tool-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(14, 22, 42, 0.85);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .se-tool-btn:hover {
+      border-color: rgba(0, 240, 255, 0.55);
+    }
+    .se-tool-btn.active {
+      background: rgba(0, 240, 255, 0.22);
+      border-color: #00f0ff;
+      color: #00f0ff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+    .se-tool-btn.eraser.active {
+      background: rgba(255, 42, 85, 0.25);
+      border-color: #ff2a55;
+      color: #ff8aa4;
+    }
+    .se-canvas-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 44vh;
+      margin: 0 auto 8px;
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: #060912;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #stageEditorCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .se-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+      justify-content: space-between;
+    }
+    .se-code-input {
+      flex: 1 1 220px;
+      min-width: 140px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(8, 12, 24, 0.92);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-family: monospace;
+    }
+    .gp-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
+    .gp-status-badge.connected {
+      background: rgba(0, 255, 136, 0.18);
+      border-color: rgba(0, 255, 136, 0.55);
+      color: #00ff88;
     }
   </style>
 </head>
@@ -3694,7 +3859,7 @@
   <div id="toastBox"></div>
 
   <!-- バージョン表記 -->
-  <div id="appVersionBadge" class="font-cyber">v5.3.0</div>
+  <div id="appVersionBadge" class="font-cyber">v5.4.0</div>
   <div id="fpsBadge" class="font-cyber">60 FPS</div>
 
   <!-- スマホ縦画面時の横向き回転ガイド -->
@@ -3811,6 +3976,11 @@
         </button>
         <button type="button" class="btn btn-secondary font-cyber" id="btnOpenSavedReplays" style="border-color: rgba(255, 42, 85, 0.55); color: #ff8aa4;">
           🎬 SAVED REPLAYS
+        </button>
+      </div>
+      <div class="btn-row" style="margin-top: 8px; margin-bottom: 0;">
+        <button type="button" class="btn btn-secondary font-cyber" id="btnOpenStageEditor" style="border-color: rgba(255, 234, 0, 0.6); color: #ffea00;">
+          🛠 STAGE EDITOR（自作ステージ）
         </button>
       </div>
 
@@ -4471,6 +4641,7 @@
             <option value="laser_sweep">LASER SWEEP（予告レーザー）</option>
             <option value="item_factory">ITEM FACTORY（アイテム工場）</option>
             <option value="chaos">CHAOS MIX（全部盛り）</option>
+            <option value="custom">🛠 CUSTOM STAGE（自作ステージ）</option>
           </select>
         </div>
         <div class="vs-setting-row">
@@ -4758,7 +4929,103 @@
         </div>
       </div>
 
+      <!-- テーマパック切替 (v5.4.0) -->
+      <div class="vs-section" style="margin-bottom: 12px; border-color: rgba(255, 234, 0, 0.4);">
+        <div class="vs-section-label font-cyber" style="color: #ffea00;">
+          <span>🎨 テーマパック (THEME PACK)</span>
+        </div>
+        <div class="vs-setting-row" style="padding: 4px 0 6px;">
+          <span>見た目＆SEテーマ</span>
+          <select id="gfxThemeSelect" class="vs-select font-cyber">
+            <option value="cyber">CYBER NEON（デフォルト）</option>
+            <option value="wafuu">和風・斬撃 (WAFUU)</option>
+            <option value="retro">RETRO 8-BIT（アーケード）</option>
+            <option value="competitive">競技用ミニマル (COMPETITIVE)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ゲームパッド / Joy-Con 設定 (v5.4.0) -->
+      <div class="vs-section" style="margin-bottom: 12px; border-color: rgba(0, 255, 136, 0.4);">
+        <div class="vs-section-label font-cyber" style="color: #00ff88;">
+          <span>🎮 コントローラー (GAMEPAD / JOY-CON)</span>
+          <span class="gp-status-badge font-cyber" id="gpStatusBadge">未接続</span>
+        </div>
+        <div class="vs-setting-row">
+          <span>Joy-Con 横持ちモード (軸90°回転)</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="gpJoyconToggle" />
+            <span id="gpJoyconLabel">OFF</span>
+          </label>
+        </div>
+        <div class="vs-setting-row" style="padding-bottom: 2px;">
+          <span>コントローラー振動 (Rumble)</span>
+          <label class="vs-toggle">
+            <input type="checkbox" id="gpVibrateToggle" checked />
+            <span id="gpVibrateLabel">ON</span>
+          </label>
+        </div>
+      </div>
+
       <button type="button" class="btn btn-primary font-cyber" id="btnCloseGfx">閉じる</button>
+    </div>
+  </div>
+
+  <!-- カスタムステージエディタモーダル (v5.4.0) -->
+  <div id="stageEditorOverlay" class="overlay">
+    <div class="panel">
+      <div class="se-top-bar">
+        <div>
+          <div class="mode-badge font-cyber" style="background: rgba(255,234,0,0.2); color: #ffea00; margin-bottom: 2px;">CUSTOM STAGE BUILDER (1280×720)</div>
+          <h2 class="game-title font-cyber" style="font-size: 20px; margin: 0;">🛠 STAGE EDITOR</h2>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <input type="text" id="seStageName" class="se-code-input" style="flex:0 0 130px; min-width:110px;" maxlength="16" value="MY STAGE" aria-label="ステージ名" placeholder="ステージ名" />
+          <span class="se-count-badge font-cyber" id="seObjCount">0 / 24</span>
+        </div>
+      </div>
+
+      <div class="se-toolbar" id="seToolbar">
+        <button type="button" class="se-tool-btn active" data-se-tool="bp">🔵 バンパー</button>
+        <button type="button" class="se-tool-btn" data-se-tool="pl">🧱 ピラー</button>
+        <button type="button" class="se-tool-btn" data-se-tool="pt">🌀 ワープ(2組迄)</button>
+        <button type="button" class="se-tool-btn" data-se-tool="bs">⚡ 加速パッド</button>
+        <button type="button" class="se-tool-btn" data-se-tool="cv">➡ コンベア</button>
+        <button type="button" class="se-tool-btn" data-se-tool="gw">🌌 重力ウェル</button>
+        <button type="button" class="se-tool-btn eraser" data-se-tool="eraser">🗑 消しゴム</button>
+        <button type="button" class="se-tool-btn" id="btnSeRotateDir">↻ 向き: 横/右</button>
+        <button type="button" class="se-tool-btn" id="btnSeClear" style="border-color:rgba(255,42,85,0.5); color:#ff8aa4;">全消去</button>
+      </div>
+
+      <div class="se-canvas-wrap">
+        <canvas id="stageEditorCanvas" width="1280" height="720"></canvas>
+      </div>
+
+      <div class="se-row">
+        <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+          <span style="font-size:11px; color:var(--text-sub); font-weight:700;">💾 保存:</span>
+          <button type="button" class="vs-mini-btn font-cyber" data-se-save="0">SLOT 1保存</button>
+          <button type="button" class="vs-mini-btn font-cyber" data-se-save="1">SLOT 2保存</button>
+          <button type="button" class="vs-mini-btn font-cyber" data-se-save="2">SLOT 3保存</button>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+          <span style="font-size:11px; color:var(--text-sub); font-weight:700;">📂 読込:</span>
+          <button type="button" class="vs-mini-btn font-cyber" data-se-load="0">SLOT 1</button>
+          <button type="button" class="vs-mini-btn font-cyber" data-se-load="1">SLOT 2</button>
+          <button type="button" class="vs-mini-btn font-cyber" data-se-load="2">SLOT 3</button>
+        </div>
+      </div>
+
+      <div class="se-row">
+        <input type="text" id="seShareCode" class="se-code-input" placeholder="共有コード (HPB1-...) を貼り付けて読込" aria-label="カスタムステージ共有コード" />
+        <button type="button" class="vs-mini-btn font-cyber" id="btnSeExport">📋 Export/コピー</button>
+        <button type="button" class="vs-mini-btn font-cyber" id="btnSeImport">📥 Import読込</button>
+      </div>
+
+      <div class="btn-row" style="margin-top: 6px; margin-bottom: 0;">
+        <button type="button" class="btn btn-primary font-cyber" id="btnSeTestPlay">▶ テストプレイ</button>
+        <button type="button" class="btn btn-secondary font-cyber" id="btnCloseStageEditor">閉じる</button>
+      </div>
     </div>
   </div>
 
@@ -4801,7 +5068,7 @@
      *   次回起動時にも自動で読み込まれます。
      * =========================================================================
      */
-    const APP_VERSION = 'v5.3.0';
+    const APP_VERSION = 'v5.4.0';
     const SHARE_CONFIG = {
       siteUrl: 'https://bom-ten-chi.vercel.app/',
       shortUrl: 'bom-ten-chi.vercel.app',
@@ -4872,6 +5139,11 @@
       try {
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
           navigator.vibrate(pattern);
+        }
+      } catch {}
+      try {
+        if (typeof window !== 'undefined' && window.__gamepadMgr && typeof window.__gamepadMgr.rumbleFromPattern === 'function') {
+          window.__gamepadMgr.rumbleFromPattern(pattern);
         }
       } catch {}
     }
@@ -5351,9 +5623,528 @@
       phase_pillars: { id: 'phase_pillars', label: 'PHASE PILLARS', short: '点滅ピラー' },
       laser_sweep: { id: 'laser_sweep', label: 'LASER SWEEP', short: '予告レーザー' },
       item_factory: { id: 'item_factory', label: 'ITEM FACTORY', short: 'アイテム工場' },
-      chaos: { id: 'chaos', label: 'CHAOS MIX', short: 'カオス全部盛り' }
+      chaos: { id: 'chaos', label: 'CHAOS MIX', short: 'カオス全部盛り' },
+      custom: { id: 'custom', label: 'CUSTOM STAGE', short: '自作ステージ' }
     };
-    const PLAYABLE_STAGE_KEYS = Object.keys(ARENA_STAGES).filter(k => k !== 'random');
+    const PLAYABLE_STAGE_KEYS = Object.keys(ARENA_STAGES).filter(k => k !== 'random' && k !== 'custom');
+
+    /**
+     * 見た目＆SEテーマパック定義（v5.4.0）
+     */
+    const THEME_PACKS = {
+      cyber:       { id: 'cyber',       label: 'CYBER NEON（デフォルト）' },
+      wafuu:       { id: 'wafuu',       label: '和風・斬撃 (WAFUU)' },
+      retro:       { id: 'retro',       label: 'RETRO 8-BIT（アーケード）' },
+      competitive: { id: 'competitive', label: '競技用ミニマル (COMPETITIVE)' }
+    };
+    const THEME_STORAGE_KEY = 'hyper_parry_bomb_theme_v1';
+    function getSavedThemePack() {
+      try {
+        const t = localStorage.getItem(THEME_STORAGE_KEY) || 'cyber';
+        return THEME_PACKS[t] ? t : 'cyber';
+      } catch {
+        return 'cyber';
+      }
+    }
+    function saveThemePack(theme) {
+      try {
+        if (THEME_PACKS[theme]) localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch {}
+    }
+
+    /**
+     * カスタムステージ 共有コード変換・バリデーション・3スロット保存管理（v5.4.0）
+     */
+    const CustomStageCodec = {
+      PREFIX: 'HPB1-',
+      MAX_OBJECTS: 24,
+      MAX_PORTALS: 4,
+      SLOTS_KEY: 'hyper_parry_bomb_custom_stages_v1',
+      ACTIVE_KEY: 'hyper_parry_bomb_custom_active_v1',
+
+      createEmpty(name = 'MY STAGE') {
+        return { v: 1, n: String(name || 'MY STAGE').slice(0, 16), o: [] };
+      },
+
+      sanitizeObject(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const t = String(raw.t || '');
+        const x = Number(raw.x);
+        const y = Number(raw.y);
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+        if (x < 40 || x > 1240 || y < 40 || y > 680) return null;
+        const rx = Math.round(x);
+        const ry = Math.round(y);
+        if (t === 'bp') {
+          const r = Math.max(20, Math.min(54, Math.round(Number(raw.r || 34))));
+          return { t: 'bp', x: rx, y: ry, r };
+        }
+        if (t === 'pl') {
+          const dir = raw.dir === 'v' ? 'v' : 'h';
+          return { t: 'pl', x: rx, y: ry, dir };
+        }
+        if (t === 'pt') {
+          return { t: 'pt', x: rx, y: ry };
+        }
+        if (t === 'bs') {
+          const dir = raw.dir === 'v' ? 'v' : 'h';
+          return { t: 'bs', x: rx, y: ry, dir };
+        }
+        if (t === 'cv') {
+          const dir = ['r', 'l', 'u', 'd'].includes(raw.dir) ? raw.dir : 'r';
+          return { t: 'cv', x: rx, y: ry, dir };
+        }
+        if (t === 'gw') {
+          const r = Math.max(80, Math.min(180, Math.round(Number(raw.r || 120))));
+          return { t: 'gw', x: rx, y: ry, r };
+        }
+        return null;
+      },
+
+      sanitizeStage(raw) {
+        if (!raw || typeof raw !== 'object' || !Array.isArray(raw.o)) return null;
+        if (raw.o.length > this.MAX_OBJECTS) return null;
+        const objs = [];
+        let portalCount = 0;
+        for (const item of raw.o) {
+          const clean = this.sanitizeObject(item);
+          if (!clean) return null;
+          if (clean.t === 'pt') {
+            portalCount++;
+            if (portalCount > this.MAX_PORTALS) return null;
+          }
+          objs.push(clean);
+        }
+        const name = String(raw.n || 'CUSTOM').replace(/[<>]/g, '').trim().slice(0, 16) || 'CUSTOM';
+        return { v: 1, n: name, o: objs };
+      },
+
+      encode(stage) {
+        const clean = this.sanitizeStage(stage);
+        if (!clean) return '';
+        try {
+          const json = JSON.stringify(clean);
+          const bytes = new TextEncoder().encode(json);
+          let bin = '';
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+          return this.PREFIX + b64;
+        } catch {
+          return '';
+        }
+      },
+
+      decode(code) {
+        if (typeof code !== 'string') return { ok: false, error: 'コードが空です' };
+        const trimmed = code.trim();
+        if (!trimmed.startsWith(this.PREFIX)) {
+          return { ok: false, error: '先頭が HPB1- ではありません' };
+        }
+        const body = trimmed.slice(this.PREFIX.length);
+        if (!body || body.length > 4096 || !/^[A-Za-z0-9\-_]+$/.test(body)) {
+          return { ok: false, error: '不正な文字またはサイズ超過です' };
+        }
+        try {
+          const padLen = (4 - (body.length % 4)) % 4;
+          const b64 = body.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat(padLen);
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const json = new TextDecoder().decode(bytes);
+          const parsed = JSON.parse(json);
+          if (!parsed || parsed.v !== 1) {
+            return { ok: false, error: '未対応のコード形式です' };
+          }
+          const clean = this.sanitizeStage(parsed);
+          if (!clean) {
+            return { ok: false, error: '配置データに範囲外または不正な値が含まれています' };
+          }
+          return { ok: true, stage: clean };
+        } catch {
+          return { ok: false, error: 'コードの解析に失敗しました' };
+        }
+      },
+
+      buildGimmicks(stage) {
+        const g = {
+          bumpers: [], portals: [], boostPads: [], gravityWells: [], pillars: [],
+          speedRings: [], conveyors: [], splitLaser: null, rotatingBar: null, magnetCore: null,
+          arenaBounds: null, isIce: false, hasWind: false, hyperWall: false,
+          hasTimeZone: false, isDarkness: false, phasePillars: false, hasLaserSweep: false, itemFactory: false
+        };
+        const clean = this.sanitizeStage(stage);
+        if (!clean) return g;
+        const bpColors = ['#00f0ff', '#ff006e', '#ffea00', '#00ff88'];
+        const ptPairs = ['#00f0ff', '#ff006e', '#00ff88', '#ffea00'];
+        const rawPortals = [];
+        for (const o of clean.o) {
+          if (o.t === 'bp') {
+            const id = g.bumpers.length;
+            g.bumpers.push({ id, x: o.x, y: o.y, r: o.r || 34, color: bpColors[id % bpColors.length], flash: 0 });
+          } else if (o.t === 'pl') {
+            const id = g.pillars.length;
+            const w = o.dir === 'v' ? 34 : 120;
+            const h = o.dir === 'v' ? 120 : 34;
+            g.pillars.push({
+              id,
+              x: Math.max(20, Math.min(1260 - w, Math.round(o.x - w / 2))),
+              y: Math.max(20, Math.min(700 - h, Math.round(o.y - h / 2))),
+              w, h,
+              color: id % 2 === 0 ? '#00f0ff' : '#ff006e',
+              flash: 0
+            });
+          } else if (o.t === 'pt') {
+            rawPortals.push(o);
+          } else if (o.t === 'bs') {
+            const w = o.dir === 'v' ? 56 : 180;
+            const h = o.dir === 'v' ? 180 : 56;
+            g.boostPads.push({
+              x: Math.max(20, Math.min(1260 - w, Math.round(o.x - w / 2))),
+              y: Math.max(20, Math.min(700 - h, Math.round(o.y - h / 2))),
+              w, h, dir: o.dir === 'v' ? 'v' : 'h'
+            });
+          } else if (o.t === 'cv') {
+            const isVert = o.dir === 'u' || o.dir === 'd';
+            const w = isVert ? 86 : 220;
+            const h = isVert ? 220 : 86;
+            const spd = 195;
+            const vx = o.dir === 'r' ? spd : (o.dir === 'l' ? -spd : 0);
+            const vy = o.dir === 'd' ? spd : (o.dir === 'u' ? -spd : 0);
+            g.conveyors.push({
+              x: Math.max(20, Math.min(1260 - w, Math.round(o.x - w / 2))),
+              y: Math.max(20, Math.min(700 - h, Math.round(o.y - h / 2))),
+              w, h, vx, vy,
+              color: (o.dir === 'r' || o.dir === 'd') ? '#00f0ff' : '#ff006e'
+            });
+          } else if (o.t === 'gw') {
+            g.gravityWells.push({ x: o.x, y: o.y, r: o.r || 120, pull: 820 });
+          }
+        }
+        // ワープゲートを2個1組で自動ペアリンク（端数1個はリンクしない）
+        const pairCount = Math.floor(rawPortals.length / 2);
+        for (let p = 0; p < pairCount; p++) {
+          const a = rawPortals[p * 2];
+          const b = rawPortals[p * 2 + 1];
+          const idA = p * 2;
+          const idB = p * 2 + 1;
+          g.portals.push({ id: idA, pairId: idB, x: a.x, y: a.y, r: 34, color: ptPairs[idA % 4], flash: 0, cooldown: 0, maxCooldown: 3.0 });
+          g.portals.push({ id: idB, pairId: idA, x: b.x, y: b.y, r: 34, color: ptPairs[idB % 4], flash: 0, cooldown: 0, maxCooldown: 3.0 });
+        }
+        return g;
+      },
+
+      loadSlots() {
+        try {
+          const raw = localStorage.getItem(this.SLOTS_KEY);
+          if (!raw) return [null, null, null];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [null, null, null];
+          return [0, 1, 2].map(i => (parsed[i] ? this.sanitizeStage(parsed[i]) : null));
+        } catch {
+          return [null, null, null];
+        }
+      },
+
+      saveSlot(idx, stage) {
+        if (idx < 0 || idx > 2) return false;
+        const clean = this.sanitizeStage(stage);
+        if (!clean) return false;
+        try {
+          const slots = this.loadSlots();
+          slots[idx] = clean;
+          localStorage.setItem(this.SLOTS_KEY, JSON.stringify(slots));
+          const code = this.encode(clean);
+          if (code) localStorage.setItem(this.ACTIVE_KEY, code);
+          return true;
+        } catch {
+          return false;
+        }
+      },
+
+      getActiveCode() {
+        try {
+          const saved = localStorage.getItem(this.ACTIVE_KEY);
+          if (saved && this.decode(saved).ok) return saved;
+          const slots = this.loadSlots();
+          const first = slots.find(Boolean);
+          if (first) return this.encode(first);
+        } catch {}
+        return this.encode(this.createEmpty('CUSTOM'));
+      },
+
+      setActiveCode(code) {
+        try {
+          if (code && this.decode(code).ok) {
+            localStorage.setItem(this.ACTIVE_KEY, code);
+            return true;
+          }
+        } catch {}
+        return false;
+      }
+    };
+
+    /**
+     * =========================================================================
+     * GamepadManager: 標準コントローラー / Nintendo Switch Joy-Con 対応（v5.4.0）
+     * =========================================================================
+     */
+    class GamepadManager {
+      constructor(onNotify = null) {
+        this.storageKey = 'hyper_parry_bomb_gamepad_v1';
+        this.onNotify = onNotify;
+        this.onStatusChange = null;
+        this.cfg = { joyconSideways: false, vibrate: true };
+        this.connectedId = '';
+        this.connectedIndex = -1;
+        this.prevButtons = {};
+        this.moveX = 0;
+        this.moveY = 0;
+        this.aimAngle = null;
+        this.load();
+        this.bindEvents();
+      }
+
+      load() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            this.cfg.joyconSideways = !!p.joyconSideways;
+            this.cfg.vibrate = p.vibrate !== false;
+          }
+        } catch {}
+      }
+
+      save() {
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(this.cfg));
+        } catch {}
+      }
+
+      setJoyconSideways(enabled) {
+        this.cfg.joyconSideways = !!enabled;
+        this.save();
+      }
+
+      setVibrate(enabled) {
+        this.cfg.vibrate = !!enabled;
+        this.save();
+      }
+
+      bindEvents() {
+        window.addEventListener('gamepadconnected', (e) => {
+          const gp = e && e.gamepad;
+          if (!gp) return;
+          this.connectedIndex = gp.index;
+          this.connectedId = String(gp.id || 'GAMEPAD').slice(0, 42);
+          if (typeof this.onNotify === 'function') {
+            this.onNotify(`🎮 コントローラー接続: ${this.connectedId}`);
+          }
+          if (typeof this.onStatusChange === 'function') this.onStatusChange(this.getStatus());
+        });
+        window.addEventListener('gamepaddisconnected', (e) => {
+          const gp = e && e.gamepad;
+          if (gp && gp.index === this.connectedIndex) {
+            this.connectedIndex = -1;
+            this.connectedId = '';
+            this.prevButtons = {};
+            this.moveX = 0;
+            this.moveY = 0;
+            this.aimAngle = null;
+          }
+          if (typeof this.onNotify === 'function') {
+            this.onNotify('🎮 コントローラーが切断されました');
+          }
+          if (typeof this.onStatusChange === 'function') this.onStatusChange(this.getStatus());
+        });
+      }
+
+      getActiveGamepad() {
+        try {
+          if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return null;
+          const pads = navigator.getGamepads();
+          if (!pads) return null;
+          if (this.connectedIndex >= 0 && pads[this.connectedIndex]) {
+            return pads[this.connectedIndex];
+          }
+          for (let i = 0; i < pads.length; i++) {
+            if (pads[i] && pads[i].connected !== false) {
+              this.connectedIndex = pads[i].index ?? i;
+              this.connectedId = String(pads[i].id || 'GAMEPAD').slice(0, 42);
+              return pads[i];
+            }
+          }
+        } catch {}
+        return null;
+      }
+
+      getStatus() {
+        const gp = this.getActiveGamepad();
+        return {
+          connected: !!gp,
+          id: gp ? String(gp.id || 'GAMEPAD').slice(0, 42) : ''
+        };
+      }
+
+      isPressed(gp, idx) {
+        const b = gp && gp.buttons && gp.buttons[idx];
+        if (!b) return false;
+        if (typeof b === 'number') return b > 0.5;
+        return !!(b.pressed || (typeof b.value === 'number' && b.value > 0.5));
+      }
+
+      poll(game, uiActions = null) {
+        const prevConnected = !!this.connectedId;
+        const gp = this.getActiveGamepad();
+        if (!gp) {
+          this.moveX = 0;
+          this.moveY = 0;
+          this.aimAngle = null;
+          if (prevConnected) {
+            this.connectedId = '';
+            this.connectedIndex = -1;
+            if (typeof this.onStatusChange === 'function') this.onStatusChange(this.getStatus());
+          }
+          return;
+        }
+        if (!prevConnected && typeof this.onStatusChange === 'function') {
+          this.onStatusChange(this.getStatus());
+        }
+
+        const axes = gp.axes || [];
+        const sideways = !!this.cfg.joyconSideways;
+        const deadzone = sideways ? 0.2 : 0.18;
+
+        // 左スティック入力（Joy-Con横持ち時は90度回転、かつ十字ボタンも合算）
+        let ax = Number(axes[0] || 0);
+        let ay = Number(axes[1] || 0);
+        if (sideways) {
+          const rx = ay;
+          const ry = -ax;
+          ax = rx;
+          ay = ry;
+        }
+        let mx = Math.abs(ax) >= deadzone ? ax : 0;
+        let my = Math.abs(ay) >= deadzone ? ay : 0;
+
+        // 十字ボタン（D-Pad: 12=上, 13=下, 14=左, 15=右）
+        let dpx = (this.isPressed(gp, 15) ? 1 : 0) - (this.isPressed(gp, 14) ? 1 : 0);
+        let dpy = (this.isPressed(gp, 13) ? 1 : 0) - (this.isPressed(gp, 12) ? 1 : 0);
+        if (sideways && (dpx !== 0 || dpy !== 0)) {
+          const rdx = dpy;
+          const rdy = -dpx;
+          dpx = rdx;
+          dpy = rdy;
+        }
+        if (dpx !== 0 || dpy !== 0) {
+          mx = dpx;
+          my = dpy;
+        }
+
+        const mLen = Math.hypot(mx, my);
+        if (mLen > 1) {
+          mx /= mLen;
+          my /= mLen;
+        }
+        this.moveX = mx;
+        this.moveY = my;
+
+        // 右スティックでエイム（倒しているときのみ上書き）
+        const rAx = !sideways ? Number(axes[2] || 0) : 0;
+        const rAy = !sideways ? Number(axes[3] || 0) : 0;
+        if (Math.hypot(rAx, rAy) >= 0.22) {
+          this.aimAngle = Math.atan2(rAy, rAx);
+        } else {
+          this.aimAngle = null;
+        }
+
+        if (game) {
+          game.gpMove.x = this.moveX;
+          game.gpMove.y = this.moveY;
+          game.gpAim = this.aimAngle;
+        }
+
+        // ボタンエッジ検出
+        const justDown = (indices) => {
+          let fired = false;
+          for (const idx of indices) {
+            const now = this.isPressed(gp, idx);
+            const prev = !!this.prevButtons[idx];
+            if (now && !prev) fired = true;
+          }
+          return fired;
+        };
+
+        const parryDown = justDown([0, 5, 7]);
+        const dashDown = justDown([1, 4, 6]);
+        const skillDown = justDown([2, 3]);
+        const startDown = justDown([9]);
+
+        const btnLen = (gp.buttons && gp.buttons.length) || 16;
+        for (let i = 0; i < btnLen; i++) {
+          this.prevButtons[i] = this.isPressed(gp, i);
+        }
+
+        if (!game) return;
+        if (game.state === 'playing') {
+          if (parryDown) {
+            game.triggerPlayerParry(false);
+          }
+          if (dashDown) {
+            game.triggerPlayerDash();
+          }
+          if (skillDown) {
+            if (game.player && game.player.isBoss && game.isBossRaid()) {
+              game.triggerBossFakePulse();
+            } else if (game.isParryGaugeEnabled && game.isParryGaugeEnabled() && game.player && (game.player.parryGauge || 0) >= 100) {
+              game.triggerPlayerGaugeSkill();
+            } else if (game.isTeamBattle && game.isTeamBattle()) {
+              game.triggerPlayerParry(true);
+            } else if (game.isParryGaugeEnabled && game.isParryGaugeEnabled()) {
+              game.triggerPlayerGaugeSkill();
+            }
+          }
+        } else if (startDown && uiActions && typeof uiActions.onRetry === 'function') {
+          uiActions.onRetry();
+        }
+      }
+
+      rumble(strongMagnitude = 0.5, weakMagnitude = 0.3, durationMs = 80) {
+        if (!this.cfg.vibrate) return;
+        const gp = this.getActiveGamepad();
+        if (!gp || !gp.vibrationActuator || typeof gp.vibrationActuator.playEffect !== 'function') return;
+        try {
+          gp.vibrationActuator.playEffect('dual-rumble', {
+            startDelay: 0,
+            duration: Math.max(20, Math.min(500, durationMs)),
+            weakMagnitude: Math.max(0, Math.min(1, weakMagnitude)),
+            strongMagnitude: Math.max(0, Math.min(1, strongMagnitude))
+          }).catch(() => {});
+        } catch {}
+      }
+
+      rumbleFromPattern(pattern) {
+        if (!this.cfg.vibrate) return;
+        let total = 60;
+        let strong = 0.45;
+        let weak = 0.35;
+        if (Array.isArray(pattern) && pattern.length > 0) {
+          total = pattern.reduce((a, b) => a + Number(b || 0), 0);
+          if (total >= 120) {
+            strong = 0.85;
+            weak = 0.7;
+          } else if (total >= 70) {
+            strong = 0.65;
+            weak = 0.5;
+          }
+        } else if (typeof pattern === 'number') {
+          total = pattern;
+          strong = pattern >= 100 ? 0.8 : 0.45;
+        }
+        this.rumble(strong, weak, Math.min(350, Math.max(40, total)));
+      }
+    }
 
     const MYSTERY_MUTATORS = {
       just_only:   { id: 'just_only',   label: 'JUST ONLY',     short: '🎯ジャスト限定', desc: 'ジャストパリィのみ有効！' },
@@ -6698,7 +7489,7 @@
         }
       }
 
-      updateHostSettings({ isPublic, botDifficulty, maxPlayers, fillBots, matchFormat, gpRounds, specDropEnabled, bossRaid, bossSelect, hotPotato, vipMode, infectionMode, mysteryMutator, teamMode, teamCount, teamAssign, sharedStock, friendlyFire, reviveEnabled, stockMode, stockCount, alwaysHit, arenaStage, shrinkArena, overloadMode, dashEnabled, parryGaugeEnabled, physInitSpeed, physAccel, physParryRange, physCooldown, itemsEnabled, itemSpawnRate, enabledItems }) {
+      updateHostSettings({ isPublic, botDifficulty, maxPlayers, fillBots, matchFormat, gpRounds, specDropEnabled, bossRaid, bossSelect, hotPotato, vipMode, infectionMode, mysteryMutator, teamMode, teamCount, teamAssign, sharedStock, friendlyFire, reviveEnabled, stockMode, stockCount, alwaysHit, arenaStage, customStageCode, shrinkArena, overloadMode, dashEnabled, parryGaugeEnabled, physInitSpeed, physAccel, physParryRange, physCooldown, itemsEnabled, itemSpawnRate, enabledItems }) {
         if (!this.isHost || !this.roomId || !this.net.db) return;
         const patch = {};
         if (typeof isPublic === 'boolean') {
@@ -6770,6 +7561,11 @@
         }
         if (arenaStage && ARENA_STAGES[arenaStage]) {
           patch.arenaStage = arenaStage;
+        }
+        if (typeof customStageCode === 'string') {
+          if (customStageCode === '' || CustomStageCodec.decode(customStageCode).ok) {
+            patch.customStageCode = customStageCode;
+          }
         }
         if (typeof shrinkArena === 'boolean') {
           patch.shrinkArena = shrinkArena;
@@ -7628,6 +8424,11 @@
       constructor() {
         this.ctx = null;
         this.muted = false;
+        this.theme = getSavedThemePack();
+      }
+
+      setTheme(theme) {
+        this.theme = THEME_PACKS[theme] ? theme : 'cyber';
       }
 
       getContext() {
@@ -7656,6 +8457,67 @@
         const now = this.ctx.currentTime;
         const speedRatio = Math.min(1.5, Math.max(0, (speedKmh - 80) / 300));
         const baseFreq = 320 + speedRatio * 520;
+
+        if (this.theme === 'wafuu') {
+          // 和風・斬撃SE：鋭い刀の金属倍音＋風切りバンドパスノイズ
+          const len = Math.floor(this.ctx.sampleRate * (isJust ? 0.16 : 0.09));
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * (isJust ? 0.045 : 0.025)));
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buf;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(isJust ? 4200 : 3200, now);
+          bp.frequency.exponentialRampToValueAtTime(1100, now + (isJust ? 0.15 : 0.08));
+          bp.Q.setValueAtTime(2.6, now);
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(isJust ? 0.34 : 0.22, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + (isJust ? 0.16 : 0.09));
+          noise.connect(bp); bp.connect(nGain); nGain.connect(this.ctx.destination);
+          noise.start(now);
+
+          const blade = this.ctx.createOscillator();
+          const bGain = this.ctx.createGain();
+          blade.type = 'triangle';
+          blade.frequency.setValueAtTime(1400 + speedRatio * 700, now);
+          blade.frequency.exponentialRampToValueAtTime(isJust ? 3200 : 2100, now + 0.07);
+          bGain.gain.setValueAtTime(isJust ? 0.24 : 0.16, now);
+          bGain.gain.exponentialRampToValueAtTime(0.001, now + (isJust ? 0.28 : 0.14));
+          blade.connect(bGain); bGain.connect(this.ctx.destination);
+          blade.start(now); blade.stop(now + 0.3);
+
+          if (isJust) {
+            const taiko = this.ctx.createOscillator();
+            const tGain = this.ctx.createGain();
+            taiko.type = 'sine';
+            taiko.frequency.setValueAtTime(165, now);
+            taiko.frequency.exponentialRampToValueAtTime(52, now + 0.22);
+            tGain.gain.setValueAtTime(0.42, now);
+            tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            taiko.connect(tGain); tGain.connect(this.ctx.destination);
+            taiko.start(now); taiko.stop(now + 0.26);
+          }
+          return;
+        }
+
+        if (this.theme === 'retro') {
+          // RETRO 8-BIT：矩形波ピコピコ上昇アルペジオ
+          const notes = isJust ? [baseFreq, baseFreq * 1.5, baseFreq * 2.0, baseFreq * 2.5] : [baseFreq, baseFreq * 1.5];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(Math.min(3200, freq), now + idx * 0.032);
+            gain.gain.setValueAtTime(isJust ? 0.16 : 0.12, now + idx * 0.032);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.032 + 0.065);
+            osc.connect(gain); gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.032); osc.stop(now + idx * 0.032 + 0.07);
+          });
+          return;
+        }
 
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -7702,15 +8564,30 @@
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(190, now);
-        osc.frequency.exponentialRampToValueAtTime(90, now + 0.12);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        if (this.theme === 'retro') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(140, now + 0.045);
+          osc.frequency.setValueAtTime(95, now + 0.09);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        } else if (this.theme === 'wafuu') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.09);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(90, now + 0.12);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        }
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.14);
+        osc.stop(now + 0.15);
       }
 
       playTargetSwitch() {
@@ -7884,6 +8761,21 @@
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
 
+        if (this.theme === 'retro') {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(300, now);
+          osc.frequency.setValueAtTime(190, now + 0.06);
+          osc.frequency.setValueAtTime(120, now + 0.14);
+          osc.frequency.setValueAtTime(65, now + 0.24);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 0.44);
+          return;
+        }
+
         const bufferSize = this.ctx.sampleRate * 0.55;
         const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
         const data = buffer.getChannelData(0);
@@ -7941,15 +8833,16 @@
       playCountdown(step) {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
+        const retro = this.theme === 'retro';
         if (step > 0) {
           // 3, 2, 1: キレのある電子ピッ音
           const freq = step === 1 ? 740 : (step === 2 ? 660 : 587.33);
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = 'triangle';
+          osc.type = retro ? 'square' : 'triangle';
           osc.frequency.setValueAtTime(freq, now);
           osc.frequency.exponentialRampToValueAtTime(freq * 1.06, now + 0.08);
-          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.setValueAtTime(retro ? 0.14 : 0.24, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
@@ -7960,10 +8853,10 @@
           [880, 1318.5].forEach((freq, idx) => {
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
-            osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+            osc.type = retro ? 'square' : (idx === 0 ? 'sawtooth' : 'triangle');
             osc.frequency.setValueAtTime(freq, now);
             osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + 0.12);
-            gain.gain.setValueAtTime(idx === 0 ? 0.22 : 0.18, now);
+            gain.gain.setValueAtTime(retro ? 0.13 : (idx === 0 ? 0.22 : 0.18), now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
             osc.connect(gain);
             gain.connect(this.ctx.destination);
@@ -8108,7 +9001,7 @@
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
+        osc.type = this.theme === 'retro' ? 'square' : 'sawtooth';
         osc.frequency.setValueAtTime(320, now);
         osc.frequency.exponentialRampToValueAtTime(1280, now + 0.18);
         gain.gain.setValueAtTime(0.2, now);
@@ -8117,6 +9010,81 @@
         gain.connect(this.ctx.destination);
         osc.start(now);
         osc.stop(now + 0.25);
+      }
+
+      playFever() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const wave = this.theme === 'retro' ? 'square' : 'sawtooth';
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+          gain.gain.setValueAtTime(this.theme === 'retro' ? 0.11 : 0.15, now + idx * 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.24);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.04); osc.stop(now + idx * 0.04 + 0.26);
+        });
+      }
+
+      playBombCrash() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // 金属衝突の倍音リング＋打撃音
+        [980, 1480, 2210].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = this.theme === 'retro' ? 'square' : (idx === 0 ? 'triangle' : 'sine');
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.62, now + 0.18);
+          gain.gain.setValueAtTime(idx === 0 ? 0.2 : 0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 0.22);
+        });
+        const len = Math.floor(this.ctx.sampleRate * 0.1);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.025));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buf;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(1600, now);
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.24, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        noise.connect(hp); hp.connect(ng); ng.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playCrossSpike() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const wave = this.theme === 'retro' ? 'square' : 'sawtooth';
+        [330, 660, 990, 1568].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + idx * 0.025);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + idx * 0.025 + 0.24);
+          gain.gain.setValueAtTime(0.16, now + idx * 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.025 + 0.34);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.025); osc.stop(now + idx * 0.025 + 0.36);
+        });
+        const sub = this.ctx.createOscillator();
+        const sg = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(150, now);
+        sub.frequency.exponentialRampToValueAtTime(34, now + 0.3);
+        sg.gain.setValueAtTime(0.42, now);
+        sg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        sub.connect(sg); sg.connect(this.ctx.destination);
+        sub.start(now); sub.stop(now + 0.35);
       }
     }
 
@@ -9254,8 +10222,9 @@
         this.listeners = [];
         const isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || Math.min(window.innerWidth, window.innerHeight) <= 540;
         const defaultPreset = isMobile ? 'low' : 'medium';
-        this.cfg = Object.assign({ showFps: false, timingOffsetMs: 0 }, GFX_PRESETS[defaultPreset]);
+        this.cfg = Object.assign({ showFps: false, timingOffsetMs: 0, theme: getSavedThemePack() }, GFX_PRESETS[defaultPreset]);
         this.load();
+        if (!THEME_PACKS[this.cfg.theme]) this.cfg.theme = getSavedThemePack();
         this.applyBodyClasses();
       }
 
@@ -9267,12 +10236,15 @@
           if (parsed && typeof parsed === 'object') {
             Object.assign(this.cfg, parsed);
           }
+          const savedT = getSavedThemePack();
+          if (THEME_PACKS[savedT]) this.cfg.theme = savedT;
         } catch {}
       }
 
       save() {
         try {
           localStorage.setItem(this.storageKey, JSON.stringify(this.cfg));
+          if (THEME_PACKS[this.cfg.theme]) saveThemePack(this.cfg.theme);
         } catch {}
       }
 
@@ -9281,7 +10253,8 @@
         if (!p) return;
         const keepFps = !!this.cfg.showFps;
         const keepTiming = Number(this.cfg.timingOffsetMs || 0);
-        this.cfg = Object.assign({ showFps: keepFps, timingOffsetMs: keepTiming }, p);
+        const keepTheme = THEME_PACKS[this.cfg.theme] ? this.cfg.theme : getSavedThemePack();
+        this.cfg = Object.assign({ showFps: keepFps, timingOffsetMs: keepTiming, theme: keepTheme }, p);
         this.save();
         this.applyBodyClasses();
         this.notify();
@@ -9316,6 +10289,7 @@
       applyBodyClasses() {
         if (document.body) {
           document.body.classList.toggle('gfx-no-blur', !!this.cfg.noBlur);
+          document.body.dataset.theme = THEME_PACKS[this.cfg.theme] ? this.cfg.theme : 'cyber';
         }
         const fpsEl = document.getElementById('fpsBadge');
         if (fpsEl) {
@@ -10105,6 +11079,10 @@
         this.keys = {};
         this.mouse = { x: this.arenaW / 2, y: this.arenaH / 2 };
         this.joystick = { active: false, id: null, startX: 0, startY: 0, curX: 0, curY: 0, dx: 0, dy: 0 };
+        this.gpMove = { x: 0, y: 0 };
+        this.gpAim = null;
+        this.customStageCode = '';
+        this.customStageTestActive = false;
         this.lastTouchTime = 0;
 
         // ゲームエンティティ（ボム配列化：最大5個同時稼働に対応）
@@ -10300,7 +11278,10 @@
           if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
           this.keys[e.code] = true;
-          if (this.state === 'playing') {
+          if (typeof window !== 'undefined' && typeof window.__pollGamepad === 'function') {
+          window.__pollGamepad();
+        }
+        if (this.state === 'playing') {
             if (keybinds.matches('parry', e.code)) {
               e.preventDefault();
               this.bgm.ensureStarted();
@@ -10545,6 +11526,9 @@
           b.y = Math.max(m, Math.min(this.arenaH - m, b.y));
         }
         this.rebuildArenaCache();
+        if (typeof window !== 'undefined' && typeof window.__pollGamepad === 'function') {
+          window.__pollGamepad();
+        }
         if (this.state === 'playing') {
           this.updateTouchControlsMode();
         }
@@ -10686,39 +11670,146 @@
         const cctx = cache.getContext('2d', { alpha: false }) || cache.getContext('2d');
         cctx.setTransform(this.scale * this.currentDpr, 0, 0, this.scale * this.currentDpr, 0, 0);
 
-        cctx.fillStyle = '#080c18';
-        cctx.fillRect(0, 0, this.arenaW, this.arenaH);
+        const theme = (this.gfx && this.gfx.cfg && THEME_PACKS[this.gfx.cfg.theme]) ? this.gfx.cfg.theme : getSavedThemePack();
 
-        cctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
-        cctx.lineWidth = 1;
-        const step = 55;
-        cctx.beginPath();
-        for (let x = 0; x <= this.arenaW; x += step) {
-          cctx.moveTo(x, 0);
-          cctx.lineTo(x, this.arenaH);
+        if (theme === 'wafuu') {
+          // 和風・斬撃：濃紺〜墨色＋朱＆金アクセントの和モダン格子
+          const bgGrad = cctx.createRadialGradient(this.arenaW / 2, this.arenaH / 2, 60, this.arenaW / 2, this.arenaH / 2, this.arenaW * 0.65);
+          bgGrad.addColorStop(0, '#17121b');
+          bgGrad.addColorStop(1, '#0a080d');
+          cctx.fillStyle = bgGrad;
+          cctx.fillRect(0, 0, this.arenaW, this.arenaH);
+
+          cctx.strokeStyle = 'rgba(245, 158, 11, 0.08)';
+          cctx.lineWidth = 1;
+          const step = 64;
+          cctx.beginPath();
+          for (let x = 0; x <= this.arenaW; x += step) { cctx.moveTo(x, 0); cctx.lineTo(x, this.arenaH); }
+          for (let y = 0; y <= this.arenaH; y += step) { cctx.moveTo(0, y); cctx.lineTo(this.arenaW, y); }
+          cctx.stroke();
+
+          // 中央の和風円環（朱＆金二重円）
+          cctx.beginPath();
+          cctx.arc(this.arenaW / 2, this.arenaH / 2, 138, 0, Math.PI * 2);
+          cctx.strokeStyle = 'rgba(239, 68, 68, 0.22)';
+          cctx.lineWidth = 3;
+          cctx.stroke();
+          cctx.beginPath();
+          cctx.arc(this.arenaW / 2, this.arenaH / 2, 118, 0, Math.PI * 2);
+          cctx.strokeStyle = 'rgba(245, 158, 11, 0.18)';
+          cctx.lineWidth = 1.5;
+          cctx.stroke();
+
+          cctx.save();
+          cctx.strokeStyle = '#ef4444';
+          cctx.lineWidth = 4;
+          cctx.shadowColor = '#ef4444';
+          cctx.shadowBlur = 12;
+          cctx.strokeRect(3, 3, this.arenaW - 6, this.arenaH - 6);
+          cctx.shadowBlur = 0;
+          cctx.strokeStyle = 'rgba(245, 158, 11, 0.7)';
+          cctx.lineWidth = 1.5;
+          cctx.strokeRect(9, 9, this.arenaW - 18, this.arenaH - 18);
+          cctx.restore();
+        } else if (theme === 'retro') {
+          // RETRO 8-BIT：深いアーケード黒＋原色ピクセルグリッド＆太枠
+          cctx.fillStyle = '#040414';
+          cctx.fillRect(0, 0, this.arenaW, this.arenaH);
+
+          cctx.strokeStyle = 'rgba(0, 255, 65, 0.13)';
+          cctx.lineWidth = 1;
+          const step = 40;
+          cctx.beginPath();
+          for (let x = 0; x <= this.arenaW; x += step) { cctx.moveTo(x, 0); cctx.lineTo(x, this.arenaH); }
+          for (let y = 0; y <= this.arenaH; y += step) { cctx.moveTo(0, y); cctx.lineTo(this.arenaW, y); }
+          cctx.stroke();
+
+          cctx.strokeStyle = 'rgba(255, 234, 0, 0.28)';
+          cctx.lineWidth = 3;
+          cctx.strokeRect(this.arenaW / 2 - 120, this.arenaH / 2 - 120, 240, 240);
+
+          cctx.save();
+          cctx.strokeStyle = '#00ff41';
+          cctx.lineWidth = 4;
+          cctx.strokeRect(3, 3, this.arenaW - 6, this.arenaH - 6);
+          cctx.strokeStyle = '#ff006e';
+          cctx.lineWidth = 2;
+          cctx.strokeRect(10, 10, this.arenaW - 20, this.arenaH - 20);
+          cctx.restore();
+        } else if (theme === 'competitive') {
+          // 競技用ミニマル：装飾を抑えた低刺激ダーク背景＋高視認性ボーダー
+          cctx.fillStyle = '#0b0d12';
+          cctx.fillRect(0, 0, this.arenaW, this.arenaH);
+
+          cctx.strokeStyle = 'rgba(226, 232, 240, 0.04)';
+          cctx.lineWidth = 1;
+          cctx.beginPath();
+          cctx.moveTo(this.arenaW / 2, 0); cctx.lineTo(this.arenaW / 2, this.arenaH);
+          cctx.moveTo(0, this.arenaH / 2); cctx.lineTo(this.arenaW, this.arenaH / 2);
+          cctx.stroke();
+
+          cctx.beginPath();
+          cctx.arc(this.arenaW / 2, this.arenaH / 2, 130, 0, Math.PI * 2);
+          cctx.strokeStyle = 'rgba(226, 232, 240, 0.09)';
+          cctx.lineWidth = 1.5;
+          cctx.stroke();
+
+          cctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+          cctx.lineWidth = 2.5;
+          cctx.strokeRect(2, 2, this.arenaW - 4, this.arenaH - 4);
+        } else {
+          // CYBER NEON（デフォルト）
+          cctx.fillStyle = '#080c18';
+          cctx.fillRect(0, 0, this.arenaW, this.arenaH);
+
+          cctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+          cctx.lineWidth = 1;
+          const step = 55;
+          cctx.beginPath();
+          for (let x = 0; x <= this.arenaW; x += step) {
+            cctx.moveTo(x, 0);
+            cctx.lineTo(x, this.arenaH);
+          }
+          for (let y = 0; y <= this.arenaH; y += step) {
+            cctx.moveTo(0, y);
+            cctx.lineTo(this.arenaW, y);
+          }
+          cctx.stroke();
+
+          cctx.beginPath();
+          cctx.arc(this.arenaW / 2, this.arenaH / 2, 135, 0, Math.PI * 2);
+          cctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+          cctx.lineWidth = 2;
+          cctx.stroke();
+
+          // ネオンボーダー（事前描画なのでshadowBlurを使っても毎フレーム負荷ゼロ）
+          cctx.save();
+          cctx.strokeStyle = '#00f0ff';
+          cctx.lineWidth = 3;
+          cctx.shadowColor = '#00f0ff';
+          cctx.shadowBlur = 14;
+          cctx.strokeRect(2, 2, this.arenaW - 4, this.arenaH - 4);
+          cctx.restore();
         }
-        for (let y = 0; y <= this.arenaH; y += step) {
-          cctx.moveTo(0, y);
-          cctx.lineTo(this.arenaW, y);
-        }
-        cctx.stroke();
-
-        cctx.beginPath();
-        cctx.arc(this.arenaW / 2, this.arenaH / 2, 135, 0, Math.PI * 2);
-        cctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
-        cctx.lineWidth = 2;
-        cctx.stroke();
-
-        // ネオンボーダー（事前描画なのでshadowBlurを使っても毎フレーム負荷ゼロ）
-        cctx.save();
-        cctx.strokeStyle = '#00f0ff';
-        cctx.lineWidth = 3;
-        cctx.shadowColor = '#00f0ff';
-        cctx.shadowBlur = 14;
-        cctx.strokeRect(2, 2, this.arenaW - 4, this.arenaH - 4);
-        cctx.restore();
 
         this.arenaCacheDirty = false;
+      }
+
+      hasActiveStageGimmicks() {
+        return !!this.stageGimmicks && (this.mode === 'versus' || this.customStageTestActive);
+      }
+
+      /**
+       * カスタムステージエディタからのテストプレイ起動（1v1形式で配置ギミックを即試走）
+       */
+      startCustomStageTest(stageObj) {
+        const code = typeof stageObj === 'string' ? stageObj : CustomStageCodec.encode(stageObj);
+        this.startGame('duel');
+        this.customStageCode = code || '';
+        this.customStageTestActive = true;
+        this.versusArenaStage = 'custom';
+        this.initStageGimmicks('custom', this.customStageCode);
+        this.showBanner('🛠 CUSTOM STAGE // TEST PLAY');
       }
 
       startGame(mode) {
@@ -10751,6 +11842,7 @@
         this.versusAlwaysHit = false;
         this.versusMutators = [];
         this.versusArenaStage = 'standard';
+        this.customStageTestActive = false;
         this.initStageGimmicks('standard');
         this.versusShrinkArena = false;
         this.versusOverloadMode = false;
@@ -11013,6 +12105,7 @@
         this.versusAlwaysHit = false;
         this.versusMutators = [];
         this.versusArenaStage = 'standard';
+        this.customStageTestActive = false;
         this.initStageGimmicks('standard');
         this.versusShrinkArena = false;
         this.versusOverloadMode = false;
@@ -11127,12 +12220,14 @@
           ? meta.activeArenaStage
           : ((meta && meta.arenaStage && ARENA_STAGES[meta.arenaStage] && meta.arenaStage !== 'random') ? meta.arenaStage : 'standard');
         this.versusArenaStage = rawStage;
+        this.customStageTestActive = false;
+        this.customStageCode = (meta && typeof meta.customStageCode === 'string') ? meta.customStageCode : '';
         this.windDir = 0;
         this.windTimer = 8.0;
         this.stageTime = 0;
         this.hyperWallFlash = 0;
         this.laserSweep = { phase: 'idle', axis: 'h', pos: 360, timer: 6.5 };
-        this.initStageGimmicks(this.versusArenaStage);
+        this.initStageGimmicks(this.versusArenaStage, this.customStageCode);
         this.versusShrinkArena = !!(meta && meta.shrinkArena);
         this.safeZone = { x: 0, y: 0, w: 1280, h: 720 };
         this.matchElapsed = 0;
@@ -12673,6 +13768,10 @@
         if (f.isBoss) mult *= (f.enraged ? 1.18 : 1.12);
         if (this.hasMutator('tiny_parry')) mult *= 0.75;
         if (this.mode === 'versus') mult *= (this.physParryRange || 1);
+        // CROSS SPIKE 飛来中のターゲットはパリィ範囲が一時的に 0.85倍に縮小
+        if (this.bombs && this.bombs.some(b => b && b.isCrossSpike && b.targetId === f.id)) {
+          mult *= 0.85;
+        }
         return f.parryRadius * mult;
       }
 
@@ -12683,6 +13782,9 @@
         if (f.isBoss) mult *= (f.enraged ? 1.12 : 1.08);
         if (this.hasMutator('tiny_parry')) mult *= 0.75;
         if (this.mode === 'versus') mult *= (this.physParryRange || 1);
+        if (this.bombs && this.bombs.some(b => b && b.isCrossSpike && b.targetId === f.id)) {
+          mult *= 0.85;
+        }
         return f.justRadius * mult;
       }
 
@@ -12765,6 +13867,10 @@
         if (this.joystick.active) {
           dx += this.joystick.dx;
           dy += this.joystick.dy;
+        }
+        if (this.gpMove && (Math.abs(this.gpMove.x) > 0.01 || Math.abs(this.gpMove.y) > 0.01)) {
+          dx += this.gpMove.x;
+          dy += this.gpMove.y;
         }
         return { dx, dy, len: Math.hypot(dx, dy) };
       }
@@ -12981,7 +14087,13 @@
         }
       }
 
-      initStageGimmicks(stageId) {
+      initStageGimmicks(stageId, customCode = '') {
+        if (stageId === 'custom') {
+          const code = customCode || this.customStageCode || CustomStageCodec.getActiveCode();
+          const dec = CustomStageCodec.decode(code);
+          this.stageGimmicks = dec.ok ? CustomStageCodec.buildGimmicks(dec.stage) : CustomStageCodec.buildGimmicks(CustomStageCodec.createEmpty());
+          return;
+        }
         const g = {
           bumpers: [], portals: [], boostPads: [], gravityWells: [], pillars: [],
           speedRings: [], conveyors: [], splitLaser: null, rotatingBar: null, magnetCore: null,
@@ -13116,7 +14228,7 @@
       }
 
       getConveyorVelocityAt(x, y) {
-        if (this.mode !== 'versus' || !this.stageGimmicks || !this.stageGimmicks.conveyors || this.stageGimmicks.conveyors.length === 0) {
+        if (!this.hasActiveStageGimmicks() || !this.stageGimmicks.conveyors || this.stageGimmicks.conveyors.length === 0) {
           return { x: 0, y: 0 };
         }
         for (const cv of this.stageGimmicks.conveyors) {
@@ -13148,7 +14260,7 @@
         if (this.hasMutator('turbo_move')) {
           mult *= 1.5;
         }
-        if (this.mode === 'versus' && this.stageGimmicks && this.stageGimmicks.boostPads && this.stageGimmicks.boostPads.length > 0) {
+        if (this.hasActiveStageGimmicks() && this.stageGimmicks.boostPads && this.stageGimmicks.boostPads.length > 0) {
           for (const pad of this.stageGimmicks.boostPads) {
             if (f.x >= pad.x && f.x <= pad.x + pad.w && f.y >= pad.y && f.y <= pad.y + pad.h) {
               mult *= 1.45;
@@ -13184,7 +14296,7 @@
       }
 
       resolveFighterBumpers(f) {
-        if (!f || !f.alive || this.mode !== 'versus' || !this.stageGimmicks) return;
+        if (!f || !f.alive || !this.hasActiveStageGimmicks()) return;
         const bumpers = this.stageGimmicks.bumpers || [];
         for (const bp of bumpers) {
           const dx = f.x - bp.x;
@@ -13339,7 +14451,7 @@
       }
 
       applyStageGimmicksToBomb(b, dt, isHostAuth = true) {
-        if (!b || this.mode !== 'versus' || !this.stageGimmicks) return;
+        if (!b || !this.hasActiveStageGimmicks()) return;
         if (b.warpCooldown > 0) b.warpCooldown = Math.max(0, b.warpCooldown - dt);
         if (b.ringCooldown > 0) b.ringCooldown = Math.max(0, b.ringCooldown - dt);
 
@@ -14010,6 +15122,8 @@
           pf: b.isPass ? (b.passFromId || '') : '',
           id: b.id || 1,
           cs: !!b.isComboSpike,
+          xsp: !!b.isCrossSpike,
+          ft: !!b.feverTrail,
           hc: !!b.hyperCurveActive,
           ptm: b.potatoTimer ? Math.round(b.potatoTimer * 10) / 10 : 0,
           lht: typeof b.lastHitterTeam === 'number' ? b.lastHitterTeam : -1
@@ -14032,6 +15146,7 @@
             w: Math.round(this.safeZone.w), h: Math.round(this.safeZone.h)
           } : null,
           arenaStage: this.versusArenaStage || 'standard',
+          customStageCode: this.versusArenaStage === 'custom' ? (this.customStageCode || '') : '',
           windDir: this.windDir || 0,
           stageTime: Math.round((this.stageTime || 0) * 100) / 100,
           portalCd: (this.stageGimmicks && this.stageGimmicks.portals && this.stageGimmicks.portals.length > 0)
@@ -14086,7 +15201,9 @@
             zcu: f.zeroCdUses || 0,
             pg: Math.round(f.parryGauge || 0),
             hca: !!f.hyperCurveArmed,
-            fst: Math.round((f.focusSlowTimer || 0) * 100) / 100
+            fst: Math.round((f.focusSlowTimer || 0) * 100) / 100,
+            fever: f.feverActive ? 1 : 0,
+            js: f.justStreak || 0
           })),
           eventSeq: this.versusEventSeq,
           events: this.versusEventQueue.length ? this.versusEventQueue : null
@@ -14228,15 +15345,22 @@
           } else if (f.parryGauge < 100) {
             f.gaugeFullNotified = false;
           }
+          f.feverActive = !!sf.fever;
+          f.justStreak = Number(sf.js || 0);
         });
 
         // チーム共有残機＆蘇生ゾーン同期
         if (this.versusSharedStock && st.teamStocks && typeof st.teamStocks === 'object') {
           this.teamStocks = Object.assign({}, st.teamStocks);
         }
-        if (st.arenaStage && ARENA_STAGES[st.arenaStage] && st.arenaStage !== this.versusArenaStage) {
+        const incomingCustomCode = typeof st.customStageCode === 'string' ? st.customStageCode : '';
+        if (
+          (st.arenaStage && ARENA_STAGES[st.arenaStage] && st.arenaStage !== this.versusArenaStage) ||
+          (st.arenaStage === 'custom' && incomingCustomCode && incomingCustomCode !== this.customStageCode)
+        ) {
           this.versusArenaStage = st.arenaStage;
-          this.initStageGimmicks(this.versusArenaStage);
+          if (incomingCustomCode) this.customStageCode = incomingCustomCode;
+          this.initStageGimmicks(this.versusArenaStage, this.customStageCode);
         }
         if (typeof st.windDir === 'number') {
           this.windDir = st.windDir;
@@ -14347,7 +15471,10 @@
               blinkTimer: sb.bl ? 0.08 : 0,
               isPass: !!sb.ps,
               isComboSpike: !!sb.cs,
+              isCrossSpike: !!sb.xsp,
+              feverTrail: !!sb.ft,
               hyperCurveActive: !!sb.hc,
+              crashCooldown: 0,
               passTeam: typeof sb.pt === 'number' ? sb.pt : -1,
               passFromId: sb.pf || null,
               lastHitterTeam: typeof sb.lht === 'number' ? sb.lht : -1,
@@ -14389,6 +15516,8 @@
           cur.blinkTimer = sb.bl ? 0.08 : 0;
           cur.isPass = !!sb.ps;
           cur.isComboSpike = !!sb.cs;
+          cur.isCrossSpike = !!sb.xsp;
+          cur.feverTrail = !!sb.ft;
           cur.hyperCurveActive = !!sb.hc;
           cur.potatoTimer = Number(sb.ptm || 0);
           cur.radius = this.hasMutator('giant_bomb') ? 24 : 15;
@@ -14804,6 +15933,30 @@
           this.spawnParticles(ev.x, ev.y, 40, '#ffea00', 540);
           this.addFloatingText(ev.x, ev.y - 52, '⚡ HYPER CURVE!!', '#ffea00', 25);
           this.triggerCustomCutin('HYPER CURVE!!', 'OVERLIMIT SHOT', '加速2.5倍＆超カーブ弾道!!', '#ffea00', '⚡', ev.actorName || 'PLAYER');
+        } else if (ev.type === 'fever') {
+          this.sfx.playFever();
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 16, maxRadius: 210, alpha: 1, color: '#ff7b00' });
+          this.spawnParticles(ev.x, ev.y, 26, '#ffea00', 420);
+          this.addFloatingText(ev.x, ev.y - 58, '🔥 FEVER!!', '#ff7b00', 25);
+          if (ev.actorId === myId) this.showBanner('🔥 FEVER!!');
+        } else if (ev.type === 'bomb_crash') {
+          this.sfx.playBombCrash();
+          this.shakePower = Math.max(this.shakePower, 13);
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 155, alpha: 1, color: '#ffea00' });
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 8, maxRadius: 95, alpha: 0.95, color: '#ffffff' });
+          this.spawnParticles(ev.x, ev.y, 28, '#ff9f1c', 420);
+          this.spawnParticles(ev.x, ev.y, 12, '#ffffff', 300);
+          this.addFloatingText(ev.x, ev.y - 26, '💥 CRASH!', '#ffea00', 21);
+        } else if (ev.type === 'cross_spike') {
+          this.sfx.playCrossSpike();
+          this.shakePower = 28;
+          this.flashAlpha = 0.4;
+          this.flashColor = '#ff00e5';
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 20, maxRadius: 280, alpha: 1, color: '#ff00e5' });
+          this.shockwaves.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 195, alpha: 0.95, color: '#ffea00' });
+          this.spawnParticles(ev.x, ev.y, 44, '#ff00e5', 560);
+          this.addFloatingText(ev.x, ev.y - 54, '⚡ CROSS SPIKE!!', '#ff00e5', 26);
+          this.triggerCustomCutin('⚡ CROSS SPIKE!!', 'TEAM UNISON SHOT', '超加速＆相手パリィ縮小!!', '#ff00e5', '⚡', ev.actorName || 'PLAYER');
         } else if (ev.type === 'quick_call') {
           const def = QUICK_CALLS[ev.callId];
           const actor = this.fighters.find(f => f.id === ev.actorId);
@@ -15529,6 +16682,8 @@
           hyperCurveArmed: false,
           focusSlowTimer: 0,
           gaugeFullNotified: false,
+          justStreak: 0,
+          feverActive: false,
           isPracticeDummy: false,
           skill,
           aiStrafeAngle: Math.random() * Math.PI * 2,
@@ -15566,6 +16721,9 @@
           hitGraceTimer: 0,
           hitCount: 0,
           isComboSpike: false,
+          isCrossSpike: false,
+          feverTrail: false,
+          crashCooldown: 0,
           fakeDropArmed: false,
           fakeDropTimer: 0,
           fakeDropOwnerId: null,
@@ -15611,6 +16769,9 @@
           hitGraceTimer: 0,
           hitCount: 0,
           isComboSpike: false,
+          isCrossSpike: false,
+          feverTrail: false,
+          crashCooldown: 0,
           fakeDropArmed: false,
           fakeDropTimer: 0,
           fakeDropOwnerId: null,
@@ -15717,6 +16878,8 @@
               this.addFloatingText(this.player.x, this.player.y - 36, 'ZERO CD!', '#4ade80', 14);
             } else {
               this.player.cooldown = this.getFighterMaxCooldown(this.player);
+              this.player.justStreak = 0;
+              this.player.feverActive = false;
               if (this.ghostAI && this.mode !== 'practice') this.ghostAI.recordWhiff();
               this.sfx.playWhiff();
               this.addFloatingText(this.player.x, this.player.y - 36, 'MISS...', '#ff4d6d', 15);
@@ -15849,6 +17012,8 @@
           }
           // 空振りペナルティ（覚醒時は短縮、蘇生中はペナルティ増）
           fighter.cooldown = this.getFighterMaxCooldown(fighter);
+          fighter.justStreak = 0;
+          fighter.feverActive = false;
           if (fighter.isPlayer) {
             if (this.ghostAI && this.mode !== 'practice') this.ghostAI.recordWhiff();
             if (this.mode === 'practice') {
@@ -15920,11 +17085,28 @@
         }
 
         const isHyperCurve = !!(fighter.hyperCurveArmed && !doTeamPass);
+        // FEVER（ヒート）状態管理：ジャストパリィ3連続で突入、通常パリィで解除
+        let feverTriggeredNow = false;
+        if (!fighter.isPracticeDummy) {
+          if (isJust) {
+            fighter.justStreak = (fighter.justStreak || 0) + 1;
+            if (fighter.justStreak >= 3 && !fighter.feverActive) {
+              fighter.feverActive = true;
+              feverTriggeredNow = true;
+            }
+          } else {
+            fighter.justStreak = 0;
+            fighter.feverActive = false;
+          }
+        }
         if (isHyperCurve) {
           fighter.hyperCurveArmed = false;
         } else if (!fighter.isPracticeDummy) {
-          this.addParryGauge(fighter, isJust ? 25 : 10);
+          const feverGaugeBonus = fighter.feverActive ? 5 : 0;
+          this.addParryGauge(fighter, (isJust ? 25 : 10) + feverGaugeBonus);
         }
+
+        const isCrossSpike = !!(isComboSpike && isJust && !fighter.isBoss && !doTeamPass);
 
         if ((this.mode === 'versus' || this.mode === 'tutorial') && fighter.heldItem && !doTeamPass) {
           usedShotItem = fighter.heldItem;
@@ -15940,14 +17122,18 @@
         const isOverdrive = usedShotItem === 'overdrive';
         let speedBoost = isOverdrive ? baseBoost * 3 : baseBoost;
         if (isHyperCurve) speedBoost *= 2.5;
-        let maxSpdCap = isHyperCurve ? 1780 : ((isOverdrive || isComboSpike) ? 1680 : 1450);
+        let maxSpdCap = isCrossSpike ? 1850 : (isHyperCurve ? 1780 : ((isOverdrive || isComboSpike) ? 1680 : 1450));
         if (fighter.isBoss) maxSpdCap = Math.max(maxSpdCap, fighter.enraged ? 1680 : 1520);
-        if (this.mode === 'practice' && (this.practiceConfig.fixedSpeedKmh || 0) > 0 && !isHyperCurve) {
+        if (this.mode === 'practice' && (this.practiceConfig.fixedSpeedKmh || 0) > 0 && !isHyperCurve && !isCrossSpike) {
           b.speed = Math.round(this.practiceConfig.fixedSpeedKmh / 0.36);
         } else {
-          b.speed = Math.min(maxSpdCap, b.speed + speedBoost);
+          let nextSpd = b.speed + speedBoost;
+          if (isCrossSpike) nextSpd = Math.round(nextSpd * 1.2);
+          b.speed = Math.min(maxSpdCap, nextSpd);
         }
         b.isComboSpike = !!isComboSpike;
+        b.isCrossSpike = !!isCrossSpike;
+        b.feverTrail = !!fighter.feverActive;
         b.hyperCurveActive = !!isHyperCurve;
         if (isNiceCover) fighter.coverCount = (fighter.coverCount || 0) + 1;
 
@@ -15997,7 +17183,22 @@
         b.hitGraceTimer = 0.28;
         b.hitCount = (b.hitCount || 0) + 1;
 
-        if (isComboSpike) {
+        if (isCrossSpike) {
+          this.sfx.playCrossSpike();
+          this.shakePower = 28;
+          this.flashAlpha = 0.40;
+          this.flashColor = '#ff00e5';
+          this.shockwaves.push({ x: b.x, y: b.y, radius: 20, maxRadius: 280, alpha: 1, color: '#ff00e5' });
+          this.shockwaves.push({ x: b.x, y: b.y, radius: 14, maxRadius: 195, alpha: 0.95, color: '#ffea00' });
+          this.shockwaves.push({ x: b.x, y: b.y, radius: 8, maxRadius: 120, alpha: 0.95, color: '#ffffff' });
+          this.spawnParticles(b.x, b.y, 46, '#ff00e5', 560);
+          this.spawnParticles(b.x, b.y, 20, '#ffea00', 460);
+          this.addFloatingText(fighter.x, fighter.y - 52, '⚡ CROSS SPIKE!!', '#ff00e5', 26);
+          this.triggerCustomCutin('⚡ CROSS SPIKE!!', 'TEAM UNISON SHOT', '超加速＆相手パリィ縮小!!', '#ff00e5', '⚡', fighter.name);
+          if (this.mode === 'versus' && this.versusRole === 'host') {
+            this.emitVersusEvent({ type: 'cross_spike', x: b.x, y: b.y, actorName: fighter.name, color: fighter.color });
+          }
+        } else if (isComboSpike) {
           this.sfx.playOverdrive();
           this.shakePower = 24;
           this.flashAlpha = 0.34;
@@ -16205,9 +17406,18 @@
           const basePts = isJust ? 250 : 100;
           const speedBonus = Math.round(kmh * 0.8);
           const comboMult = 1 + Math.min(3, this.combo * 0.15);
-          const gained = Math.round((basePts + speedBonus) * comboMult);
+          const isSoloScoreMode = (this.mode === 'duel' || this.mode === 'survival' || this.mode === 'mirror');
+          const feverMult = (fighter.feverActive && isSoloScoreMode) ? 1.5 : 1.0;
+          const gained = Math.round((basePts + speedBonus) * comboMult * feverMult);
           this.score += gained;
 
+          if (feverTriggeredNow) {
+            this.sfx.playFever();
+            this.showBanner('🔥 FEVER!!');
+            this.shockwaves.push({ x: fighter.x, y: fighter.y, radius: 16, maxRadius: 210, alpha: 1, color: '#ff7b00' });
+            this.spawnParticles(fighter.x, fighter.y, 28, '#ffea00', 440);
+            this.addFloatingText(fighter.x, fighter.y - 64, '🔥 FEVER!! (x1.5)', '#ff7b00', 25);
+          }
           if (isJust) {
             this.justParries++;
             this.addFloatingText(fighter.x, fighter.y - 44, `JUST PARRY!! +${gained}`, '#ffea00', 22);
@@ -16215,8 +17425,17 @@
             this.addFloatingText(fighter.x, fighter.y - 38, `PARRY! +${gained}`, '#00f0ff', 17);
           }
         } else {
+          if (feverTriggeredNow) {
+            this.sfx.playFever();
+            this.shockwaves.push({ x: fighter.x, y: fighter.y, radius: 14, maxRadius: 185, alpha: 0.95, color: '#ff7b00' });
+            this.addFloatingText(fighter.x, fighter.y - 54, '🔥 FEVER!!', '#ff7b00', 22);
+          }
           if (kmh > this.maxSpeedKmh) this.maxSpeedKmh = kmh;
           this.addFloatingText(fighter.x, fighter.y - 34, isJust ? 'JUST!' : 'PARRY', fighter.color, 14);
+        }
+
+        if (feverTriggeredNow && this.mode === 'versus' && this.versusRole === 'host') {
+          this.emitVersusEvent({ type: 'fever', actorId: fighter.id, x: fighter.x, y: fighter.y });
         }
 
         // オンライン対戦用：個別スタッツ更新＆イベント同期
@@ -16242,6 +17461,12 @@
       }
 
       getPlayerAimDir() {
+        if (typeof this.gpAim === 'number' && Number.isFinite(this.gpAim)) {
+          return this.gpAim;
+        }
+        if (this.gpMove && Math.hypot(this.gpMove.x, this.gpMove.y) > 0.18) {
+          return Math.atan2(this.gpMove.y, this.gpMove.x);
+        }
         if (this.joystick.active && (Math.abs(this.joystick.dx) > 0.1 || Math.abs(this.joystick.dy) > 0.1)) {
           return Math.atan2(this.joystick.dy, this.joystick.dx);
         }
@@ -16250,6 +17475,10 @@
 
       killFighter(victim, hitBomb = null) {
         if (!victim || !victim.alive) return;
+        // 被弾時はFEVER状態をリセット
+        victim.justStreak = 0;
+        victim.feverActive = false;
+        if (victim.isPlayer) triggerVibrate([60, 30, 100]);
 
         // プラクティス道場モード：ゲームオーバーにせず計測・再発射（無敵OFF時のみK.O.演出後に即リセット）
         if (this.mode === 'practice') {
@@ -16292,7 +17521,7 @@
                   vx: Math.cos(ang) * initSpd, vy: Math.sin(ang) * initSpd, speed: initSpd,
                   radius: 15, potatoTimer: 0, potatoWarnSec: 4,
                   targetId: victim.id, lastHitterId: dummy ? dummy.id : null,
-                  hitGraceTimer: 0.2, hitCount: 0, isComboSpike: false, hyperCurveActive: false,
+                  hitGraceTimer: 0.2, hitCount: 0, isComboSpike: false, isCrossSpike: false, feverTrail: false, crashCooldown: 0, hyperCurveActive: false,
                   fakeDropArmed: false, fakeDropTimer: 0, fakeDropOwnerId: null,
                   stealthActive: false, overdriveActive: false, blinkTimer: 0, blinkOwnerId: null,
                   chaseTime: 0, chaseWarned: false, trail: [], turnRate: 5.5, curveBoostTimer: 0
@@ -16968,6 +18197,9 @@
           }
         }
 
+        if (typeof window !== 'undefined' && typeof window.__pollGamepad === 'function') {
+          window.__pollGamepad();
+        }
         if (this.state === 'playing') {
           if (!this.orientationPaused) {
             this.update(rawDt);
@@ -17113,6 +18345,10 @@
             if (this.joystick.active) {
               mx += this.joystick.dx;
               my += this.joystick.dy;
+            }
+            if (this.gpMove && (Math.abs(this.gpMove.x) > 0.01 || Math.abs(this.gpMove.y) > 0.01)) {
+              mx += this.gpMove.x;
+              my += this.gpMove.y;
             }
             if (this.player.dashCooldown > 0) this.player.dashCooldown = Math.max(0, this.player.dashCooldown - dt);
             if (this.player.bossSkillCooldown > 0) this.player.bossSkillCooldown = Math.max(0, this.player.bossSkillCooldown - dt);
@@ -17298,6 +18534,10 @@
           if (this.joystick.active) {
             mx += this.joystick.dx;
             my += this.joystick.dy;
+          }
+          if (this.gpMove && (Math.abs(this.gpMove.x) > 0.01 || Math.abs(this.gpMove.y) > 0.01)) {
+            mx += this.gpMove.x;
+            my += this.gpMove.y;
           }
 
           const len = Math.hypot(mx, my);
@@ -17510,6 +18750,10 @@
           if (b && this.bombs.includes(b)) {
             this.updateBomb(dt, b);
           }
+        }
+        // ボム同士の衝突（CRASH）判定（2個以上稼働時・ホスト／ソロ／プラクティス権威）
+        if (this.state === 'playing' && !this.wipeout.active && this.bombs.length >= 2) {
+          this.handleBombCollisions();
         }
 
         // リプレイ録画
@@ -18392,9 +19636,109 @@
         }
       }
 
+      /**
+       * ボム同士の衝突（CRASH）判定：押し出し・法線反射・速度交換＆+8%加速（v5.4.0）
+       */
+      handleBombCollisions() {
+        const list = this.bombs;
+        const n = list.length;
+        if (n < 2) return;
+        const sz = this.getEffectiveArenaBounds();
+        let crashedAny = false;
+        for (let i = 0; i < n; i++) {
+          const b1 = list[i];
+          if (!b1 || (b1.crashCooldown || 0) > 0) continue;
+          for (let j = i + 1; j < n; j++) {
+            const b2 = list[j];
+            if (!b2 || (b2.crashCooldown || 0) > 0) continue;
+            const dx = (b2.x || 0) - (b1.x || 0);
+            const dy = (b2.y || 0) - (b1.y || 0);
+            const dist = Math.hypot(dx, dy);
+            const r1 = Number(b1.radius || 15);
+            const r2 = Number(b2.radius || 15);
+            const minDist = r1 + r2;
+            if (!Number.isFinite(dist) || dist > minDist) continue;
+
+            const nx = dist > 0.001 ? dx / dist : 1;
+            const ny = dist > 0.001 ? dy / dist : 0;
+            const push = (minDist - dist) * 0.5 + 2.5;
+            b1.x -= nx * push;
+            b1.y -= ny * push;
+            b2.x += nx * push;
+            b2.y += ny * push;
+
+            const clampBomb = (bm) => {
+              const pad = (bm.radius || 15) + 8;
+              bm.x = Math.max(sz.x + pad, Math.min(sz.x + sz.w - pad, bm.x));
+              bm.y = Math.max(sz.y + pad, Math.min(sz.y + sz.h - pad, bm.y));
+            };
+            clampBomb(b1);
+            clampBomb(b2);
+
+            // 速度交換 ＋ 互いに +8% 加速
+            const s1 = Number.isFinite(b1.speed) && b1.speed > 0 ? b1.speed : 320;
+            const s2 = Number.isFinite(b2.speed) && b2.speed > 0 ? b2.speed : 320;
+            const newS1 = Math.min(1850, Math.round(s2 * 1.08));
+            const newS2 = Math.min(1850, Math.round(s1 * 1.08));
+
+            // 法線方向に鋭く反射させて軌道を急変
+            const v1x = Number.isFinite(b1.vx) ? b1.vx : -nx * s1;
+            const v1y = Number.isFinite(b1.vy) ? b1.vy : -ny * s1;
+            const v2x = Number.isFinite(b2.vx) ? b2.vx : nx * s2;
+            const v2y = Number.isFinite(b2.vy) ? b2.vy : ny * s2;
+
+            const dot1 = v1x * nx + v1y * ny;
+            const dot2 = v2x * nx + v2y * ny;
+            let r1x = (dot1 > 0 ? v1x - 2 * dot1 * nx : v1x) - nx * s1 * 0.35;
+            let r1y = (dot1 > 0 ? v1y - 2 * dot1 * ny : v1y) - ny * s1 * 0.35;
+            let r2x = (dot2 < 0 ? v2x - 2 * dot2 * nx : v2x) + nx * s2 * 0.35;
+            let r2y = (dot2 < 0 ? v2y - 2 * dot2 * ny : v2y) + ny * s2 * 0.35;
+
+            const len1 = Math.hypot(r1x, r1y);
+            const len2 = Math.hypot(r2x, r2y);
+            if (!(len1 > 0.001)) { r1x = -nx; r1y = -ny; }
+            if (!(len2 > 0.001)) { r2x = nx; r2y = ny; }
+            const norm1 = Math.hypot(r1x, r1y) || 1;
+            const norm2 = Math.hypot(r2x, r2y) || 1;
+
+            b1.speed = newS1;
+            b1.vx = (r1x / norm1) * newS1;
+            b1.vy = (r1y / norm1) * newS1;
+            b2.speed = newS2;
+            b2.vx = (r2x / norm2) * newS2;
+            b2.vy = (r2y / norm2) * newS2;
+
+            b1.crashCooldown = 0.18;
+            b2.crashCooldown = 0.18;
+            b1.curveBoostTimer = 0.22;
+            b2.curveBoostTimer = 0.22;
+
+            const mx = (b1.x + b2.x) * 0.5;
+            const my = (b1.y + b2.y) * 0.5;
+            this.sfx.playBombCrash();
+            this.shakePower = Math.max(this.shakePower, 13);
+            this.shockwaves.push({ x: mx, y: my, radius: 14, maxRadius: 155, alpha: 1, color: '#ffea00' });
+            this.shockwaves.push({ x: mx, y: my, radius: 8, maxRadius: 95, alpha: 0.95, color: '#ffffff' });
+            this.spawnParticles(mx, my, 28, '#ff9f1c', 420);
+            this.spawnParticles(mx, my, 12, '#ffffff', 300);
+            this.addFloatingText(mx, my - 26, '💥 CRASH!', '#ffea00', 21);
+
+            if (this.mode === 'versus' && this.versusRole === 'host') {
+              this.emitVersusEvent({ type: 'bomb_crash', x: mx, y: my });
+            }
+            crashedAny = true;
+            break;
+          }
+        }
+        if (crashedAny && this.mode === 'versus' && this.versusRole === 'host') {
+          this.broadcastVersusState(true);
+        }
+      }
+
       updateBomb(dt, targetBomb = null) {
         const b = targetBomb || this.bomb;
         if (!b) return;
+        if (b.crashCooldown > 0) b.crashCooldown = Math.max(0, b.crashCooldown - dt);
         let target = this.fighters.find(f => f.id === b.targetId && f.alive);
 
         if (!target) {
@@ -18872,8 +20216,8 @@
           ctx.restore();
         }
 
-        // ステージギミック描画（バンパー / ワープゲート / ダッシュ床＆重力ゾーン）
-        if (this.mode === 'versus' && this.versusArenaStage !== 'standard') {
+        // ステージギミック描画（バンパー / ワープゲート / ダッシュ床＆重力ゾーン / 自作ステージ）
+        if (this.hasActiveStageGimmicks() && this.versusArenaStage !== 'standard') {
           this.drawStageGimmicks(ctx);
         }
 
@@ -19047,12 +20391,18 @@
 
         ctx.restore();
 
-        // 高速時のスピード線（集中線）
-        if (gfxCfg.speedLines && this.state === 'playing' && this.bomb) {
-          const kmh = this.getSpeedKmh();
-          if (kmh >= 150) {
-            this.drawSpeedLines(ctx, w, h, kmh);
+        // 高速時のスピード線（集中線）＆ FEVER強化スピード線
+        const playerFever = !!(this.state === 'playing' && this.player && this.player.alive && this.player.feverActive);
+        if (gfxCfg.speedLines && this.state === 'playing' && (this.bomb || playerFever)) {
+          const kmh = this.bomb ? this.getSpeedKmh() : 0;
+          if (kmh >= 150 || playerFever) {
+            this.drawSpeedLines(ctx, w, h, playerFever ? Math.max(kmh, 250) : kmh, playerFever);
           }
+        }
+
+        // FEVER（ヒート）状態中の画面端ヒートフレーム（screenEffects OFF 時は軽量化を尊重）
+        if (playerFever && gfxCfg.screenEffects) {
+          this.drawFeverFrame(ctx, w, h);
         }
 
         // 集中スロー（FOCUS SLOW）発動中のビネット＆タイム演出
@@ -19845,15 +21195,17 @@
         const fullW = w * 1.35;
         const halfH = bandH * 0.5;
 
-        // 外枠の真紅＆白の鋭いドロップシャドウ帯（P5特有の赤×黒×白コントラスト）
-        ctx.fillStyle = '#e6002e';
+        // 外枠のドロップシャドウ帯（和風テーマ時は朱×金×墨の朱印テイストに切替）
+        const curTheme = (this.gfx && this.gfx.cfg && this.gfx.cfg.theme) || 'cyber';
+        const isWafuu = curTheme === 'wafuu';
+        ctx.fillStyle = isWafuu ? '#b91c1c' : '#e6002e';
         ctx.fillRect(-fullW / 2, -halfH - 8, fullW, bandH + 16);
 
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = isWafuu ? '#f59e0b' : '#ffffff';
         ctx.fillRect(-fullW / 2, -halfH - 3, fullW, bandH + 6);
 
         // 内側の漆黒ベース帯
-        ctx.fillStyle = 'rgba(8, 8, 14, 0.94)';
+        ctx.fillStyle = isWafuu ? 'rgba(20, 11, 14, 0.96)' : 'rgba(8, 8, 14, 0.94)';
         ctx.fillRect(-fullW / 2, -halfH, fullW, bandH);
 
         // 帯内部の斜めスピード線＆アイテムカラーアクセント（クリップ内）
@@ -20039,11 +21391,13 @@
         const jRad = this.getFighterJustRadius(f);
         const activeBombs = this.getActiveBombs();
         let isTargeted = false;
+        let isCrossSpikeTarget = false;
         let inParryRange = false;
         let inJustRange = false;
         for (const b of activeBombs) {
           if (b.targetId === f.id) {
             isTargeted = true;
+            if (b.isCrossSpike) isCrossSpikeTarget = true;
           }
           if (this.canBombThreatenFighter(b, f)) {
             const d = Math.hypot(b.x - f.x, b.y - f.y);
@@ -20051,6 +21405,8 @@
             if (d <= jRad + b.radius) inJustRange = true;
           }
         }
+        const curTheme = (this.gfx && this.gfx.cfg && this.gfx.cfg.theme) || 'cyber';
+        const isCompTheme = curTheme === 'competitive';
 
         ctx.save();
 
@@ -20083,22 +21439,31 @@
             ctx.arc(f.x, f.y, pRad, 0, Math.PI * 2);
 
             if (inParryRange) {
-              // ボム進入中（今押せば弾ける！）：ネオングリーン太枠発光
-              ctx.fillStyle = inJustRange
-                ? 'rgba(255, 215, 0, 0.16)'
-                : 'rgba(0, 255, 136, 0.16)';
+              // ボム進入中（今押せば弾ける！）：ネオングリーン太枠発光（CROSS SPIKE時は警告マゼンタ点滅）
+              ctx.fillStyle = isCrossSpikeTarget
+                ? 'rgba(255, 0, 229, 0.22)'
+                : (inJustRange ? 'rgba(255, 215, 0, 0.18)' : 'rgba(0, 255, 136, 0.18)');
               ctx.fill();
-              ctx.strokeStyle = '#00ff88';
-              ctx.lineWidth = 4.5;
-              ctx.shadowColor = '#00ff88';
+              ctx.strokeStyle = isCrossSpikeTarget ? (Math.sin(this.bgTime * 36) > 0 ? '#ff00e5' : '#ffea00') : '#00ff88';
+              ctx.lineWidth = isCompTheme ? 5.2 : 4.5;
+              ctx.shadowColor = isCrossSpikeTarget ? '#ff00e5' : '#00ff88';
               ctx.shadowBlur = useShadow ? 18 : 0;
+              ctx.stroke();
+            } else if (isCrossSpikeTarget) {
+              // CROSS SPIKE 飛来中：縮小警告リング（マゼンタ×ゴールド点滅）
+              ctx.fillStyle = 'rgba(255, 0, 229, 0.14)';
+              ctx.fill();
+              ctx.strokeStyle = Math.sin(this.bgTime * 34) > 0 ? '#ff00e5' : '#ffea00';
+              ctx.lineWidth = 3.8;
+              ctx.shadowColor = '#ff00e5';
+              ctx.shadowBlur = useShadow ? 14 : 0;
               ctx.stroke();
             } else if (isTargeted) {
               // ロックオン中：くっきりした高輝度シアン実線＋薄い塗り
-              ctx.fillStyle = 'rgba(0, 240, 255, 0.08)';
+              ctx.fillStyle = isCompTheme ? 'rgba(0, 255, 255, 0.12)' : 'rgba(0, 240, 255, 0.08)';
               ctx.fill();
-              ctx.strokeStyle = '#00f0ff';
-              ctx.lineWidth = 2.8;
+              ctx.strokeStyle = isCompTheme ? '#ffffff' : '#00f0ff';
+              ctx.lineWidth = isCompTheme ? 3.4 : 2.8;
               ctx.shadowColor = '#00f0ff';
               ctx.shadowBlur = useShadow ? 10 : 0;
               ctx.stroke();
@@ -20107,8 +21472,8 @@
               ctx.fillStyle = 'rgba(0, 240, 255, 0.03)';
               ctx.fill();
               ctx.setLineDash([7, 7]);
-              ctx.strokeStyle = 'rgba(0, 240, 255, 0.42)';
-              ctx.lineWidth = 1.8;
+              ctx.strokeStyle = isCompTheme ? 'rgba(255, 255, 255, 0.62)' : 'rgba(0, 240, 255, 0.42)';
+              ctx.lineWidth = isCompTheme ? 2.2 : 1.8;
               ctx.stroke();
               ctx.setLineDash([]);
             }
@@ -20286,6 +21651,48 @@
           ctx.strokeStyle = f.enraged ? '#ffea00' : '#d946ef';
           ctx.lineWidth = f.enraged ? 4 : 3;
           ctx.setLineDash(f.enraged ? [9, 5] : [6, 6]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // CROSS SPIKE 縮小警告リング（非プレイヤー・他機も含めて視覚表示）
+        if (isCrossSpikeTarget) {
+          ctx.save();
+          if (!f.isPlayer) {
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, pRad, 0, Math.PI * 2);
+            ctx.strokeStyle = Math.sin(this.bgTime * 34) > 0 ? '#ff00e5' : '#ffea00';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.font = '900 11px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ff00e5';
+          ctx.fillText('⚠ PARRY -15%', f.x, f.y + f.radius + 20);
+          ctx.restore();
+        }
+
+        // FEVER（ヒート）状態オーラ（虹色＆炎の二重波動リング）
+        if (f.feverActive) {
+          ctx.save();
+          const hue = (this.bgTime * 280) % 360;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius + 17 + Math.sin(this.bgTime * 20) * 3.5, 0, Math.PI * 2);
+          ctx.strokeStyle = `hsl(${hue}, 100%, 60%)`;
+          ctx.lineWidth = 3.8;
+          if (useShadow) {
+            ctx.shadowColor = `hsl(${hue}, 100%, 55%)`;
+            ctx.shadowBlur = 16;
+          }
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius + 10 + Math.cos(this.bgTime * 26) * 2, 0, Math.PI * 2);
+          ctx.strokeStyle = '#ff7b00';
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([6, 4]);
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.restore();
@@ -20682,7 +22089,9 @@
         const isStealth = !!b.stealthActive;
         const isOverdrive = !!b.overdriveActive;
         const isHyperCurve = !!b.hyperCurveActive;
-        const col = isBraking ? '#c084fc' : (isHyperCurve ? '#ffea00' : (isOverdrive ? '#ff5500' : (isStealth ? '#38bdf8' : this.getBombColor(kmh))));
+        const isCrossSpike = !!b.isCrossSpike;
+        const isFeverTrail = !!b.feverTrail;
+        const col = isBraking ? '#c084fc' : (isCrossSpike ? '#ff00e5' : (isHyperCurve ? '#ffea00' : (isOverdrive ? '#ff5500' : (isStealth ? '#38bdf8' : this.getBombColor(kmh)))));
 
         const gfxCfg = (this.gfx && this.gfx.cfg) ? this.gfx.cfg : GFX_PRESETS.medium;
         ctx.save();
@@ -20752,14 +22161,45 @@
           ctx.restore();
         }
 
-        // 残像トレイル
+        // CROSS SPIKE 合体ショット：太く輝く多重ビーム軌跡
+        if (isCrossSpike && !isStealth && b.trail.length >= 2) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(b.trail[0].x, b.trail[0].y);
+          for (let i = 1; i < b.trail.length; i++) {
+            ctx.lineTo(b.trail[i].x, b.trail[i].y);
+          }
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = '#ff00e5';
+          ctx.lineWidth = b.radius * 1.9;
+          ctx.globalAlpha = 0.42;
+          ctx.stroke();
+          ctx.strokeStyle = '#ffea00';
+          ctx.lineWidth = b.radius * 1.05;
+          ctx.globalAlpha = 0.78;
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = b.radius * 0.45;
+          ctx.globalAlpha = 0.95;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 残像トレイル（FEVER中は虹色／炎エフェクト）
         for (let i = 0; i < b.trail.length; i++) {
           const pt = b.trail[i];
           const ratio = (i + 1) / b.trail.length;
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, b.radius * ratio * 0.95, 0, Math.PI * 2);
-          ctx.fillStyle = col;
-          ctx.globalAlpha = (isStealth ? 0.06 : 0.45) * ratio;
+          ctx.arc(pt.x, pt.y, b.radius * ratio * (isFeverTrail ? 1.08 : 0.95), 0, Math.PI * 2);
+          if (isFeverTrail && !isStealth && !isCrossSpike) {
+            const hue = ((this.bgTime * 360) + i * 26) % 360;
+            ctx.fillStyle = (i % 3 === 0) ? '#ff7b00' : `hsl(${hue}, 100%, 60%)`;
+          } else {
+            ctx.fillStyle = col;
+          }
+          ctx.globalAlpha = (isStealth ? 0.06 : (isFeverTrail ? 0.58 : 0.45)) * ratio;
           ctx.fill();
         }
 
@@ -20782,19 +22222,19 @@
         ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
         ctx.fill();
 
-        // COMBO SPIKE 超加速弾：ボスに2ダメージの金色×炎リング
-        if (b.isComboSpike && !isStealth) {
+        // COMBO SPIKE / CROSS SPIKE 超加速弾リング＆ラベル
+        if ((b.isComboSpike || isCrossSpike) && !isStealth) {
           ctx.save();
-          ctx.globalAlpha = 0.95;
-          ctx.strokeStyle = '#ffea00';
-          ctx.lineWidth = 3.5;
+          ctx.globalAlpha = 0.96;
+          ctx.strokeStyle = isCrossSpike ? '#ff00e5' : '#ffea00';
+          ctx.lineWidth = isCrossSpike ? 4.2 : 3.5;
           ctx.beginPath();
-          ctx.arc(b.x, b.y, b.radius + 10 + Math.sin(this.bgTime * 28) * 2.5, 0, Math.PI * 2);
+          ctx.arc(b.x, b.y, b.radius + (isCrossSpike ? 13 : 10) + Math.sin(this.bgTime * 28) * 2.5, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.font = '900 10px Orbitron, sans-serif';
+          ctx.font = '900 10.5px Orbitron, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillStyle = '#ffea00';
-          ctx.fillText('SPIKE x2', b.x, b.y - b.radius - 13);
+          ctx.fillStyle = isCrossSpike ? '#ff00e5' : '#ffea00';
+          ctx.fillText(isCrossSpike ? '⚡ CROSS SPIKE' : 'SPIKE x2', b.x, b.y - b.radius - 14);
           ctx.restore();
         }
 
@@ -20868,31 +22308,48 @@
         ctx.restore();
       }
 
-      drawSpeedLines(ctx, w, h, kmh) {
+      drawSpeedLines(ctx, w, h, kmh, isFever = false) {
         const intensity = Math.min(1, (kmh - 150) / 220);
-        const count = Math.floor(12 + intensity * 20);
+        const count = Math.floor((isFever ? 22 : 12) + intensity * (isFever ? 26 : 20));
         const cx = w / 2;
         const cy = h / 2;
         const maxR = Math.hypot(cx, cy);
-        const col = this.getBombColor(kmh);
+        const hue = (this.bgTime * 320) % 360;
+        const col = isFever ? `hsl(${hue}, 100%, 60%)` : this.getBombColor(kmh);
 
         ctx.save();
         if (this.gfx && this.gfx.cfg && this.gfx.cfg.additiveBlend) {
           ctx.globalCompositeOperation = 'lighter';
         }
         ctx.strokeStyle = col;
-        ctx.globalAlpha = 0.12 + intensity * 0.22;
-        ctx.lineWidth = 2;
+        ctx.globalAlpha = (isFever ? 0.2 : 0.12) + intensity * (isFever ? 0.26 : 0.22);
+        ctx.lineWidth = isFever ? 2.8 : 2;
         ctx.beginPath();
         for (let i = 0; i < count; i++) {
-          const a = (i / count) * Math.PI * 2 + (this.bgTime * 2.5);
+          const a = (i / count) * Math.PI * 2 + (this.bgTime * (isFever ? 3.8 : 2.5));
           const cos = Math.cos(a);
           const sin = Math.sin(a);
-          const innerR = maxR * (0.58 - intensity * 0.12) + Math.sin(this.bgTime * 20 + i) * 30;
+          const innerR = maxR * ((isFever ? 0.50 : 0.58) - intensity * 0.12) + Math.sin(this.bgTime * 20 + i) * 30;
           ctx.moveTo(cx + cos * innerR, cy + sin * innerR);
           ctx.lineTo(cx + cos * maxR, cy + sin * maxR);
         }
         ctx.stroke();
+        ctx.restore();
+      }
+
+      drawFeverFrame(ctx, w, h) {
+        const pulse = 0.5 + 0.5 * Math.sin(this.bgTime * 10);
+        const hue = (this.bgTime * 220) % 360;
+        ctx.save();
+        const grad = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.72);
+        grad.addColorStop(0, 'rgba(255, 123, 0, 0)');
+        grad.addColorStop(1, `rgba(255, 94, 0, ${(0.12 + pulse * 0.08).toFixed(3)})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = `hsla(${hue}, 100%, 60%, ${(0.38 + pulse * 0.22).toFixed(3)})`;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(2, 2, w - 4, h - 4);
         ctx.restore();
       }
 
@@ -21488,6 +22945,393 @@
         gfx,
         ghostAI
       );
+      window.__game = game;
+
+      // =====================================================================
+      // テーマパック切替 UI 結線（設定画面から即時反映＋localStorage保存）
+      // =====================================================================
+      const gfxThemeSelect = document.getElementById('gfxThemeSelect');
+      const applyThemePack = (themeId, notify = false) => {
+        const clean = THEME_PACKS[themeId] ? themeId : 'cyber';
+        saveThemePack(clean);
+        gfx.update({ theme: clean });
+        sfx.setTheme(clean);
+        game.rebuildArenaCache();
+        if (gfxThemeSelect) gfxThemeSelect.value = clean;
+        if (notify) showToast(`🎨 テーマ変更: ${THEME_PACKS[clean].label}`);
+      };
+      if (gfxThemeSelect) {
+        gfxThemeSelect.value = THEME_PACKS[gfx.cfg.theme] ? gfx.cfg.theme : getSavedThemePack();
+        sfx.setTheme(gfxThemeSelect.value);
+        gfxThemeSelect.addEventListener('change', () => {
+          applyThemePack(gfxThemeSelect.value, true);
+        });
+      }
+      gfx.onChange((c) => {
+        if (gfxThemeSelect && THEME_PACKS[c.theme]) gfxThemeSelect.value = c.theme;
+        sfx.setTheme(c.theme || 'cyber');
+        game.arenaCacheDirty = true;
+      });
+
+      // =====================================================================
+      // ゲームパッド（標準コントローラー / Joy-Con）管理＆設定UI結線
+      // =====================================================================
+      const gamepadMgr = new GamepadManager((msg) => showToast(msg));
+      window.__gamepadMgr = gamepadMgr;
+      const gpStatusBadge = document.getElementById('gpStatusBadge');
+      const gpJoyconToggle = document.getElementById('gpJoyconToggle');
+      const gpJoyconLabel = document.getElementById('gpJoyconLabel');
+      const gpVibrateToggle = document.getElementById('gpVibrateToggle');
+      const gpVibrateLabel = document.getElementById('gpVibrateLabel');
+
+      const syncGamepadUI = (statusOverride = null) => {
+        const st = statusOverride || gamepadMgr.getStatus();
+        if (gpStatusBadge) {
+          gpStatusBadge.textContent = st.connected ? `接続中: ${st.id.slice(0, 22)}` : '未接続';
+          gpStatusBadge.classList.toggle('connected', !!st.connected);
+        }
+        if (gpJoyconToggle) gpJoyconToggle.checked = !!gamepadMgr.cfg.joyconSideways;
+        if (gpJoyconLabel) gpJoyconLabel.textContent = gamepadMgr.cfg.joyconSideways ? 'ON（横持ち）' : 'OFF';
+        if (gpVibrateToggle) gpVibrateToggle.checked = !!gamepadMgr.cfg.vibrate;
+        if (gpVibrateLabel) gpVibrateLabel.textContent = gamepadMgr.cfg.vibrate ? 'ON' : 'OFF';
+      };
+      gamepadMgr.onStatusChange = syncGamepadUI;
+      syncGamepadUI();
+
+      if (gpJoyconToggle) {
+        gpJoyconToggle.addEventListener('change', () => {
+          gamepadMgr.setJoyconSideways(gpJoyconToggle.checked);
+          syncGamepadUI();
+          showToast(`🎮 Joy-Con横持ちモード: ${gpJoyconToggle.checked ? 'ON' : 'OFF'}`);
+        });
+      }
+      if (gpVibrateToggle) {
+        gpVibrateToggle.addEventListener('change', () => {
+          gamepadMgr.setVibrate(gpVibrateToggle.checked);
+          syncGamepadUI();
+          showToast(`🎮 コントローラー振動: ${gpVibrateToggle.checked ? 'ON' : 'OFF'}`);
+        });
+      }
+      window.__pollGamepad = () => {
+        gamepadMgr.poll(game, {
+          onRetry: () => {
+            if (resultOverlay && resultOverlay.classList.contains('active')) {
+              const br = document.getElementById('btnRetry');
+              if (br) br.click();
+            }
+          }
+        });
+      };
+
+      // =====================================================================
+      // カスタムステージエディタ（1280x720・最大24個・3スロット保存・共有コード・テストプレイ）
+      // =====================================================================
+      const stageEditorOverlay = document.getElementById('stageEditorOverlay');
+      const btnOpenStageEditor = document.getElementById('btnOpenStageEditor');
+      const btnCloseStageEditor = document.getElementById('btnCloseStageEditor');
+      const stageEditorCanvas = document.getElementById('stageEditorCanvas');
+      const seStageName = document.getElementById('seStageName');
+      const seObjCount = document.getElementById('seObjCount');
+      const seShareCode = document.getElementById('seShareCode');
+      const btnSeRotateDir = document.getElementById('btnSeRotateDir');
+      const btnSeClear = document.getElementById('btnSeClear');
+      const btnSeExport = document.getElementById('btnSeExport');
+      const btnSeImport = document.getElementById('btnSeImport');
+      const btnSeTestPlay = document.getElementById('btnSeTestPlay');
+
+      const stageEditor = {
+        tool: 'bp',
+        dir2: 'h',      // 'h' | 'v'（ピラー・加速パッド用）
+        dir4: 'r',      // 'r' | 'd' | 'l' | 'u'（コンベア用）
+        stage: (() => {
+          const dec = CustomStageCodec.decode(CustomStageCodec.getActiveCode());
+          return dec.ok ? dec.stage : CustomStageCodec.createEmpty('MY STAGE');
+        })(),
+
+        updateCountBadge() {
+          const cnt = this.stage.o.length;
+          if (seObjCount) {
+            seObjCount.textContent = `${cnt} / ${CustomStageCodec.MAX_OBJECTS}`;
+            seObjCount.classList.toggle('full', cnt >= CustomStageCodec.MAX_OBJECTS);
+          }
+          if (seStageName && seStageName.value !== this.stage.n) {
+            seStageName.value = this.stage.n;
+          }
+        },
+
+        updateDirLabel() {
+          if (!btnSeRotateDir) return;
+          const d2 = this.dir2 === 'h' ? '横' : '縦';
+          const d4Map = { r: '右', d: '下', l: '左', u: '上' };
+          btnSeRotateDir.textContent = `↻ 向き: ${d2}/${d4Map[this.dir4]}`;
+        },
+
+        render() {
+          if (!stageEditorCanvas) return;
+          const ctx = stageEditorCanvas.getContext('2d');
+          if (!ctx) return;
+          const W = 1280, H = 720;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#080c18';
+          ctx.fillRect(0, 0, W, H);
+
+          // 40px グリッド
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.12)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+          for (let y = 0; y <= H; y += 40) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+          ctx.stroke();
+
+          // 中央ガイドと初期スポーン目安
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(W / 2, H / 2, 120, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(0, 240, 255, 0.25)';
+          ctx.beginPath(); ctx.arc(W / 2 - 280, H / 2, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255, 0, 110, 0.25)';
+          ctx.beginPath(); ctx.arc(W / 2 + 280, H / 2, 20, 0, Math.PI * 2); ctx.fill();
+
+          // 配置済みオブジェクト描画
+          const gimmicks = CustomStageCodec.buildGimmicks(this.stage);
+          for (const gw of gimmicks.gravityWells) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(gw.x, gw.y, gw.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.16)'; ctx.fill();
+            ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '900 18px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e879f9';
+            ctx.fillText('GRAVITY', gw.x, gw.y + 6);
+            ctx.restore();
+          }
+          for (const cv of gimmicks.conveyors) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 240, 255, 0.14)'; ctx.fillRect(cv.x, cv.y, cv.w, cv.h);
+            ctx.strokeStyle = cv.color; ctx.lineWidth = 3; ctx.strokeRect(cv.x, cv.y, cv.w, cv.h);
+            const arrow = cv.vx > 0 ? '➡' : (cv.vx < 0 ? '⬅' : (cv.vy > 0 ? '⬇' : '⬆'));
+            ctx.font = '900 26px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = cv.color;
+            ctx.fillText(arrow, cv.x + cv.w / 2, cv.y + cv.h / 2 + 9);
+            ctx.restore();
+          }
+          for (const bs of gimmicks.boostPads) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 234, 0, 0.18)'; ctx.fillRect(bs.x, bs.y, bs.w, bs.h);
+            ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 3; ctx.strokeRect(bs.x, bs.y, bs.w, bs.h);
+            ctx.font = '900 18px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffea00';
+            ctx.fillText('BOOST', bs.x + bs.w / 2, bs.y + bs.h / 2 + 6);
+            ctx.restore();
+          }
+          for (const pl of gimmicks.pillars) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 240, 255, 0.25)'; ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+            ctx.strokeStyle = pl.color; ctx.lineWidth = 3.5; ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
+            ctx.restore();
+          }
+          for (const bp of gimmicks.bumpers) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(bp.x, bp.y, bp.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 240, 255, 0.22)'; ctx.fill();
+            ctx.strokeStyle = bp.color; ctx.lineWidth = 4; ctx.stroke();
+            ctx.restore();
+          }
+          // ワープゲート（端数1個も含めて全表示）
+          const rawPortals = this.stage.o.filter(o => o.t === 'pt');
+          const ptColors = ['#00f0ff', '#ff006e', '#00ff88', '#ffea00'];
+          rawPortals.forEach((pt, idx) => {
+            const pairNum = Math.floor(idx / 2) + 1;
+            const col = ptColors[idx % 4];
+            ctx.save();
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 34, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(12, 20, 40, 0.85)'; ctx.fill();
+            ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.setLineDash([8, 5]); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '900 18px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = col;
+            ctx.fillText(`W${pairNum}`, pt.x, pt.y + 6);
+            ctx.restore();
+          });
+
+          ctx.strokeStyle = '#00f0ff';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(2, 2, W - 4, H - 4);
+          this.updateCountBadge();
+        },
+
+        removeNearestAt(x, y) {
+          let bestIdx = -1;
+          let bestD = 72;
+          for (let i = 0; i < this.stage.o.length; i++) {
+            const o = this.stage.o[i];
+            const d = Math.hypot(o.x - x, o.y - y);
+            if (d < bestD) { bestD = d; bestIdx = i; }
+          }
+          if (bestIdx >= 0) {
+            this.stage.o.splice(bestIdx, 1);
+            this.render();
+            return true;
+          }
+          return false;
+        },
+
+        placeAt(x, y) {
+          const sx = Math.max(40, Math.min(1240, Math.round(x / 20) * 20));
+          const sy = Math.max(40, Math.min(680, Math.round(y / 20) * 20));
+          if (this.tool === 'eraser') {
+            this.removeNearestAt(sx, sy);
+            return;
+          }
+          if (this.stage.o.length >= CustomStageCodec.MAX_OBJECTS) {
+            showToast(`オブジェクトは最大 ${CustomStageCodec.MAX_OBJECTS} 個までです`);
+            return;
+          }
+          if (this.tool === 'pt') {
+            const ptCnt = this.stage.o.filter(o => o.t === 'pt').length;
+            if (ptCnt >= CustomStageCodec.MAX_PORTALS) {
+              showToast('ワープゲートは最大2ペア（4個）までです');
+              return;
+            }
+          }
+          const raw = { t: this.tool, x: sx, y: sy };
+          if (this.tool === 'pl' || this.tool === 'bs') raw.dir = this.dir2;
+          if (this.tool === 'cv') raw.dir = this.dir4;
+          const clean = CustomStageCodec.sanitizeObject(raw);
+          if (clean) {
+            this.stage.o.push(clean);
+            this.render();
+          }
+        }
+      };
+      window.__stageEditor = stageEditor;
+      stageEditor.updateDirLabel();
+
+      const getEditorCoords = (ev) => {
+        const rect = stageEditorCanvas.getBoundingClientRect();
+        const x = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * 1280;
+        const y = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * 720;
+        return { x, y };
+      };
+
+      if (stageEditorCanvas) {
+        stageEditorCanvas.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const { x, y } = getEditorCoords(e);
+          if (e.button === 2) {
+            stageEditor.removeNearestAt(x, y);
+          } else {
+            stageEditor.placeAt(x, y);
+          }
+        });
+        stageEditorCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      }
+
+      document.querySelectorAll('[data-se-tool]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stageEditor.tool = btn.dataset.seTool;
+          document.querySelectorAll('[data-se-tool]').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+      if (btnSeRotateDir) {
+        btnSeRotateDir.addEventListener('click', () => {
+          stageEditor.dir2 = stageEditor.dir2 === 'h' ? 'v' : 'h';
+          const order = ['r', 'd', 'l', 'u'];
+          stageEditor.dir4 = order[(order.indexOf(stageEditor.dir4) + 1) % 4];
+          stageEditor.updateDirLabel();
+        });
+      }
+      if (btnSeClear) {
+        btnSeClear.addEventListener('click', () => {
+          stageEditor.stage.o = [];
+          stageEditor.render();
+          showToast('配置オブジェクトをすべて消去しました');
+        });
+      }
+      if (seStageName) {
+        seStageName.addEventListener('input', () => {
+          stageEditor.stage.n = String(seStageName.value || 'MY STAGE').replace(/[<>]/g, '').slice(0, 16) || 'MY STAGE';
+        });
+      }
+      document.querySelectorAll('[data-se-save]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slot = parseInt(btn.dataset.seSave, 10);
+          if (CustomStageCodec.saveSlot(slot, stageEditor.stage)) {
+            const code = CustomStageCodec.encode(stageEditor.stage);
+            if (seShareCode) seShareCode.value = code;
+            showToast(`💾 SLOT ${slot + 1} に保存しました（オンライン対戦にも適用）`);
+          } else {
+            showToast('保存に失敗しました');
+          }
+        });
+      });
+      document.querySelectorAll('[data-se-load]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slot = parseInt(btn.dataset.seLoad, 10);
+          const slots = CustomStageCodec.loadSlots();
+          if (!slots[slot]) {
+            showToast(`SLOT ${slot + 1} は空です`);
+            return;
+          }
+          stageEditor.stage = JSON.parse(JSON.stringify(slots[slot]));
+          const code = CustomStageCodec.encode(stageEditor.stage);
+          CustomStageCodec.setActiveCode(code);
+          if (seShareCode) seShareCode.value = code;
+          stageEditor.render();
+          showToast(`📂 SLOT ${slot + 1}（${stageEditor.stage.n}）を読み込みました`);
+        });
+      });
+      if (btnSeExport) {
+        btnSeExport.addEventListener('click', () => {
+          const code = CustomStageCodec.encode(stageEditor.stage);
+          if (!code) { showToast('コード生成に失敗しました'); return; }
+          CustomStageCodec.setActiveCode(code);
+          if (seShareCode) seShareCode.value = code;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => showToast('📋 共有コードをコピーしました！')).catch(() => showToast('📋 共有コードを生成しました'));
+          } else {
+            showToast('📋 共有コードを生成しました');
+          }
+        });
+      }
+      if (btnSeImport) {
+        btnSeImport.addEventListener('click', () => {
+          const raw = seShareCode ? seShareCode.value : '';
+          const res = CustomStageCodec.decode(raw);
+          if (!res.ok) {
+            showToast(`⚠ 読込不可: ${res.error}`);
+            return;
+          }
+          stageEditor.stage = res.stage;
+          CustomStageCodec.setActiveCode(CustomStageCodec.encode(res.stage));
+          stageEditor.render();
+          showToast(`📥 カスタムステージ「${res.stage.n}」を読み込みました！`);
+        });
+      }
+      if (btnOpenStageEditor && stageEditorOverlay) {
+        btnOpenStageEditor.addEventListener('click', () => {
+          stageEditor.render();
+          if (seShareCode) seShareCode.value = CustomStageCodec.encode(stageEditor.stage);
+          stageEditorOverlay.classList.add('active');
+        });
+      }
+      if (btnCloseStageEditor && stageEditorOverlay) {
+        btnCloseStageEditor.addEventListener('click', () => {
+          stageEditorOverlay.classList.remove('active');
+        });
+        stageEditorOverlay.addEventListener('click', (e) => {
+          if (e.target === stageEditorOverlay) stageEditorOverlay.classList.remove('active');
+        });
+      }
+      if (btnSeTestPlay && stageEditorOverlay) {
+        btnSeTestPlay.addEventListener('click', () => {
+          const code = CustomStageCodec.encode(stageEditor.stage);
+          CustomStageCodec.setActiveCode(code);
+          stageEditorOverlay.classList.remove('active');
+          titleOverlay.classList.remove('active');
+          fullscreen.handleAutoTrigger();
+          orientation.setRequireLandscape(false);
+          game.startCustomStageTest(stageEditor.stage);
+        });
+      }
 
       // 縦画面ブロック状態をゲームエンジンの一時停止へ連動
       game.setOrientationPaused(orientation.isPortraitBlocked);
@@ -23375,7 +25219,12 @@
       }
       if (lobbyArenaStage) {
         lobbyArenaStage.addEventListener('change', () => {
-          versus.updateHostSettings({ arenaStage: lobbyArenaStage.value });
+          const val = lobbyArenaStage.value;
+          const payload = { arenaStage: val };
+          if (val === 'custom') {
+            payload.customStageCode = CustomStageCodec.getActiveCode();
+          }
+          versus.updateHostSettings(payload);
         });
       }
       if (lobbyShrinkArena) {
@@ -23720,6 +25569,7 @@
           (roomStatsOverlay && roomStatsOverlay.classList.contains('active')) ||
           (publicRoomsOverlay && publicRoomsOverlay.classList.contains('active')) ||
           (tourneyInterOverlay && tourneyInterOverlay.classList.contains('active')) ||
+          (stageEditorOverlay && stageEditorOverlay.classList.contains('active')) ||
           (document.getElementById('firstTimingOverlay')?.classList.contains('active'))
         ) return;
 
