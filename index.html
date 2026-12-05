@@ -9777,46 +9777,63 @@
       }
 
       pickGhosts(count, excludeSelfName = '') {
+        if (!count || count <= 0) return [];
         const myKey = this.ranking ? this.ranking.normalizePlayerKey(excludeSelfName || this.localProfile.name) : '';
-        const pool = [];
-        const usedKeys = new Set();
+        const shuffle = (arr) => {
+          const out = arr.slice();
+          for (let i = out.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [out[i], out[j]] = [out[j], out[i]];
+          }
+          return out;
+        };
 
-        // 1. Firebase上の他プレイヤーのゴーストを最優先でシャッフル投入
-        const cloudShuffled = this.globalGhosts.slice().sort(() => Math.random() - 0.5);
+        // 1. プレイヤーゴースト候補（Firebase上の他プレイヤー＋自分のローカル学習ゴースト）
+        const playerCandidates = [];
+        const usedKeys = new Set();
+        const cloudShuffled = shuffle(this.globalGhosts);
         for (const g of cloudShuffled) {
           if (g.id === myKey && cloudShuffled.length > count) continue;
           const k = 'c_' + (g.id || g.name);
           if (!usedKeys.has(k)) {
             usedKeys.add(k);
-            pool.push(g);
+            playerCandidates.push(g);
           }
         }
-
-        // 2. 自分のローカル学習ゴーストも候補へ（学習済みの場合）
-        if (this.localProfile && this.localProfile.samples > 0) {
-          const selfG = Object.assign({}, this.localProfile, { id: 'local_self' });
-          if (!usedKeys.has('c_' + myKey)) {
-            pool.push(selfG);
-          }
+        if (this.localProfile && this.localProfile.samples > 0 && !usedKeys.has('c_' + myKey)) {
+          playerCandidates.push(Object.assign({}, this.localProfile, { id: 'local_self' }));
         }
+        const playerQueue = shuffle(playerCandidates);
 
-        // 3. 内蔵個性プリセットで不足分を補完（シャッフル）
-        const presets = GHOST_PRESET_PROFILES.slice().sort(() => Math.random() - 0.5);
-        for (const pr of presets) {
-          pool.push(Object.assign({}, pr));
-        }
+        // 2. 内蔵個性プリセット候補（オーバーロード・ヴァルキリー等を含む）
+        const presetQueue = shuffle(GHOST_PRESET_PROFILES).map(pr => Object.assign({}, pr));
 
-        // ランダムに重複なく選出
+        // 3. 1枠ごとに約50%でプレイヤー側／約50%でプリセット側から重複なしで選出
         const picked = [];
         const pickedNames = new Set();
-        for (const cand of pool) {
-          if (picked.length >= count) break;
-          if (pickedNames.has(cand.name) && pool.length > count) continue;
-          pickedNames.add(cand.name);
-          picked.push(Object.assign({}, cand));
-        }
+        const takeNext = (queue) => {
+          while (queue.length > 0) {
+            const cand = queue.shift();
+            if (!cand || pickedNames.has(cand.name)) continue;
+            pickedNames.add(cand.name);
+            return Object.assign({}, cand);
+          }
+          return null;
+        };
+
         while (picked.length < count) {
-          const fallback = GHOST_PRESET_PROFILES[picked.length % GHOST_PRESET_PROFILES.length];
+          const preferPreset = Math.random() < 0.5;
+          const primary = preferPreset ? presetQueue : playerQueue;
+          const secondary = preferPreset ? playerQueue : presetQueue;
+          const chosen = takeNext(primary) || takeNext(secondary);
+          if (!chosen) break;
+          picked.push(chosen);
+        }
+
+        // 全候補のユニーク数を超える場合はプリセットからフォールバック補完
+        const fallbackPool = shuffle(GHOST_PRESET_PROFILES);
+        while (picked.length < count) {
+          const fallback = fallbackPool[picked.length % fallbackPool.length];
           picked.push(Object.assign({}, fallback));
         }
         return picked;
