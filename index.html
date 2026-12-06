@@ -3129,7 +3129,7 @@
       border: 1px solid rgba(0, 240, 255, 0.36);
       box-shadow: 0 0 18px rgba(0, 240, 255, 0.16);
       pointer-events: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, bottom 0.2s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     #parryGaugeHud.active {
       display: flex;
@@ -3361,11 +3361,11 @@
     @media (max-width: 960px), (max-height: 540px) {
       #parryGaugeHud {
         width: min(210px, 46vw);
-        bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(48px + env(safe-area-inset-bottom, 0px));
         padding: 4px 9px 5px;
       }
       #parryGaugeHud.with-quickcall {
-        bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
       }
       .pg-head { font-size: 9px; }
       .pg-track { height: 6px; }
@@ -3386,6 +3386,13 @@
       }
     }
     @media (max-height: 540px), (max-width: 960px) and (orientation: landscape) {
+      #hudLegend {
+        bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+        font-size: 9.5px;
+        padding: 3px 9px;
+        gap: 8px;
+        white-space: nowrap;
+      }
       #practiceHud {
         top: calc(38px + env(safe-area-inset-top, 0px));
         left: calc(10px + env(safe-area-inset-left, 0px));
@@ -20324,18 +20331,6 @@
           ctx.restore();
         }
 
-        // ラウンドバナー
-        if (this.roundBannerTimer > 0) {
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, this.roundBannerTimer * 1.5);
-          ctx.font = '900 38px Orbitron, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#ffffff';
-          if (useGlow) { ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 18; }
-          ctx.fillText(this.roundBannerText, this.arenaW / 2, Math.min(130, this.arenaH * 0.22));
-          ctx.restore();
-        }
-
         // 開始時 3 → 2 → 1 カウントダウンアニメーション描画
         if (this.state === 'playing' && this.countdownRemaining > 0) {
           const stepDur = this.countdownStepDur;
@@ -20390,6 +20385,32 @@
         }
 
         ctx.restore();
+
+        // ラウンドバナー（スクリーン座標基準でPC・スマホ縦横のHUD/パネル/画面端との重なりを完全回避）
+        if (this.roundBannerTimer > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, this.roundBannerTimer * 1.5);
+          const isPortrait = h > w;
+          const isCompactW = w < 640;
+          const isLowH = h <= 540;
+          const fontSize = isCompactW ? 20 : (isLowH ? 24 : 38);
+          let bannerY = Math.min(130, h * 0.22);
+          if (isPortrait) {
+            bannerY = this.mode === 'practice'
+              ? Math.min(h - 190, Math.max(520, h * 0.62))
+              : Math.max(175, h * 0.22);
+          } else if (isLowH) {
+            bannerY = this.mode === 'practice'
+              ? Math.min(h - 96, Math.max(228, h * 0.60))
+              : Math.min(96, h * 0.24);
+          }
+          ctx.font = `900 ${fontSize}px Orbitron, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffffff';
+          if (useGlow) { ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 18; }
+          ctx.fillText(this.roundBannerText, w / 2, bannerY, Math.max(200, w - 32));
+          ctx.restore();
+        }
 
         // 高速時のスピード線（集中線）＆ FEVER強化スピード線
         const playerFever = !!(this.state === 'playing' && this.player && this.player.alive && this.player.feverActive);
